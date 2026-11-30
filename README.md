@@ -2,35 +2,70 @@
 
 ## Branche `feature/ingestion-csv`
 
-Cette branche étend le stack Docker initial avec une première chaîne d’ingestion CSV opérationnelle pour les données BDIFF sur les incendies de forêt.
+Cette branche ajoute au socle Docker une chaîne d'ingestion CSV opérationnelle pour les données historiques BDIFF sur les incendies de forêt.
 
-Le pipeline permet désormais de :
+La **source de référence retenue pour le projet** est l'export historique couvrant la période **2016-2025**, enregistré localement sous le nom `Incendies.csv`.
 
-- charger la configuration d’une source CSV depuis `config/sources.yml` ;
-- lire un fichier CSV volumineux ligne par ligne ;
-- gérer plusieurs encodages et un séparateur configurable ;
-- ignorer les lignes de métadonnées précédant l’en-tête ;
-- appliquer des contrôles de qualité propres aux données BDIFF ;
+Le pipeline permet de :
+
+- charger la configuration depuis `config/sources.yml` ;
+- lire le CSV en flux avec un séparateur et plusieurs encodages possibles ;
+- ignorer les trois lignes de métadonnées précédant l'en-tête ;
+- récupérer les données à partir des noms de colonnes présents dans le fichier ;
+- appliquer les contrôles de qualité BDIFF ;
 - insérer les lignes valides dans PostgreSQL ;
-- conserver les lignes rejetées avec leur motif ;
+- conserver les lignes rejetées et leur motif ;
 - journaliser chaque chargement ;
-- éviter la réinsertion des mêmes lignes ;
-- orchestrer et superviser l’exécution dans Dagster ;
+- éviter la réinsertion des lignes déjà présentes ;
+- piloter et superviser l'exécution dans Dagster ;
 - archiver une copie du fichier traité.
 
-## Résultat du premier test
+> L'ingestion des interventions annuelles par API est développée dans un milestone et une branche séparés. Elle n'entre pas dans le périmètre de cette branche CSV.
 
-Le fichier `Incendies.csv` a été matérialisé avec succès dans Dagster :
+---
 
-| Indicateur | Résultat |
-|---|---:|
-| Fichiers traités | 1 |
-| Lignes lues | 2 541 |
-| Lignes insérées | 2 540 |
-| Lignes rejetées | 1 |
-| Taux de validation | 99,96 % |
+## Source de référence et contrat CSV
 
-La ligne rejetée correspond à une commune absente à la position 5. Elle est conservée dans `audit.rejected_records` avec son numéro de ligne, son contenu brut et le motif du rejet.
+Le fichier retenu est :
+
+```text
+data/incoming/Incendies.csv
+```
+
+Caractéristiques validées :
+
+| Propriété | Valeur |
+|---|---|
+| Période | 2016-2025 |
+| Séparateur | `;` |
+| Encodage principal | `utf-8-sig` |
+| Encodages de secours | `utf-8`, `cp1252`, `latin-1` |
+| Ligne d'en-tête | 4 |
+| Nombre de colonnes | 24 |
+| Première ligne de données | 5 |
+| Nombre de lignes de données du fichier historique testé | 27 444 |
+
+Les trois premières lignes décrivent l'export et ses critères de sélection. La quatrième ligne contient les noms des colonnes.
+
+Les colonnes de surface ayant évolué dans BDIFF, le pipeline conserve le contenu original de chaque ligne dans un `payload JSONB`. Les contrôles techniques s'appuient sur les en-têtes réellement lus dans le fichier. Les transformations métier et l'harmonisation des différentes colonnes de surface seront réalisées dans dbt `staging`.
+
+### Champs obligatoires selon la règle R1
+
+Les positions obligatoires sont :
+
+```yaml
+required_positions: [1, 2, 3, 4, 6]
+```
+
+Elles correspondent à :
+
+1. année ;
+2. numéro de l'incendie ;
+3. département ;
+4. code INSEE de la commune ;
+5. date de première alerte, située en position 6 dans le CSV.
+
+Le nom de la commune n'est pas obligatoire. Lorsqu'il est absent mais que le code INSEE est présent, le nom pourra être enrichi ultérieurement avec le référentiel Admin Express.
 
 ---
 
@@ -38,42 +73,31 @@ La ligne rejetée correspond à une commune absente à la position 5. Elle est c
 
 ```text
 Incendies.csv
-      |
-      v
+      ↓
 config/sources.yml
-      |
-      v
-Dagster - ingest_csv_sources
-      |
-      +--------------------------+
-      |                          |
-      v                          v
-Validation BDIFF          Journal d'audit
-      |                    audit.load_log
-      |
-      +---------------+
-      |               |
-      v               v
-Lignes valides     Lignes invalides
-raw.csv_records    audit.rejected_records
-      |
-      v
-Future couche dbt
-staging -> marts
-      |
-      v
-Power BI
+      ↓
+Dagster : ingest_csv_sources
+      ↓
+Lecture et validation BDIFF
+      ├── lignes valides   → raw.csv_records
+      ├── lignes invalides → audit.rejected_records
+      └── journal du lot   → audit.load_log
+                               ↓
+                         future couche dbt
+                    staging → intermediate → marts
+                               ↓
+                            Power BI
 ```
 
 ## Composants du stack
 
-| Composant | Version ou rôle |
+| Composant | Rôle |
 |---|---|
-| PostgreSQL | 17 Alpine, données brutes et audit |
+| PostgreSQL 17 Alpine | Stockage brut et audit |
 | Dagster Webserver | Supervision et matérialisation des assets |
 | Dagster Daemon | Exécutions et automatisations en arrière-plan |
-| Python | 3.13 |
-| dbt Core | Future transformation `raw -> staging -> marts` |
+| Python 3.13 | Lecture, validation et persistance du CSV |
+| dbt Core | Futures transformations `raw → staging → marts` |
 | Docker Compose | Construction et connexion des services |
 
 ---
@@ -136,23 +160,16 @@ Installer et démarrer :
 - PowerShell ;
 - Python 3.13 pour les tests locaux facultatifs.
 
-Vérifier Docker :
-
 ```powershell
 docker --version
 docker compose version
 docker info
-```
-
-Vérifier Python :
-
-```powershell
 py -3.13 --version
 ```
 
 ---
 
-## 2. Récupérer le projet et la branche
+## 2. Récupérer le projet
 
 ```powershell
 git clone URL_DU_DEPOT
@@ -160,7 +177,7 @@ Set-Location feux-de-foret-ile-de-france
 git switch feature/ingestion-csv
 ```
 
-Si la branche distante existe uniquement sur GitHub :
+Si la branche existe uniquement sur le dépôt distant :
 
 ```powershell
 git fetch origin
@@ -171,14 +188,14 @@ git switch --track origin/feature/ingestion-csv
 
 ## 3. Configuration locale
 
-Créer `.env` à partir de l’exemple :
+Créer le vrai `.env` à partir de l'exemple :
 
 ```powershell
 Copy-Item .\.env.example .\.env
 notepad .\.env
 ```
 
-Le vrai `.env` ne doit pas être versionné :
+Vérifier que le vrai `.env` n'est pas versionné :
 
 ```powershell
 git check-ignore -v .env
@@ -194,9 +211,9 @@ CSV_REJECTED_DIR=/app/data/rejected
 CSV_DEFAULT_BATCH_SIZE=1000
 ```
 
-`/app` est le répertoire interne des conteneurs Docker. Les correspondances sont définies dans `docker-compose.yml` :
+`/app` est le répertoire interne du conteneur Docker :
 
-| Dossier Windows du projet | Chemin dans Dagster |
+| Dossier du projet | Chemin dans Dagster |
 |---|---|
 | `./config` | `/app/config` |
 | `./data/incoming` | `/app/data/incoming` |
@@ -208,11 +225,11 @@ CSV_DEFAULT_BATCH_SIZE=1000
 
 ## 4. Configurer la source BDIFF
 
-Le fichier `config/sources.yml` contient :
+Le fichier `config/sources.yml` doit contenir :
 
 ```yaml
 csv_sources:
-  - name: bdiff_incendies_2025
+  - name: bdiff_incendies_2016_2025
     enabled: true
     file_name: Incendies.csv
     delimiter: ";"
@@ -221,7 +238,7 @@ csv_sources:
       - "utf-8"
       - "cp1252"
       - "latin-1"
-    header_row: 3
+    header_row: 4
     skip_blank_rows: true
     batch_size: 1000
     archive_after_success: true
@@ -232,20 +249,16 @@ csv_sources:
       - 2
       - 3
       - 4
-      - 5
       - 6
-      - 7
 ```
 
-La ligne 3 contient les en-têtes. Les lignes 1 et 2 sont des métadonnées de l’export BDIFF.
-
-Le fichier CSV doit être placé ici :
+Le vrai fichier doit être placé ici :
 
 ```text
 data/incoming/Incendies.csv
 ```
 
-Le fichier source réel ne doit pas être poussé sur Git s’il est volumineux ou s’il doit rester local.
+Le CSV réel n'est pas versionné dans Git.
 
 ---
 
@@ -253,17 +266,17 @@ Le fichier source réel ne doit pas être poussé sur Git s’il est volumineux 
 
 Le validateur contrôle notamment :
 
-- la présence des sept champs structurants ;
+- la présence des champs obligatoires de la règle R1 ;
 - une année comprise entre 1900 et 2100 ;
 - le format du département ;
 - le format du code INSEE ;
-- la date de première alerte ;
-- les surfaces numériques et positives ou nulles ;
-- la nature de l’incendie ;
+- le format de la date de première alerte ;
+- les surfaces numériques, positives ou nulles ;
+- la nature de l'incendie lorsqu'elle est renseignée ;
 - les compteurs de décès et de bâtiments détruits ;
-- la présence de 24 colonnes.
+- la présence des 24 colonnes du contrat retenu.
 
-Les formats de date acceptés incluent notamment :
+Formats de date acceptés :
 
 ```text
 2025-01-01 01:08:00
@@ -272,7 +285,7 @@ Les formats de date acceptés incluent notamment :
 01/01/2025 01:08
 ```
 
-Une ligne invalide n’interrompt pas le traitement complet. Elle est enregistrée dans `audit.rejected_records`.
+Une ligne invalide n'interrompt pas le fichier complet. Elle est enregistrée dans `audit.rejected_records`.
 
 ---
 
@@ -291,12 +304,6 @@ dagster-webserver
 dagster-daemon
 ```
 
-Le service dbt est activé séparément avec son profil Compose :
-
-```powershell
-docker compose --profile forest_fire_warehouse config --services
-```
-
 ---
 
 ## 7. Construire et démarrer le stack
@@ -313,44 +320,26 @@ docker compose ps
 - Dagster Webserver : `healthy` ;
 - Dagster Daemon : `Up`.
 
-Dagster est accessible sur :
+Interfaces et ports :
 
 ```text
-http://localhost:3000
-```
-
-PostgreSQL est accessible depuis Windows sur :
-
-```text
-localhost:5433
-```
-
-Entre conteneurs, PostgreSQL reste accessible sur :
-
-```text
-postgres:5432
+Dagster : http://localhost:3000
+PostgreSQL depuis Windows : localhost:5433
+PostgreSQL entre conteneurs : postgres:5432
 ```
 
 ---
 
 ## 8. Initialiser PostgreSQL
 
-Les scripts de `sql/init` sont automatiquement exécutés uniquement lors de la création d’un volume PostgreSQL vide.
+Les scripts de `/docker-entrypoint-initdb.d` sont exécutés automatiquement uniquement lors de la création d'un volume PostgreSQL vide.
 
-Sur un volume existant, les exécuter manuellement :
+Sur un volume existant :
 
 ```powershell
-Get-Content .\sql\init\010_raw_csv_records.sql |
-    docker compose exec -T postgres `
-    psql -U pipeline -d warehouse
-
-Get-Content .\sql\init\020_audit_load_log.sql |
-    docker compose exec -T postgres `
-    psql -U pipeline -d warehouse
-
-Get-Content .\sql\init\030_audit_rejected_records.sql |
-    docker compose exec -T postgres `
-    psql -U pipeline -d warehouse
+Get-Content .\sql\init\010_raw_csv_records.sql | docker compose exec -T postgres psql -U pipeline -d warehouse
+Get-Content .\sql\init\020_audit_load_log.sql | docker compose exec -T postgres psql -U pipeline -d warehouse
+Get-Content .\sql\init\030_audit_rejected_records.sql | docker compose exec -T postgres psql -U pipeline -d warehouse
 ```
 
 Tables attendues :
@@ -364,41 +353,49 @@ audit.rejected_records
 Vérification :
 
 ```powershell
-docker compose exec postgres `
-    psql -U pipeline -d warehouse `
-    -c "SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema IN ('raw','audit') ORDER BY table_schema, table_name;"
+docker compose exec postgres psql -U pipeline -d warehouse -c "SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema IN ('raw','audit') ORDER BY table_schema, table_name;"
 ```
 
 ---
 
-## 9. Tester les fichiers dans Dagster
+## 9. Tester le fichier avant matérialisation
 
 Vérifier la configuration :
 
 ```powershell
-docker compose exec dagster-webserver `
-    sh -c "ls -la /app/config && cat /app/config/sources.yml"
+docker compose exec dagster-webserver sh -c "cat /app/config/sources.yml"
 ```
 
-Vérifier la source :
+Vérifier la source chargée :
 
 ```powershell
-docker compose exec dagster-webserver `
-    python -c "from pipeline.config.source_loader import load_csv_sources; print(load_csv_sources())"
+docker compose exec dagster-webserver python -c "from pipeline.config.source_loader import load_csv_sources; print(load_csv_sources())"
 ```
 
-Vérifier le CSV :
+Vérifier le fichier :
 
 ```powershell
-docker compose exec dagster-webserver `
-    sh -c "ls -la /app/data/incoming"
+docker compose exec dagster-webserver ls -l /app/data/incoming/Incendies.csv
 ```
 
-Prétester la première ligne :
+Vérifier la structure :
 
 ```powershell
-docker compose exec dagster-webserver `
-    python -c "from pathlib import Path; from pipeline.connectors.csv_connector import iter_csv_rows; from pipeline.validators.bdiff_validator import validate_bdiff; row=next(iter_csv_rows(Path('/app/data/incoming/Incendies.csv'),delimiter=';',encoding='utf-8-sig',fallback_encodings=['utf-8','cp1252','latin-1'],header_row=3)); print(validate_bdiff(row[1],24,[1,2,3,4,5,6,7]))"
+docker compose exec dagster-webserver python -c "import csv; p='/app/data/incoming/Incendies.csv'; rows=list(csv.reader(open(p,encoding='utf-8-sig',newline=''),delimiter=';')); print('Lignes physiques:',len(rows)); print('Colonnes en-tete:',len(rows[3])); print('Lignes de donnees:',len(rows)-4); print('En-tete:',rows[3])"
+```
+
+Résultats attendus pour le fichier historique testé :
+
+```text
+Lignes physiques : 27 448
+Colonnes en-tête : 24
+Lignes de données : 27 444
+```
+
+Prétester la première ligne avec le pipeline :
+
+```powershell
+docker compose exec dagster-webserver python -c "from pathlib import Path; from pipeline.connectors.csv_connector import iter_csv_rows; from pipeline.validators.bdiff_validator import validate_bdiff; row=next(iter_csv_rows(Path('/app/data/incoming/Incendies.csv'),delimiter=';',encoding='utf-8-sig',fallback_encodings=['utf-8','cp1252','latin-1'],header_row=4)); print(validate_bdiff(row[1],24,[1,2,3,4,6]))"
 ```
 
 Résultat attendu :
@@ -409,50 +406,46 @@ Résultat attendu :
 
 ---
 
-## 10. Lancer l’ingestion
+## 10. Lancer l'ingestion
 
 Dans Dagster :
 
-1. ouvrir `http://localhost:3000` ;
-2. ouvrir l’asset `ingest_csv_sources` ;
+1. ouvrir [Dagster](http://localhost:3000) ;
+2. ouvrir l'asset `ingest_csv_sources` ;
 3. cliquer sur **Materialize** ;
-4. suivre l’exécution dans **Events**.
+4. suivre l'exécution dans **Events**.
 
-Métadonnées attendues pour le fichier de test :
+Les métadonnées indiquent :
 
 ```text
-files: ["Incendies.csv"]
-rows_read: 2541
-rows_inserted: 2540
-rows_rejected: 1
+files
+rows_read
+rows_inserted
+rows_rejected
 ```
+
+Lors d'une relance, `rows_inserted` peut être inférieur à `rows_read` : les lignes déjà présentes sont ignorées grâce à l'idempotence.
 
 ---
 
 ## 11. Vérifier le résultat
 
-### Journal d’audit
+### Journal d'audit
 
 ```powershell
-docker compose exec postgres `
-    psql -U pipeline -d warehouse `
-    -c "SELECT pipeline_name, source_name, source_file, status, rows_read, rows_inserted, rows_rejected, started_at, completed_at, error_message FROM audit.load_log ORDER BY started_at DESC LIMIT 3;"
+docker compose exec postgres psql -U pipeline -d warehouse -c "SELECT pipeline_name, source_name, source_file, status, rows_read, rows_inserted, rows_rejected, started_at, completed_at, error_message FROM audit.load_log ORDER BY started_at DESC LIMIT 3;"
 ```
 
 ### Lignes valides
 
 ```powershell
-docker compose exec postgres `
-    psql -U pipeline -d warehouse `
-    -c "SELECT source_name, COUNT(*) FROM raw.csv_records GROUP BY source_name;"
+docker compose exec postgres psql -U pipeline -d warehouse -c "SELECT source_name, COUNT(*) FROM raw.csv_records GROUP BY source_name ORDER BY source_name;"
 ```
 
 ### Lignes rejetées
 
 ```powershell
-docker compose exec postgres `
-    psql -U pipeline -d warehouse `
-    -c "SELECT source_file, source_row_number, reason FROM audit.rejected_records ORDER BY rejected_at DESC LIMIT 10;"
+docker compose exec postgres psql -U pipeline -d warehouse -c "SELECT source_file, source_row_number, reason FROM audit.rejected_records ORDER BY rejected_at DESC LIMIT 20;"
 ```
 
 ### Archivage
@@ -461,39 +454,35 @@ docker compose exec postgres `
 Get-ChildItem .\data\archive
 ```
 
-Le pipeline copie le fichier traité dans `data/archive` après une exécution réussie.
-
 ---
 
 ## 12. Idempotence
 
 Chaque ligne reçoit un hash SHA-256 calculé à partir de son contenu normalisé.
 
-La contrainte suivante évite les doublons du même fichier :
+La contrainte logique est :
 
 ```text
 source_name + source_file + row_hash
 ```
 
-Une seconde matérialisation du même fichier doit lire les lignes, mais ne doit pas les insérer une seconde fois.
+Une seconde matérialisation lit le fichier mais ne réinsère pas les lignes strictement identiques.
 
 ---
 
 ## 13. Sécurité et versionnement
 
-Ne pas pousser :
+Ne pas versionner :
 
 - `.env` ;
 - `.venv/` ;
-- les caches Python `__pycache__/` et `*.pyc` ;
-- les logs Dagster ;
-- les fichiers CSV réels dans `data/incoming` ;
-- les copies de fichiers dans `data/archive` et `data/rejected` ;
-- les cibles dbt `target/` et `dbt_packages/`.
+- les caches Python ;
+- les journaux et fichiers d'exécution Dagster ;
+- les CSV réels dans `data/incoming` ;
+- les fichiers générés dans `data/archive` et `data/rejected` ;
+- `dbt/target`, `dbt/logs` et `dbt/dbt_packages`.
 
-Conserver uniquement les `.gitkeep` dans les dossiers `data`.
-
-Vérifier avant tout commit :
+Conserver uniquement les `.gitkeep` dans les dossiers de données.
 
 ```powershell
 git status --short
@@ -511,7 +500,7 @@ Conserver les données PostgreSQL :
 docker compose down
 ```
 
-Ne pas utiliser la commande suivante si les données doivent être conservées :
+La commande suivante supprime également le volume PostgreSQL et ne doit être utilisée que volontairement :
 
 ```powershell
 docker compose down -v
@@ -521,9 +510,11 @@ docker compose down -v
 
 ## 15. Prochaines étapes
 
-- créer le modèle dbt `staging.stg_bdiff_incendies` ;
-- typer les 24 colonnes du CSV ;
+- créer `staging.stg_bdiff_incendies` dans dbt ;
+- typer et harmoniser les colonnes de surface ;
 - construire les dimensions et la table de faits dans `marts` ;
-- ajouter les tests unitaires et d’intégration ;
-- automatiser l’ingestion avec un sensor Dagster ;
+- ajouter les tests unitaires, d'intégration et de bout en bout ;
+- utiliser réellement `batch_size` pour les insertions PostgreSQL ;
+- gérer l'absence d'une source sans interrompre les autres ;
+- définir l'usage de `CSV_REJECTED_DIR` ou retirer cette variable tant qu'elle n'est pas utilisée ;
 - connecter Power BI aux tables du schéma `marts`.
