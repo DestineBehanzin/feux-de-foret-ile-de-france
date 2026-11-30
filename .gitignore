@@ -235,3 +235,15 @@ data/archive/*
 !data/archive/.gitkeep
 data/rejected/*
 !data/rejected/.gitkeep
+# Dagster runtime
+dagster_home/.telemetry/
+dagster_home/storage/
+dagster_home/history/
+dagster_home/logs/
+dagster_home/schedules/
+dagster_home/*.db
+dagster_home/*.sqlite
+dagster_home/*.sqlite3
+
+# Conserver la configuration Dagster
+!dagster_home/dagster.yaml
