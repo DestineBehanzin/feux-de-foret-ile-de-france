@@ -16,7 +16,7 @@ Question du groupe : Q1 (spécification, section 2).
 
 ## Ce que la question doit vérifier
 
-Hypothèse : Les départs de feu du 77 sont surtout d'origine humaine et se concentrent dans peu de communes, autour du massif de Fontainebleau.
+Hypothèse : les départs de feu du 77 sont surtout d'origine humaine et se concentrent dans peu de communes, autour du massif de Fontainebleau.
 
 **Ce qui la fonde** (BDIFF 2025, une seule année) :
 
