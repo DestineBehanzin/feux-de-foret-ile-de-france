@@ -8,13 +8,17 @@ Question du groupe : Q1 (spécification, section 2).
 
 | Étape | Pour Q1 |
 |---|---|
-| Hypothèse | Les départs de feu du 77 sont surtout d'origine humaine et se concentrent dans peu de communes, autour du massif de Fontainebleau |
+| Hypothèse stratégique | Le SDIS 77 cherche un seuil et des zones qui concentrent le dispositif renforcé sur les jours et les lieux à risque réel, sans dépasser son budget ([diagnostic](diagnostic-et-objectifs-retenus.md)) |
 | Question analytique | Quelle part des feux du 77 part dans les communes les plus touchées, et pour quelles causes ? |
 | Décision que la réponse nourrit | Dans quelles communes placer en priorité la prévention et la surveillance |
 | Enjeu | Le budget ne permet pas de renforcer le dispositif sur tout le département |
 | Objectif | Réduire les départs de feu d'origine humaine là où ils sont les plus nombreux, sans déplacer le problème |
 
-**Ce qui fonde l'hypothèse** (BDIFF 2025, une seule année) :
+## Ce que la question doit vérifier
+
+Hypothèse : Les départs de feu du 77 sont surtout d'origine humaine et se concentrent dans peu de communes, autour du massif de Fontainebleau.
+
+**Ce qui la fonde** (BDIFF 2025, une seule année) :
 
 - les 25 feux de cause connue sont tous d'origine humaine (`Nature`) ;
 - 24 feux sur 55 (44 %) sont partis à Fontainebleau (`Code INSEE`) ;
