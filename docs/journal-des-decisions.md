@@ -2,7 +2,7 @@
 
 > Projet : feux de forêt en Île-de-France (commande du SDIS 77, saison 2027)
 > Une entrée par décision, numérotée. On ne supprime pas une décision : si elle change, on ajoute une nouvelle entrée qui la remplace.
-> Les entrées ci-dessous sont **proposées par Sandrine YAO le 20/11/2026** ; la colonne « Validée par » est à compléter en réunion de groupe.
+> Tenu par le chef de projet. Les entrées D01 à D18 ont été proposées par Sandrine YAO le 20/11/2026. La colonne « Validée par » est complétée en réunion de groupe.
 
 | N° | Date | Décision | Pourquoi | Alternatives écartées | Ce que la décision coûte | Proposée par | Validée par |
 |---|---|---|---|---|---|---|---|
