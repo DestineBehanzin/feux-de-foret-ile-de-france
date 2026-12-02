@@ -51,34 +51,33 @@ Pour chaque question, la donnée qu'il vous faudrait idéalement pour répondre.
 
 ## 5. Confrontation aux sources
 
-> Section 5 remise au format du modèle le 02/12/2026. Les sections 1 à 4 n'ont pas été modifiées.
-> Sources confrontées : celles que j'ai explorées (fiches `docs/sources/fiche-interventions-sdis.md`, `docs/sources/fiche-ppfci.md`) et la Météo des forêts (fiche du groupe `docs/sources/fiche-meteo-des-forets.md`). Chaque degré cite la colonne du fichier ou la rubrique de la fiche qui le justifie ; une cellule « complet » sans colonne citée compte comme « inconnu ».
+Les sources sont celles de l'inventaire du groupe (17/11). Pour chaque case, je donne la colonne du fichier ou la rubrique de la fiche qui justifie le degré.
 
 ### Matrice
 
-| Question | Interventions SDIS | Météo des forêts | PPFCI / PDPFCI |
-|---|---|---|---|
-| 1 | **Partiel** : `Feux de végétations`, `Incendies` et `Total interventions` mesurent l'activité du SDIS 77, pas ses moyens (donnée indirecte) ; grain département × année (fiche, rubrique « Grain ») | **Absent** : `date`, `num_dep`, `niveau_j1`, `niveau_j2` ne décrivent que le niveau de danger | **Inconnu** : fiche, rubrique « Grain : non vérifiée » ; le plan de Seine-et-Marne n'a pas été ouvert |
-| 2 | **Partiel** : une seule ligne pour le 77 par année (`Numéro` = `77`) ; ne dit pas où, dans le département, les moyens sont concentrés (grain trop large) | **Absent** : aucune colonne sur les moyens | **Inconnu** : fiche, rubrique « Grain : non vérifiée » |
-| 3 | **Absent** : aucune colonne d'indice | **Partiel** : `niveau_j1` et `niveau_j2` donnent le niveau (1 à 4), pas sa méthode de calcul | **Absent** : document de planification, pas de calcul d'indice |
-| 4 | **Absent** : aucune colonne d'indice | **Absent** : `date`, `num_dep`, `niveau_j1`, `niveau_j2` ne contiennent ni seuil ni marge | **Absent** : aucune donnée d'indice |
+| Question | Interventions SDIS | Météo des forêts | PPFCI / PDPFCI | Forêts publiques | Statistiques nationales des SDIS | BD Forêt V2 | BDIFF | Stratégie nationale | Pyronear |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Partiel : grâce à `Feux de végétations`, `Incendies` et `Total interventions`, on connaît l'activité du SDIS 77, mais pas ses moyens. Une ligne = un département par an (fiche, « Grain ») | Absent : `niveau_j1` et `niveau_j2` donnent un niveau de danger, rien sur les moyens | Inconnu : fiche, « Grain : non vérifiée », je n'ai pas ouvert le plan de Seine-et-Marne | Inconnu : fiche d'Audrey, « Grain : Inconnu » | Partiel : les annexes par département (édition 2025, p. 68-69) donnent `Effectif SPP-SPM` et `Effectif SPV-SPR`, donc les pompiers, pour 2024 seulement. Ni engins ni casernes | Absent : `code_tfv`, `essence`, `geom` décrivent la végétation | Absent : `Date de première alerte`, `Code INSEE`, `Surface parcourue (m2)`, `Nature` décrivent les feux, pas les moyens | Partiel : page web (fiche, « Mode d'accès ») qui décrit les moyens de lutte pour toute la France, pas pour le 77 | Partiel : `partner` = « SDIS 77 » et `camera` montrent que le SDIS 77 a des caméras Pyronear, mais ce n'est pas la liste de ses moyens |
+| 2 | Partiel : une seule ligne par an pour le 77 (`Numéro` = `77`), on ne sait pas où sont les moyens dans le département | Absent : `niveau_j1`, `niveau_j2` donnent seulement le niveau de danger | Inconnu : fiche, « Grain : non vérifiée » | Inconnu : fiche d'Audrey, « Grain : Inconnu » | Partiel : `Effectif SPP-SPM` et `Effectif SPV-SPR` par département seulement, rien à l'intérieur du 77 | Absent : `code_tfv`, `essence` décrivent seulement la végétation | Absent : `Code INSEE` dit où partent les feux, pas où sont les moyens | Inconnu : fiche, « Grain : à compléter » | Absent : pas de commune ni de coordonnées (fiche, « Clés disponibles ») |
+| 3 | Absent : `Feux de végétations`, `Incendies`, `Total interventions` comptent des interventions, aucune colonne sur l'indice | Partiel : `niveau_j1` et `niveau_j2` donnent le niveau (1 à 4), mais pas comment il est calculé | Inconnu : fiche, « Grain : non vérifiée » ; le plan n'a pas été ouvert, il peut parler de l'indice | Inconnu : fiche d'Audrey, « Grain : Inconnu » | Absent : les annexes donnent `Interventions` et les effectifs, rien sur l'indice | Absent : `code_tfv`, `tfv`, `essence`, `geom` : rien sur l'indice | Absent : `Date de première alerte`, `Code INSEE`, `Nature`… : rien sur l'indice | Inconnu : fiche, « Grain : à compléter » | Absent : fiche, « Grain : une ligne = une image », pas d'indice |
+| 4 | Absent : `Feux de végétations`, `Incendies`, `Total interventions` comptent des interventions, aucune colonne sur l'indice | Absent : `date`, `num_dep`, `niveau_j1`, `niveau_j2`, il n'y a ni seuil ni marge | Inconnu : fiche, « Grain : non vérifiée » ; le plan n'a pas été ouvert | Inconnu : fiche d'Audrey, « Grain : Inconnu » | Absent : les annexes donnent `Interventions` et les effectifs, rien sur l'indice | Absent : `code_tfv`, `tfv`, `essence`, `geom` : rien sur l'indice | Absent : `Date de première alerte`, `Code INSEE`, `Nature`… : rien sur l'indice | Inconnu : fiche, « Grain : à compléter » | Absent : fiche, « Grain : une ligne = une image », pas d'indice |
 
 ### Écarts avec la section 4
 
 | Question | Meilleure source | Grain | Période | Fraîcheur | Emprise |
 | -------- | ---------------- | ----- | ------- | --------- | ------- |
-| 1 | Interventions SDIS | non défini → un département × une année | 2026 ou années précédentes → 2008-2024 | non défini → annuelle (dernière mise à jour : 02/07/2026) | = (France, par département) |
-| 2 | Interventions SDIS | non défini → un département × une année | 2026 ou années précédentes → 2008-2024 | non défini → annuelle | Seine-et-Marne et voisins → = au grain du département, rien à l'intérieur du 77 |
-| 3 | Météo des forêts | non défini → un département × un jour | 2026 ou années précédentes → saisons 2024, 2025 et 2026 seulement | non défini → quotidienne, publiée la veille vers 17 h | Seine-et-Marne, voisins et national → France métropolitaine (96 départements) |
-| 4 | Météo des forêts | non défini → un département × un jour | 2026 ou années précédentes → saisons 2024, 2025 et 2026 seulement | non défini → quotidienne | Seine-et-Marne, voisins et national → France métropolitaine (96 départements) |
+| 1 | Statistiques nationales des SDIS | non défini → un département | 2026 ou années précédentes → 2024 seulement | non défini → annuelle | = au niveau du département |
+| 2 | Statistiques nationales des SDIS | non défini → un département | 2026 ou années précédentes → 2024 seulement | non défini → annuelle | Seine-et-Marne et autour → département seulement, rien à l'intérieur du 77 |
+| 3 | Météo des forêts | non défini → un département et un jour | 2026 ou années précédentes → saisons 2024, 2025 et 2026 | non défini → quotidienne, pendant la saison | = (France métropolitaine, par département) |
+| 4 | Météo des forêts | non défini → un département et un jour | 2026 ou années précédentes → saisons 2024, 2025 et 2026 | non défini → quotidienne, pendant la saison | = (France métropolitaine, par département) |
 
 ### Décisions
 
-Aucune de mes questions n'a de source « complet ».
+Aucune de mes questions n'a de source « complet ». Avant de décider pour Q1 et Q2, il faut d'abord vérifier les cases « inconnu » : le PDPFCI de Seine-et-Marne, Forêts publiques et la Stratégie nationale.
 
 | Question | Ce qui manque | Décision | Pourquoi | Ce que la décision coûte |
 |---|---|---|---|---|
-| Q1 | L'inventaire des moyens du SDIS 77 (effectifs, engins, casernes) | approximer | Aucune source publique ne l'inventorie ; l'activité (Interventions SDIS) et, hors de mon inventaire, les dépenses du SDIS donnent une mesure indirecte. Le PDPFCI est à vérifier d'abord (cellule « inconnu ») | Les moyens sont décrits par leur activité ou leur coût, pas en pompiers ni en engins |
-| Q2 | La localisation des moyens à l'intérieur du 77 | renoncer | La localisation des casernes et des engins n'est pas publique ; je reformule au grain que les sources permettent : où partent les feux, par commune | On saura où sont les besoins, pas où sont aujourd'hui les moyens |
-| Q3 | La méthode de calcul de l'indice | collecter | Elle n'est pas dans le fichier ; elle se trouve dans la documentation de Météo-France | Une lecture de documentation ; la question devient une entrée du glossaire plutôt qu'une analyse |
-| Q4 | Une marge ou un seuil de l'indice | renoncer | Les archives ne donnent que les niveaux ; je reformule : à quel niveau les feux partent-ils, pour juger le seuil actuel | La question change d'objet : on juge les niveaux par les feux observés |
+| Q1 | La liste des moyens du SDIS 77 (pompiers, engins, casernes) | approximer | Aucune source publique ne la donne. Les effectifs (Statistiques des SDIS) et l'activité (Interventions SDIS) donnent une idée des moyens | On parle d'effectifs et d'interventions, pas d'engins ni de casernes |
+| Q2 | Où sont les moyens à l'intérieur du 77 | renoncer | La position des casernes et des engins n'est pas publique. Je reformule : où partent les feux dans le 77, par commune (BDIFF, `Code INSEE`) | On saura où sont les besoins, pas où sont les moyens aujourd'hui |
+| Q3 | La méthode de calcul de l'indice | collecter | Elle n'est pas dans les fichiers, elle est dans la documentation de Météo-France | Une lecture de documentation : la question devient une entrée du glossaire |
+| Q4 | Une marge ou un seuil de l'indice | renoncer | Les archives donnent seulement les niveaux. Je reformule : à quel niveau les feux partent-ils ? | On juge le seuil actuel à partir des feux observés |
