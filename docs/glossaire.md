@@ -75,3 +75,7 @@
 | Millésime | Année de référence d'une donnée (exemple : population au 1er janvier 2023) | — | vérifié |
 | Source de référence | Source qui fait foi quand une même donnée existe dans plusieurs sources (spécification, section 4) | Cours | vérifié |
 | Taux de remplissage | Part des lignes où un champ n'est pas vide | Profil des sources | vérifié |
+| Degré de couverture | Ce qu'une source apporte à une question : complet, partiel, absent ou inconnu | Exercice 3 | vérifié |
+| Question individuelle | Question posée par un membre dans son analyse de la commande, avant la mise en commun | Exercice 3 ; matrice, section 1 | choix du projet |
+| Question du groupe | Question retenue après fusion des questions individuelles, numérotée Q1 à Q4 dans la spécification | Spécification, section 2 ; journal D19 | choix du projet |
+| Manque | Question sans source « complet » dans la matrice. Elle reçoit une décision au journal : collecter, approximer ou renoncer | Exercice 3 | vérifié |
