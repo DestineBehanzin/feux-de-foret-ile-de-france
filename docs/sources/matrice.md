@@ -25,16 +25,29 @@ Quand deux membres ont posé la même question, on les fusionne et on garde les 
 
 La comparaison du 77 avec la région et la France (Q4) vient de la commande. Aucune question individuelle ne la pose, mais nos sections 4 la demandent.
 
-## 2. Sources retenues
+## 2. Sources prioritaires
 
-| Question | BDIFF | IFM Copernicus | Météo des forêts | BD Forêt V2 | Admin Express | Comptes des SDIS (OFGL) | Jours fériés | Vacances scolaires | Arrêtés préfectoraux 77 |
-|---|---|---|---|---|---|---|---|---|---|
-| Q1 | **Partiel** : `Code INSEE`, `Date de première alerte`, `Nature` disent où, quand et pourquoi partent les feux. Rien sur les moyens, pas de 2026 | **Absent** : fiche, « Grain » : maille de 0,25°, ne localise pas les feux | **Absent** : un seul niveau par département (`num_dep`) | **Partiel** : `code_tfv`, `geom` donnent la surface de forêt par commune | **Partiel** : `code_insee`, `population` : les communes, sans feux ni moyens | **Partiel** : `Agrégat` et `Montant` : les moyens financiers du SDIS, pas leur répartition dans le 77 | **Partiel** : `date` : jours de forte fréquentation | **Partiel** : `date`, `vacances_zone_c` : jours de forte fréquentation | **Inconnu** : fiche, « Période » et « Volumétrie » non vérifiées, table pas encore relevée |
-| Q2 | **Partiel** : `Date de première alerte` date chaque feu, mais un seul jour orange dans le 77 en 2024-2025, et pas de 2026 | **Partiel** : `Fire weather index` chaque jour depuis 1940 : un seuil sur 20 ans est possible, mais c'est un IFM, pas un niveau. Pas encore téléchargé | **Partiel** : `niveau_j1` complet pour le 77, mais un seul jour orange en 2024-2025 | **Absent** : `code_tfv`, `geom` : pas de date | **Absent** : `code_insee`, `population` : pas de date | **Absent** : `Exercice` : un compte par an | **Partiel** : `date` : tester « niveau + jour férié » | **Partiel** : `date`, `vacances_zone_c` : tester « niveau + vacances » | **Inconnu** : fiche, « Période » et « Volumétrie » non vérifiées, table pas encore relevée |
-| Q3 | **Partiel** : `Date de première alerte`, `Code INSEE` : feux datés et localisés, mais pas le seuil appliqué | **Partiel** : `Fire weather index` toute l'année : seule source qui couvre le printemps | **Partiel** : `niveau_j1`, `niveau_j2` disent ce qui était annoncé, pas le seuil du SDIS ; juin à septembre seulement | **Partiel** : `code_tfv`, `geom` : poids du massif de Fontainebleau | **Partiel** : `code_insee` : délimiter le massif par communes | **Absent** : `Exercice` : un compte par an | **Partiel** : `date` : feux par indice bas un jour férié | **Partiel** : `date`, `vacances_zone_c` : feux par indice bas pendant les vacances | **Inconnu** : fiche, « Période » et « Volumétrie » non vérifiées, table pas encore relevée |
-| Q4 | **Complet** : `Département`, `Date de première alerte`, `Surface parcourue (m2)` pour toute la France (2 541 feux en 2025) | **Partiel** : fiche, « Emprise » : monde, mais pas encore téléchargé | **Complet** : `num_dep`, `niveau_j1` pour les 96 départements, chaque jour des saisons 2024 à 2026 | **Partiel** : `code_tfv`, `essence` : la végétation, extraite pour le 77 seulement | **Partiel** : `population`, `geometrie` pour les ratios | **Partiel** : `Montant en € par habitant` pour 97 départements ; pas la BSPP | **Absent** : `date`, `nom_jour_ferie` : même calendrier partout, rien à comparer | **Absent** : `vacances_zone_c` : des zones scolaires, pas de feux ni d'indice | **Absent** : fiche, « Emprise » : 77 seulement |
+BDIFF, IFM et Admin Express, sur conseil de la prof (D26).
 
-## 3. Sources de l'inventaire écartées
+| Question | BDIFF | IFM Copernicus | Admin Express |
+|---|---|---|---|
+| Q1 | **Partiel** : `Code INSEE`, `Date de première alerte`, `Nature` disent où, quand et pourquoi partent les feux. Rien sur les moyens, pas de 2026 | **Absent** : fiche, « Grain » : maille de 0,25°, ne localise pas les feux | **Partiel** : `code_insee`, `population` : les communes, sans feux ni moyens |
+| Q2 | **Partiel** : `Date de première alerte` date chaque feu, mais un seul jour orange dans le 77 en 2024-2025, et pas de 2026 | **Partiel** : `Fire weather index` chaque jour depuis 1940 : un seuil sur 20 ans est possible, mais c'est un IFM, pas un niveau. Pas encore téléchargé | **Absent** : `code_insee`, `population` : pas de date |
+| Q3 | **Partiel** : `Date de première alerte`, `Code INSEE` : feux datés et localisés, mais pas le seuil appliqué | **Partiel** : `Fire weather index` toute l'année : seule source qui couvre le printemps | **Partiel** : `code_insee` : délimiter le massif par communes |
+| Q4 | **Complet** : `Département`, `Date de première alerte`, `Surface parcourue (m2)` pour toute la France (2 541 feux en 2025) | **Partiel** : fiche, « Emprise » : monde, mais pas encore téléchargé | **Partiel** : `population`, `geometrie` pour les ratios |
+
+## 3. Sources en bonus
+
+Utiles, mais traitées seulement s'il reste du temps (D26).
+
+| Question | Météo des forêts | BD Forêt V2 | Comptes des SDIS (OFGL) | Jours fériés | Vacances scolaires | Arrêtés préfectoraux 77 |
+|---|---|---|---|---|---|---|
+| Q1 | **Absent** : un seul niveau par département (`num_dep`) | **Partiel** : `code_tfv`, `geom` donnent la surface de forêt par commune | **Partiel** : `Agrégat` et `Montant` : les moyens financiers du SDIS, pas leur répartition dans le 77 | **Partiel** : `date` : jours de forte fréquentation | **Partiel** : `date`, `vacances_zone_c` : jours de forte fréquentation | **Inconnu** : fiche, « Période » et « Volumétrie » non vérifiées, table pas encore relevée |
+| Q2 | **Partiel** : `niveau_j1` complet pour le 77, mais un seul jour orange en 2024-2025 | **Absent** : `code_tfv`, `geom` : pas de date | **Absent** : `Exercice` : un compte par an | **Partiel** : `date` : tester « niveau + jour férié » | **Partiel** : `date`, `vacances_zone_c` : tester « niveau + vacances » | **Inconnu** : fiche, « Période » et « Volumétrie » non vérifiées, table pas encore relevée |
+| Q3 | **Partiel** : `niveau_j1`, `niveau_j2` disent ce qui était annoncé, pas le seuil du SDIS ; juin à septembre seulement | **Partiel** : `code_tfv`, `geom` : poids du massif de Fontainebleau | **Absent** : `Exercice` : un compte par an | **Partiel** : `date` : feux par indice bas un jour férié | **Partiel** : `date`, `vacances_zone_c` : feux par indice bas pendant les vacances | **Inconnu** : fiche, « Période » et « Volumétrie » non vérifiées, table pas encore relevée |
+| Q4 | **Complet** : `num_dep`, `niveau_j1` pour les 96 départements, chaque jour des saisons 2024 à 2026 | **Partiel** : `code_tfv`, `essence` : la végétation, extraite pour le 77 seulement | **Partiel** : `Montant en € par habitant` pour 97 départements ; pas la BSPP | **Absent** : `date`, `nom_jour_ferie` : même calendrier partout, rien à comparer | **Absent** : `vacances_zone_c` : des zones scolaires, pas de feux ni d'indice | **Absent** : fiche, « Emprise » : 77 seulement |
+
+## 4. Sources de l'inventaire écartées
 
 | Question | Interventions SDIS | Statistiques nationales des SDIS | Forêts publiques | PPFCI / PDPFCI | Stratégie nationale | Pyronear | EFFIS |
 |---|---|---|---|---|---|---|---|
@@ -43,7 +56,7 @@ La comparaison du 77 avec la région et la France (Q4) vient de la commande. Auc
 | Q3 | **Absent** : fiche, « Grain » : un département par an | **Absent** : annexes : `Interventions` et effectifs, rien sur le niveau de danger | **Inconnu** : fiche, « Grain : Inconnu » | **Inconnu** : fiche, « Grain : non vérifiée » | **Inconnu** : fiche, « Grain : à compléter » | **Absent** : fiche, « Grain » : une ligne = une image | **Inconnu** : pas téléchargeable (D06) |
 | Q4 | **Partiel** : `Feux de végétations` comparable entre départements, mais végétation ≠ forêt | **Partiel** : `Effectif SPP-SPM`, `Effectif SPV-SPR` comparables, 2024 seulement | **Inconnu** : fiche, « Grain : Inconnu » | **Inconnu** : fiche, « Grain : non vérifiée » | **Inconnu** : fiche, « Grain : à compléter » | **Absent** : fiche, « Grain : une ligne = une image » | **Inconnu** : pas téléchargeable (D06) |
 
-## 4. Degrés différents entre nos matrices, et arbitrage
+## 5. Degrés différents entre nos matrices, et arbitrage
 
 Quand nos degrés n'étaient pas les mêmes, on est retourné au fichier ou à la fiche (D20).
 
@@ -55,9 +68,9 @@ Quand nos degrés n'étaient pas les mêmes, on est retourné au fichier ou à l
 | BD Forêt V2 × Q4 | complet / partiel | **Partiel** | Fiche : `code_tfv`, `tfv_g11`, `essence` décrivent la végétation, pas l'indice |
 | Météo des forêts × Q3 | inconnu / partiel | **Partiel** | Colonnes `date`, `num_dep`, `niveau_j1`, `niveau_j2` : le niveau, sans seuil ni marge |
 
-## 5. Lecture dans les deux sens
+## 6. Lecture dans les deux sens
 
-**Questions sans source « complet »** : Q1, Q2 et Q3. Leurs décisions sont dans la section 6.
+**Questions sans source « complet »** : Q1, Q2 et Q3. Leurs décisions sont dans la section 7.
 
 **Sources sans question** :
 
@@ -66,7 +79,7 @@ Quand nos degrés n'étaient pas les mêmes, on est retourné au fichier ou à l
 - **EFFIS** : inaccessible (D06).
 - **Forêts publiques, PPFCI / PDPFCI, Stratégie nationale** : cases « inconnu », à vérifier avant de décider (D10).
 
-## 6. Manques et décisions
+## 7. Manques et décisions
 
 | Question | Ce qui manque | Décision | Journal |
 |---|---|---|---|
