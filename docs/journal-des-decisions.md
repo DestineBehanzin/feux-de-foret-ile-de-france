@@ -31,3 +31,4 @@
 | D23 | 02/12/2026 | **Une fiche par source** : on garde la plus complète | Éviter deux fiches qui se contredisent | Garder les deux | — | Destiné BEHANZIN | à compléter |
 | D24 | 02/12/2026 | **Modifie D01** : la documentation va dans `main`, le code passe par `DEV` | Les consignes demandent la documentation dans `main` | Tout faire passer par `DEV` | Deux circuits | Destiné BEHANZIN | à compléter |
 | D25 | 02/12/2026 | Spécification : la proposition de Sandrine sert de base, puis un ticket et une branche par section | Consigne de la spécification | Redécouper la base en 14 branches | — | Destiné BEHANZIN | à compléter |
+| D26 | 02/12/2026 | **Modifie D03** : sources prioritaires **BDIFF, IFM, Admin Express** ; les autres sources passent en bonus | Conseil de la prof | Garder le socle de 8 sources | Les sources en bonus ne sont traitées que s'il reste du temps | Groupe (conseil de la prof) | à compléter |
