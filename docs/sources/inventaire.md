@@ -1,21 +1,22 @@
-| Source |Explorée par |Pertinente pour nos questions? |Ce que nous avons découvert | 
-|Plans de Protection des Forêts Contre les Incendies (PPFCI/PDPFCI) : https://observatoire.foret.gouv.fr/themes/les-plans-de-protection-des-forets-contre-les-incendies-ppfci|Destine BEHANZIN|Oui|Le Plan Départemental de Protection des Forêts Contre l'Incendie (PDPFCI) est le document stratégique officiel qui organise la prévention et la lutte contre les feux de forêt à l'échelle d'un département français. Élaboré sous l'autorité du Préfet et encadré par le Code forestier, il définit la politique locale de sécurité forestière pour une durée de 10 ans.| 
-|Interventions SDIS : https://defis.data.gouv.fr/datasets/53699736a3a729239d204c29|Destine BEHANZIN|Oui|IElle fournit des informations sur les interventions réalisées par les services d’incendie et de secours français en métropole et dans les DOM | 
-|Meteo des Forets : https://portail-api.meteofrance.fr/web/fr/api/DonneesPubliquesMeteoForets|Destine BEHANZIN|Oui|Elle frésente le Flux de la Météo des forêts qui indique un niveau de danger de feux de forêts établi à partir des prévisions météorologiques et l’état de sécheresse de la végétation. Cette information est délivrée à l’échelle du département pour le lendemain (J+1) et le surlendemain (J+2)| 
-|Foret Publique : https://www.data.gouv.fr/datasets/forets-publiques-diffusion-publique|Audrey MOBOU|Oui|C'est la base de données qui recense les différentes forets sur le territoire| 
-|Statistique Nationale des SDIS : https://www.ressourcesdupompier.com/etudes-statistiques/|Audrey MOBOU|Oui|Ce sont les statistiques annuelles de l'activité au sein de la France| 
-|BD Foret V2 : https://www.data.gouv.fr/datasets/bd-foret-r|Audrey MOBOU|Oui|C'est une base de données de référence des espaces forestiers. elle contiznt les informations sur les milieux forestiers sur toute l'étendue du territoire français métropolitain. | 
-|BDIFF : https://bdiff.agriculture.gouv.fr/|Sandrine YAO|Oui|BDIFF est une application internet chargée de centraliser l'ensemble des données sur les incendies de forêt sur le territoire français depuis 2006 et de mettre l'ensemble de cette information à disposition du public et des services de l'Etat.| 
-|Stratégie nationale de défense des forêts et des surfaces non boisées contre les incendies : https://observatoire.foret.gouv.fr/themes/la-strategie-francaise-de-lutte-contre-les-feux-de-foret|Sandrine YAO|Oui|Les différents moyens de luttes| 
-|Pyronear : https://defis.data.gouv.fr/datasets/679123b6ef0f97629ae0d5e1|Sandrine YAO|Non|Ce sont des modèles de prédictions a explorer| 
+# Inventaire des sources
 
-Réponses:
-- Toutes nos questions ont de sources disponibles.
+| Source | Explorée par | Pertinente pour nos questions ? | Ce que nous avons découvert |
+|---|---|---|---|
+| Plans de protection des forêts contre les incendies (PPFCI / PDPFCI) : <https://observatoire.foret.gouv.fr/themes/les-plans-de-protection-des-forets-contre-les-incendies-ppfci> | Destiné BEHANZIN | Oui | Le Plan départemental de protection des forêts contre l'incendie (PDPFCI) est le document stratégique officiel qui organise la prévention et la lutte contre les feux de forêt dans un département. Élaboré sous l'autorité du préfet et encadré par le Code forestier, il définit la politique locale pour 10 ans |
+| Interventions SDIS : <https://defis.data.gouv.fr/datasets/53699736a3a729239d204c29> | Destiné BEHANZIN | Oui | Elle donne les interventions réalisées par les services d'incendie et de secours français, en métropole et dans les DOM |
+| Météo des forêts : <https://portail-api.meteofrance.fr/web/fr/api/DonneesPubliquesMeteoForets> | Destiné BEHANZIN | Oui | Elle présente le flux de la Météo des forêts, qui indique un niveau de danger de feux de forêt établi à partir des prévisions météo et de l'état de sécheresse de la végétation. L'information est donnée par département pour le lendemain (J+1) et le surlendemain (J+2) |
+| Forêts publiques : <https://www.data.gouv.fr/datasets/forets-publiques-diffusion-publique> | Audrey MOBOU | Oui | C'est la base de données qui recense les différentes forêts publiques du territoire |
+| Statistiques nationales des SDIS : <https://www.ressourcesdupompier.com/etudes-statistiques/> | Audrey MOBOU | Oui | Ce sont les statistiques annuelles de l'activité des SDIS en France |
+| BD Forêt V2 : <https://www.data.gouv.fr/datasets/bd-foret-r> | Audrey MOBOU | Oui | C'est une base de données de référence des espaces forestiers. Elle contient les informations sur les milieux forestiers de toute la France métropolitaine |
+| BDIFF : <https://bdiff.agriculture.gouv.fr/> | Sandrine YAO | Oui | BDIFF est une application internet qui centralise toutes les données sur les incendies de forêt en France depuis 2006 et les met à disposition du public et des services de l'État |
+| Stratégie nationale de défense des forêts et des surfaces non boisées contre les incendies : <https://observatoire.foret.gouv.fr/themes/la-strategie-francaise-de-lutte-contre-les-feux-de-foret> | Sandrine YAO | Oui | Les différents moyens de lutte |
+| Pyronear : <https://defis.data.gouv.fr/datasets/679123b6ef0f97629ae0d5e1> | Sandrine YAO | Non | Ce sont des modèles de prédiction à explorer |
 
-- Les sources qui nous ont suprises:
-    Pyronear: il y a trop de modèles, trop d'informations, vlumétrie énorme et a déterminer manuellement.
-    Statistique Nationale des SDIS, Stratégie nationale de défense des forêts et des surfaces non boisées contre les incendies, Plans de Protection des Forêts Contre les Incendies (PPFCI/PDPFCI): Le format de ces nous ont surpis, elles sotn sous format PDF, articles, blog.
-    BD Foret V2: c'est une version améliorée de BDV1 elle meme issue d'une autre source de données.
+Réponses :
 
-- Les sources qui semblent utiles mais inexploitables dans le temps du projet:
-Pyronear
+- **Quelles questions de nos analyses n'ont encore aucune source ?** Toutes nos questions ont des sources disponibles.
+- **Quelle source nous a surpris, et pourquoi ?**
+  - Pyronear : il y a trop de modèles, trop d'informations, une volumétrie énorme, à trier à la main.
+  - Statistiques nationales des SDIS, Stratégie nationale, PPFCI / PDPFCI : leur format nous a surpris, ce sont des PDF, des articles, des blogs.
+  - BD Forêt V2 : c'est une version améliorée de la BD Forêt V1, elle-même issue d'une autre source.
+- **Quelle source semble utile mais inexploitable dans le temps du projet ?** Pyronear.
