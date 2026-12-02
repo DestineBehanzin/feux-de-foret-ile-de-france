@@ -30,3 +30,4 @@
 | D22 | 02/12/2026 | Les questions sur le calcul de l'indice sont reformulées dans Q4 ; la méthode est lue dans la documentation de Météo-France | Connaître la méthode ne fait pas décider | Garder ces questions telles quelles | La méthode n'est pas recalculée | Destiné BEHANZIN | à compléter |
 | D23 | 02/12/2026 | **Une fiche par source** : on garde la plus complète | Éviter deux fiches qui se contredisent | Garder les deux | — | Destiné BEHANZIN | à compléter |
 | D24 | 02/12/2026 | **Modifie D01** : la documentation va dans `main`, le code passe par `DEV` | Les consignes demandent la documentation dans `main` | Tout faire passer par `DEV` | Deux circuits | Destiné BEHANZIN | à compléter |
+| D25 | 02/12/2026 | Spécification : la proposition de Sandrine sert de base, puis un ticket et une branche par section | Consigne de la spécification | Redécouper la base en 14 branches | — | Destiné BEHANZIN | à compléter |
