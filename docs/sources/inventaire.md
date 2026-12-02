@@ -24,12 +24,13 @@
 | EFFIS, base des surfaces brûlées : <https://forest-fire.emergency.copernicus.eu/applications/data-and-services> · fiche `fiche-effis.md` | Sandrine YAO | Non (inaccessible) | Téléchargement impossible le 20/11/2026 (certificat du serveur expiré) ; l'historique passe par un formulaire de demande (journal D06) |
 
 Réponses :
-- Toutes nos questions ont des sources disponibles.
 
-- Les sources qui nous ont surpris:
-    Pyronear: il y a trop de modèles, trop d'informations, volumétrie énorme et a déterminer manuellement.
-    Statistique Nationale des SDIS, Stratégie nationale de défense des forêts et des surfaces non boisées contre les incendies, Plans de Protection des Forêts Contre les Incendies (PPFCI/PDPFCI): Le format de ces nous ont surpris, elles sont sous format PDF, articles, blog.
-    BD Foret V2: c'est une version améliorée de BDV1 elle meme issue d'une autre source de données.
+- **Quelles questions de nos analyses n'ont encore aucune source ?** Le 17/11, nous pensions que toutes nos questions avaient une source. La confrontation (exercice 3, `docs/sources/matrice.md`) montre le contraire : seules les questions de découverte (niveaux de l'indice disponibles, où trouver les données) ont une source « complet », la Météo des forêts ; les autres n'ont que des sources partielles, et trois n'ont aucune source, même partielle : la marge de l'indice actuel (Destiné, Q4), le seuil actuellement appliqué par le SDIS (Audrey, Q3), qui n'est pas public, et l'impact des moyens utilisés (Audrey, Q1), qui n'est pas mesurable.
 
-- Les sources qui semblent utiles mais inexploitables dans le temps du projet:
-Pyronear
+- **Quelle source nous a surpris, et pourquoi ?**
+  - Pyronear : beaucoup de modèles et d'informations, une volumétrie énorme (environ 1,3 Go d'images), à trier à la main.
+  - Statistiques nationales des SDIS, Stratégie nationale, PPFCI / PDPFCI : leur format nous a surpris : PDF, articles, pages de blog, pas de fichier de données.
+  - BD Forêt V2 : c'est une version améliorée de la BD Forêt V1, elle-même issue d'une autre source.
+  - Météo des forêts : le format des archives change d'une saison à l'autre (séparateur `;` et code département sur 2 caractères en 2026).
+
+- **Quelle source semble utile mais inexploitable dans le temps du projet ?** Pyronear (images, pas de jointure possible avec les feux) et EFFIS (inaccessible).
