@@ -11,6 +11,13 @@
 | BDIFF : <https://bdiff.agriculture.gouv.fr/> | Sandrine YAO | Oui | BDIFF est une application internet qui centralise toutes les données sur les incendies de forêt en France depuis 2006 et les met à disposition du public et des services de l'État |
 | Stratégie nationale de défense des forêts et des surfaces non boisées contre les incendies : <https://observatoire.foret.gouv.fr/themes/la-strategie-francaise-de-lutte-contre-les-feux-de-foret> | Sandrine YAO | Oui | Les différents moyens de lutte |
 | Pyronear : <https://defis.data.gouv.fr/datasets/679123b6ef0f97629ae0d5e1> | Sandrine YAO | Non | Ce sont des modèles de prédiction à explorer |
+| Indice Forêt Météo (IFM), Copernicus : <https://ewds.climate.copernicus.eu/datasets/cems-fire-historical-v1> | Sandrine YAO | Oui | Indice de danger météo calculé chaque jour depuis 1940, sur une grille. C'est la seule source qui couvre le printemps et les années avant 2024 |
+| Admin Express : <https://www.data.gouv.fr/datasets/admin-express/> | Sandrine YAO | Oui | Référentiel officiel des communes et des départements (codes INSEE, population, contours). Il sert à faire les jointures |
+| Comptes des SDIS (OFGL) : <https://www.data.gouv.fr/datasets/comptes-des-sdis-2012-2025> | Sandrine YAO | Oui | Les comptes de chaque SDIS par année (2012-2025). C'est la seule source publique sur les moyens financiers. La BSPP (75, 92, 93, 94) n'y est pas |
+| Jours fériés : <https://www.data.gouv.fr/datasets/jours-feries-en-france> | Sandrine YAO | Oui | La liste des jours fériés en métropole |
+| Vacances scolaires : <https://www.data.gouv.fr/datasets/5aeb1610c751df5402613fae> | Sandrine YAO | Oui | Un jour par ligne, avec les vacances par zone. Le 77 est en zone C |
+| Arrêtés préfectoraux du 77 : <https://www.seine-et-marne.gouv.fr/Actualites/Incendies-points-de-situation-et-arretes-prefectoraux> | Sandrine YAO | Oui | Des arrêtés en PDF (fermeture de massifs, interdictions). Pas de fichier de données : il faut les relever à la main |
+| EFFIS, base des surfaces brûlées : <https://forest-fire.emergency.copernicus.eu/applications/data-and-services> | Sandrine YAO | Non (inaccessible) | Téléchargement impossible le 20/11/2026 (certificat du serveur expiré). L'historique se demande par un formulaire |
 
 Réponses :
 
