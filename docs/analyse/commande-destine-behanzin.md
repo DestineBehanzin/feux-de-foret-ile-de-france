@@ -49,40 +49,36 @@ Pour chaque question, la donnée qu'il vous faudrait idéalement pour répondre.
 | 3 |Calcul de l'indice | |2026 ou les années précédentes | |Seine et marne, dans les autres départements autour et sur le territoire nationale |
 | 4 |Indice , et ses marges | |2026 ou les années précédentes | |Seine et marne, dans les autres départements autour et sur le territoire nationale |
 
-
-Section 5
-| Question | Source | Dégré | Décision|
-|---|---|---|---|
-|Q1: Quels sont les moyens dont dispose le SDIS de Seine-et-marne pour lutter au mieux contre les départs de feu?|Interventions SDIS|Partiel: Grace aux colonnes "Secours en piscines ou eaux intérieurs, Secours en mer, Secours a victime, Secours a personnes, Protectioon des biens, opérations diverses et Total Interventions", On connait toutes le nombre d'interventions des SDIS En Ile de france. Grace a toutes les autres clonnes on connait le nombre de départs de feux et leurs sources.|Collecter|
-|Q1: Quels sont les moyens dont dispose le SDIS de Seine-et-marne pour lutter au mieux contre les départs de feu?|Les Plans de Protection des Forêts Contre les Incendies (PPFCI/PDPFCI)|Partiel: La période réellement couverte par les données étant de 10ans, elle permet de répondre aux moyens dont on dispose uniquement de 2024-2034|Collecter|
-|Q2: Ou sont concentrés ces moyens à ce jour?|Interventions SDIS|Complet: Grace aux colonnes "Secours en piscines ou eaux intérieurs, Secours en mer, Secours a victime, Secours a personnes, Protection des biens, opérations diverses et Total Interventions", On connait toutes le nombre d'interventions des SDIS En Ile de france. Grace a toutes les autres clonnes on connait le nombre de départs de feux et leurs sources. Donc on peut direcetement savoir ou sont concnetrés les moyens|Collecter|
-|Q2: Ou sont concentrés ces moyens à ce jour?|Les Plans de Protection des Forêts Contre les Incendies (PPFCI/PDPFCI)|Complet: On connait les différents moyens et on connait les endroit ou ils sotn concenctrés grace aux différentes poltiques. C'est un article dont les colonnes seront a etre crées et remplit plus tard|Collecter|
-|Q3: Comment calcule-t-on l'indice?|Météo des forêts|Partiel: on connait les différents indices mais pas le moyen de calcul de ses indices.|Approximer|
-|Q4: Quelle est la marge de l'indice actuel?|Météo des forêts|Inconnu|Renoncer|
-
 ## 5. Confrontation aux sources
+
+> Section 5 remise au format du modèle le 02/12/2026. Les sections 1 à 4 n'ont pas été modifiées.
+> Sources confrontées : celles que j'ai explorées (fiches `docs/sources/fiche-interventions-sdis.md`, `docs/sources/fiche-ppfci.md`) et la Météo des forêts (fiche du groupe `docs/sources/fiche-meteo-des-forets.md`). Chaque degré cite la colonne du fichier ou la rubrique de la fiche qui le justifie ; une cellule « complet » sans colonne citée compte comme « inconnu ».
 
 ### Matrice
 
-| Question | Interventions SDIS | Météo des forêts | Les Plans de Protection des Forêts Contre les Incendies (PPFCI/PDPFCI)|
-|---|---|---|---|---|
-| 1 | Partiel: Grace aux colonnes "Secours en piscines ou eaux intérieurs, Secours en mer, Secours a victime, Secours a personnes, Protectioon des biens, opérations diverses et Total Interventions", On connait toutes le nombre d'interventions des SDIS En Ile de france. Grace a toutes les autres clonnes on connait le nombre de départs de feux et leurs sources.|Absent |Complet: La période réellement couverte par les données étant de 10ans, elle permet de répondre aux moyens dont on dispose uniquement de 2024-2034 |
-| 2 |Complet: Grace aux colonnes "Secours en piscines ou eaux intérieurs, Secours en mer, Secours a victime, Secours a personnes, Protection des biens, opérations diverses et Total Interventions", On connait toutes le nombre d'interventions des SDIS En Ile de france. Grace a toutes les autres clonnes on connait le nombre de départs de feux et leurs sources. Donc on peut direcetement savoir ou sont concnetrés les moyens |Absent|Complet: On connait les différents moyens et on connait les endroit ou ils sotn concenctrés grace aux différentes poltiques. C'est un article dont les colonnes seront a etre crées et remplit plus tard|
-| 3 |Absent|Partiel: Seuil présent mais la méthode de calcul y est pas expliqué |Absent |
-| 4 |Absent|Inconnu |Absent|
+| Question | Interventions SDIS | Météo des forêts | PPFCI / PDPFCI |
+|---|---|---|---|
+| 1 | **Partiel** : `Feux de végétations`, `Incendies` et `Total interventions` mesurent l'activité du SDIS 77, pas ses moyens (donnée indirecte) ; grain département × année (fiche, rubrique « Grain ») | **Absent** : `date`, `num_dep`, `niveau_j1`, `niveau_j2` ne décrivent que le niveau de danger | **Inconnu** : fiche, rubrique « Grain : non vérifiée » ; le plan de Seine-et-Marne n'a pas été ouvert |
+| 2 | **Partiel** : une seule ligne pour le 77 par année (`Numéro` = `77`) ; ne dit pas où, dans le département, les moyens sont concentrés (grain trop large) | **Absent** : aucune colonne sur les moyens | **Inconnu** : fiche, rubrique « Grain : non vérifiée » |
+| 3 | **Absent** : aucune colonne d'indice | **Partiel** : `niveau_j1` et `niveau_j2` donnent le niveau (1 à 4), pas sa méthode de calcul | **Absent** : document de planification, pas de calcul d'indice |
+| 4 | **Absent** : aucune colonne d'indice | **Absent** : `date`, `num_dep`, `niveau_j1`, `niveau_j2` ne contiennent ni seuil ni marge | **Absent** : aucune donnée d'indice |
 
 ### Écarts avec la section 4
 
-Pour chaque question, comparez la donnée idéale (section 4) à la meilleure source disponible, critère par critère : écrivez « idéal → réel », ou « = » si les deux correspondent.
-
 | Question | Meilleure source | Grain | Période | Fraîcheur | Emprise |
 | -------- | ---------------- | ----- | ------- | --------- | ------- |
-| 3        | Météo des forêts | Seuil de risque d'incendies | Jusqu'a 2026 |6 février 2026 |Ile-de-france|
-| 4        | Météo des forêts | Seuil de risque d'incendies| Jusqu'a 2026 | 6 février 2026 |Ile-de-france|
+| 1 | Interventions SDIS | non défini → un département × une année | 2026 ou années précédentes → 2008-2024 | non défini → annuelle (dernière mise à jour : 02/07/2026) | = (France, par département) |
+| 2 | Interventions SDIS | non défini → un département × une année | 2026 ou années précédentes → 2008-2024 | non défini → annuelle | Seine-et-Marne et voisins → = au grain du département, rien à l'intérieur du 77 |
+| 3 | Météo des forêts | non défini → un département × un jour | 2026 ou années précédentes → saisons 2024, 2025 et 2026 seulement | non défini → quotidienne, publiée la veille vers 17 h | Seine-et-Marne, voisins et national → France métropolitaine (96 départements) |
+| 4 | Météo des forêts | non défini → un département × un jour | 2026 ou années précédentes → saisons 2024, 2025 et 2026 seulement | non défini → quotidienne | Seine-et-Marne, voisins et national → France métropolitaine (96 départements) |
 
 ### Décisions
 
+Aucune de mes questions n'a de source « complet ».
+
 | Question | Ce qui manque | Décision | Pourquoi | Ce que la décision coûte |
 |---|---|---|---|---|
-| Q3| Manque la méthode de calcul de l'indice | Collecter |Les seuils sont affichés directement |Ajuster la question|
-|Q4|La marge de l'indice ne figure pas dans la base de données |Renoncer|Les seuils sont affichés directement|Ajuster la question|
+| Q1 | L'inventaire des moyens du SDIS 77 (effectifs, engins, casernes) | approximer | Aucune source publique ne l'inventorie ; l'activité (Interventions SDIS) et, hors de mon inventaire, les dépenses du SDIS donnent une mesure indirecte. Le PDPFCI est à vérifier d'abord (cellule « inconnu ») | Les moyens sont décrits par leur activité ou leur coût, pas en pompiers ni en engins |
+| Q2 | La localisation des moyens à l'intérieur du 77 | renoncer | La localisation des casernes et des engins n'est pas publique ; je reformule au grain que les sources permettent : où partent les feux, par commune | On saura où sont les besoins, pas où sont aujourd'hui les moyens |
+| Q3 | La méthode de calcul de l'indice | collecter | Elle n'est pas dans le fichier ; elle se trouve dans la documentation de Météo-France | Une lecture de documentation ; la question devient une entrée du glossaire plutôt qu'une analyse |
+| Q4 | Une marge ou un seuil de l'indice | renoncer | Les archives ne donnent que les niveaux ; je reformule : à quel niveau les feux partent-ils, pour juger le seuil actuel | La question change d'objet : on juge les niveaux par les feux observés |
