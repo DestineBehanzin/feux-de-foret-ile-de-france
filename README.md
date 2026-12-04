@@ -518,3 +518,20 @@ docker compose down -v
 - gérer l'absence d'une source sans interrompre les autres ;
 - définir l'usage de `CSV_REJECTED_DIR` ou retirer cette variable tant qu'elle n'est pas utilisée ;
 - connecter Power BI aux tables du schéma `marts`.
+
+## Lancer tout le pipeline en une seule commande
+
+Le job Dagster `pipeline_complet` enchaîne, dans l'ordre :
+
+1. `ingest_csv_sources` : chargement des fichiers de `data/incoming` dans `raw.csv_records` ;
+2. `rapport_qualite` : 21 règles de qualité ; une règle « block » en échec arrête le pipeline ;
+3. modèles dbt de la couche staging (`stg_bdiff_incendies`, `stg_ifm`, `stg_communes`, `stg_departements`) et leurs 21 tests.
+
+```powershell
+docker compose up -d
+docker exec pipeline_dagster_webserver dagster job execute -m pipeline.definitions -j pipeline_complet
+```
+
+Le run apparaît dans l'interface Dagster (http://localhost:3000, menu Runs). On peut aussi le lancer depuis l'interface : Jobs → `pipeline_complet` → Launchpad → Launch run.
+
+Si une règle « block » échoue, le run est rouge et les modèles dbt ne sont pas construits : on ne nettoie pas des données jugées mauvaises.
