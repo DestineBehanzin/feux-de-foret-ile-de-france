@@ -7,3 +7,8 @@ sources:
     tables:
       - name: csv_records
         description: "Une ligne par enregistrement source ; le contenu d'origine est dans payload, en texte."
+        meta:
+          dagster:
+            # Dans Dagster, la couche staging ne se construit qu'après la barrière de qualité :
+            # si une règle « block » échoue, les modèles dbt ne sont pas lancés.
+            asset_key: ["rapport_qualite"]
