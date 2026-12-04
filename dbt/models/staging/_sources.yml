@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Données brutes chargées par l'asset Dagster ingest_csv_sources."
+    schema: raw
+    tables:
+      - name: csv_records
+        description: "Une ligne par enregistrement source ; le contenu d'origine est dans payload, en texte."
