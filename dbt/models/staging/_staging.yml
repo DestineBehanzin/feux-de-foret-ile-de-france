@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: stg_communes
+    description: "Communes d'Île-de-France (Admin Express), une ligne par code INSEE."
+    columns:
+      - name: code_insee
+        description: "Code officiel géographique de la commune (texte : 2A004 en Corse)."
+        data_tests:
+          - unique
+          - not_null
+      - name: code_departement
+        data_tests:
+          - not_null
+      - name: population
+        data_tests:
+          - not_null
+
+  - name: stg_departements
+    description: "Départements de France (Admin Express), population = somme des communes."
+    columns:
+      - name: code_departement
+        data_tests:
+          - unique
+          - not_null
+      - name: population
+        data_tests:
+          - not_null
+
+  - name: stg_bdiff_incendies
+    description: "Feux de forêt BDIFF, un feu par ligne, surfaces en hectares."
+    columns:
+      - name: id_feu
+        description: "Année-Département-Numéro : identifiant unique du feu (règle Q02)."
+        data_tests:
+          - unique
+          - not_null
+      - name: code_insee
+        description: "Commune du feu ; pour l'Île-de-France, doit exister dans Admin Express (règle Q06)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_communes')
+                field: code_insee
+              config:
+                where: "est_ile_de_france"
+                severity: warn
+      - name: code_departement
+        data_tests:
+          - not_null
+      - name: date_alerte
+        data_tests:
+          - not_null
+
+  - name: stg_ifm
+    description: "IFM Copernicus (Fire Weather Index), une valeur par jour et par maille de 0,25°."
+    columns:
+      - name: id_maille_jour
+        description: "Jour_latitude_longitude : une seule valeur par jour et par maille (règle Q17)."
+        data_tests:
+          - unique
+          - not_null
+      - name: ifm
+        description: "Valeur de l'indice, positive (règle Q20)."
+        data_tests:
+          - not_null
