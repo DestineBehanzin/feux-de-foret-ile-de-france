@@ -53,6 +53,18 @@ Sources écartées, avec la raison :
 - **Trafic routier, OpenStreetMap, festivals** : hypothèse de fréquentation gardée comme piste qualitative (D18).
 - **Données internes du SDIS 77** : non publiques (D02).
 
+## 4. Les sources de référence
+
+| Donnée | Sources concernées | Source de référence | Pourquoi |
+|---|---|---|---|
+| Départs de feu de forêt | BDIFF, Interventions SDIS (« Feux de végétations ») | **BDIFF** | Grain du feu, définition stricte de la forêt ; les interventions mélangent forêt, champs et broussailles |
+| Danger de feu par jour | IFM Copernicus, Météo des forêts | **IFM** | Source socle (D26, D27) ; une valeur chaque jour de l'année sur 2020-2025, alors que la Météo des forêts ne couvre que les saisons 2024 à 2026 |
+| Population d'un département | Admin Express (somme des communes : 1 468 108 pour le 77), OFGL (`Population totale SDIS` : 1 468 459 en 2025) | **Admin Express** | Source socle ; l'OFGL est en bonus, non nettoyée (D27) |
+| Population d'une commune | Admin Express | **Admin Express** | Seule source au grain communal |
+| Liste, codes et noms des communes | BDIFF (`Code INSEE`, `Nom de la commune`), Admin Express | **Admin Express** | Référentiel officiel à jour (COG) |
+| Codes et noms des départements | BDIFF, Météo des forêts, OFGL, Admin Express | **Admin Express** | Référentiel commun ; codes sur 2 caractères |
+| Surface de forêt | BD Forêt V2, BDIFF (`Surface forêt (m2)` = forêt brûlée) | **BD Forêt V2** pour la forêt existante ; **BDIFF** pour la forêt brûlée | Ce ne sont pas les mêmes grandeurs ; la BD Forêt est en bonus (D27) |
+
 ## 7. Conformité
 
 | Champ | Source | Question qui le justifie | Décision (garder, pseudonymiser, écarter) | Technique |
