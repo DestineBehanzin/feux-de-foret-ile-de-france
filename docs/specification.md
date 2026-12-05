@@ -1,9 +1,99 @@
-# Spécification — partie qualité et conformité
+# Spécification — Île-de-France (Seine-et-Marne)
 
-Projet : feux de forêt en Île-de-France (commande du SDIS 77, saison 2027)
-Responsable : Sandrine YAO (responsable qualité et conformité) · Version du 2026-12-05
+Groupe : Destiné BEHANZIN (chef de projet, responsable sources) · Sandrine YAO (responsable qualité et conformité) · Audrey MOBOU (responsable pipeline et modèle) · Version du 2026-12-05
 
-> Sections de `docs/specification.md` dont je suis responsable : 7 (conformité), 8 (historisation), 9 (entrées attendues et qualité), 13 (glossaire), 14 (limites connues). Les numéros de sections sont ceux de la spécification complète.
+> Ce fichier rassemble les décisions et renvoie aux pièces : analyses (`docs/analyse/`), fiches et inventaire (`docs/sources/`), matrice (`docs/sources/matrice.md`), journal (`docs/journal-des-decisions.md`), glossaire (`docs/glossaire.md`), profil des sources (`docs/qualite/profil-sources.md`).
+> Sections 1 à 6 et 12 : Destiné BEHANZIN, à partir du brouillon de Sandrine YAO du 20/11/2026. Sections 7, 8, 9, 11 (qualité), 13 et 14 : Sandrine YAO. Sections 10 et 11 (architecture) : Audrey MOBOU.
+
+## 1. La décision
+
+Le commanditaire est la direction du SDIS 77 (Seine-et-Marne), qui prépare la saison des feux 2027 avec un budget qui ne permet pas de renforcer le dispositif sur tout le département pendant tout l'été. Elle doit décider où concentrer ses moyens et à partir de quel niveau de danger déclencher le dispositif renforcé (patrouilles, guet), sachant que le seuil actuel est contesté par les chefs de centre. L'échéance est la soutenance du 11 décembre 2026, pour une application à la saison 2027.
+
+## 2. Les questions retenues
+
+| N° | Question | Décision qu'elle éclaire | Proposée par |
+|---|---|---|---|
+| Q1 | Où faut-il concentrer nos moyens, humains comme financiers, pour lutter au mieux contre les départs de feu ? | Communes et périodes (mois, heures, types de jour) où renforcer la prévention, la surveillance et l'intervention | Commande ; Destiné, Sandrine et Audrey (matrice, section 1) |
+| Q2 | À partir de quel niveau de la Météo des forêts devons-nous déclencher le dispositif renforcé ? | Seuil de déclenchement des patrouilles et du guet pour 2027 | Commande ; Audrey et Destiné |
+| Q3 | Le seuil actuel convient-il (alertes sans feu, feux partis quand l'indice était bas) ? | Garder, modifier ou compléter la règle de déclenchement | Commande (reproches des chefs de centre) ; Audrey et Destiné |
+| Q4 | Comment se comporte l'indice dans le 77 et la région, et comment le 77 se situe-t-il par rapport au reste du territoire ? | Argumenter une demande de renforts ou de cofinancement | Commande ; Destiné, Audrey et Sandrine |
+
+Questions écartées, avec la raison et le renvoi au journal :
+
+- « Quels sont les niveaux de la Météo des forêts ? » (Audrey), « Quels sont les niveaux d'indice disponibles ? » et « Où peut-on avoir les données sur les indices ? » (Sandrine) : on connaît déjà la réponse (niveaux 1 à 4, archives data.gouv.fr) ; elles ne mènent à aucune décision (journal D14).
+- « Quels sont les impacts des moyens utilisés par le SDIS ? » (Audrey) : l'impact n'est pas mesurable avec des données publiques (D21).
+- « Comment calcule-t-on l'indice ? » (Destiné) et « Qu'est-ce qui influence l'indice ? » (Audrey) : reformulées dans Q4 ; la méthode est lue dans la documentation de Météo-France (D22).
+- « Quels sont les indicateurs de feux de forêt ? » et « Quels sont les moyens mis en place ? » (Sandrine) : intégrées à Q1 et Q4 (D14).
+
+## 3. Les sources retenues
+
+Sources socle : BDIFF, IFM et Admin Express (journal D26). Les autres sources sont chargées dans la base mais ni nettoyées ni analysées (D27). Période d'étude : 2020-2025 (D36).
+
+| Source | Fiche | Localisation (URL, API, fichier) | Mode de récupération | Champs utiles | Questions servies |
+|---|---|---|---|---|---|
+| BDIFF (socle) | `docs/sources/fiche-bdiff.md` | https://bdiff.agriculture.gouv.fr/ | Export manuel CSV (`Incendies.csv`), France entière, 2020 à 2025 | `Numéro`, `Année`, `Département`, `Code INSEE`, `Nom de la commune`, `Date de première alerte`, `Surface parcourue (m2)`, `Surface forêt (m2)`, `Nature`, `Précision des surfaces`, `Précision de la donnée` | Q1, Q2, Q3, Q4 |
+| IFM Copernicus (socle) | `docs/sources/fiche-ifm-copernicus.md` | https://ewds.climate.copernicus.eu/datasets/cems-fire-historical-v1 | Script `scripts/ifm/telecharger_ifm.py` (compte EWDS et clé personnelle), puis conversion du NetCDF en CSV jour × maille (`scripts/ifm/convertir_ifm.py`) ; emprise de l'Île-de-France, 2020 à 2025 | `date`, `latitude`, `longitude`, `fwi` | Q2, Q3, Q4 |
+| Admin Express (socle) | `docs/sources/fiche-admin-express.md` | Service WFS IGN, couches `ADMINEXPRESS-COG.LATEST:commune` et `:departement` | Scripts `scripts/extraire_communes_idf.py` et `scripts/extraire_departements_france.py` | `code_insee`, `nom_officiel`, `code_insee_du_departement`, `population`, `date_du_recensement`, `geometrie` | Q1, Q3, Q4 |
+| Météo des forêts (bonus) | `docs/sources/fiche-meteo-des-forets.md` | https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets (`mdf_2024.csv.gz`, `mdf_2025.csv.gz`, `mdf_2026.csv.gz`) | Téléchargement direct des CSV compressés | `date`, `num_dep`, `niveau_j1`, `niveau_j2` | Q2, Q3, Q4 |
+| BD Forêt V2 (bonus) | `docs/sources/fiche-bd-foret-v2.md` | Service WFS IGN, couche `LANDCOVER.FORESTINVENTORY.V2:formation_vegetale` | Script `scripts/extraire_surface_foret_77.py` : surface de forêt par commune du 77 | `code_tfv`, `geom` | Q1, Q3, Q4 |
+| Comptes des SDIS, OFGL (bonus) | `docs/sources/fiche-comptes-sdis-ofgl.md` | https://data.ofgl.fr/api/explore/v2.1/catalog/datasets/ofgl-base-sdis/exports/csv?use_labels=true | Téléchargement direct CSV | `Exercice`, `Code Département`, `CBUDG`, `Agrégat`, `Montant`, `Population totale SDIS` | Q1, Q4 |
+| Jours fériés (bonus) | `docs/sources/fiche-jours-feries.md` | https://etalab.github.io/jours-feries-france-data/csv/jours_feries_metropole.csv | Téléchargement direct CSV | `date`, `nom_jour_ferie` | Q1, Q2, Q3 |
+| Vacances scolaires (bonus) | `docs/sources/fiche-vacances-scolaires.md` | https://raw.githubusercontent.com/AntoineAugusti/vacances-scolaires/master/data.csv | Téléchargement direct CSV | `date`, `vacances_zone_c`, `nom_vacances` | Q1, Q2, Q3 |
+
+Sources écartées, avec la raison :
+
+- **Arrêtés préfectoraux du 77** : non retenus, non chargés (journal D37).
+- **EFFIS** : téléchargement indisponible (certificat expiré), historique sur demande (D06).
+- **Interventions SDIS** : « feux de végétations » mélange forêts, champs et broussailles, grain annuel (D11).
+- **Statistiques nationales des SDIS** : effectifs seulement, une année, en PDF (D08).
+- **Pyronear** : images, pas de jointure possible (D12).
+- **Stratégie nationale** : pas une source de données ; citée seulement dans le diagnostic KPI (D34).
+- **PDPFCI de Seine-et-Marne** : introuvable en ligne, non demandé à la préfecture (D34).
+- **Forêts publiques** : contenu non vérifié, non utilisée (D10).
+- **Trafic routier, OpenStreetMap, festivals** : hypothèse de fréquentation gardée comme piste qualitative (D18).
+- **Données internes du SDIS 77** : non publiques (D02).
+
+## 4. Les sources de référence
+
+| Donnée | Sources concernées | Source de référence | Pourquoi |
+|---|---|---|---|
+| Départs de feu de forêt | BDIFF, Interventions SDIS (« Feux de végétations ») | **BDIFF** | Grain du feu, définition stricte de la forêt ; les interventions mélangent forêt, champs et broussailles |
+| Danger de feu par jour | IFM Copernicus, Météo des forêts | **IFM** | Source socle (D26, D27) ; une valeur chaque jour de l'année sur 2020-2025, alors que la Météo des forêts ne couvre que les saisons 2024 à 2026 |
+| Population d'un département | Admin Express (somme des communes : 1 468 108 pour le 77), OFGL (`Population totale SDIS` : 1 468 459 en 2025) | **Admin Express** | Source socle ; l'OFGL est en bonus, non nettoyée (D27) |
+| Population d'une commune | Admin Express | **Admin Express** | Seule source au grain communal |
+| Liste, codes et noms des communes | BDIFF (`Code INSEE`, `Nom de la commune`), Admin Express | **Admin Express** | Référentiel officiel à jour (COG) |
+| Codes et noms des départements | BDIFF, Météo des forêts, OFGL, Admin Express | **Admin Express** | Référentiel commun ; codes sur 2 caractères |
+| Surface de forêt | BD Forêt V2, BDIFF (`Surface forêt (m2)` = forêt brûlée) | **BD Forêt V2** pour la forêt existante ; **BDIFF** pour la forêt brûlée | Ce ne sont pas les mêmes grandeurs ; la BD Forêt est en bonus (D27) |
+
+## 5. Les manques
+
+Matrice complète : `docs/sources/matrice.md`
+
+| Question | Ce qui manque | Décision | Ce que la décision coûte | Journal |
+|---|---|---|---|---|
+| Q1 | Localisation et nombre des moyens (casernes, engins, effectifs) | Renoncer : données non publiques ; l'OFGL est chargée en bonus mais non analysée | Q1 désigne les communes et les périodes à risque, pas la répartition actuelle des moyens | D02, D08, D27 |
+| Q1 | Localisation des feux à l'intérieur d'une commune | Renoncer : grain communal | Fontainebleau couvre presque tout le massif : pas de zonage interne | D07 |
+| Q2 | Assez de jours orange croisables avec des feux (1 seul en 2024-2025 dans le 77) | Approximer : seuil cherché sur l'IFM 2020-2025 croisé avec la BDIFF | Recommandation en valeur d'IFM, sans niveau jaune ou orange ; efficacité non observable | D04, D27, D36 |
+| Q2 | Dates d'activation et coût du dispositif actuel | Renoncer (non public) | Coût exprimé en nombre de jours d'activation | D02 |
+| Q2, Q3 | Feux de l'été 2026 (BDIFF arrêtée en 2025) | Approximer : étude de cas | Pas de nombre de départs de feu pour 2026 | D05, D06 |
+| Q3 | Seuil actuellement appliqué par le SDIS 77 | Renoncer : tester tous les seuils ; PDPFCI non demandé | Pas de jugement direct sur le seuil réel | D15, D34 |
+| Q2, Q3 | Mesures réellement prises pendant les jours de danger | Renoncer : arrêtés préfectoraux non relevés | On ne sait pas ce qui a été déclenché chaque jour | D37 |
+
+## 6. Les incohérences repérées et les transformations nécessaires
+
+| Sources | Nature (format de date, unité, recouvrement, clé) | Exemple tiré du fichier | Transformation nécessaire |
+|---|---|---|---|
+| BDIFF | Format de fichier : nombre de lignes avant l'en-tête variable | Export 2025 : 2 lignes (`"Nombre d'incendies suivant les critères de sélection : 2541"`, puis les critères) ; export 2020 : 3 lignes (un avertissement sur l'ancien formulaire en plus) | Repérer automatiquement la ligne d'en-tête (`config/sources.yml`) |
+| BDIFF | Format de date | `Date de première alerte` = date et heure (alerte à la minute) | Extraire `date_alerte` (jour) et `heure_alerte` |
+| BDIFF | Unité | `Surface parcourue (m2)` en m² | Diviser par 10 000 → hectares |
+| BDIFF (avant / depuis 2023) | Recouvrement des colonnes de surface | Depuis 2023 : `Surfaces agricoles (m2)`, `Autres surfaces (m2)` ; avant : `Surfaces non boisées (m2)`… (définitions BDIFF) | Ne garder que `Surface parcourue (m2)` et `Surface forêt (m2)`, communs aux deux périodes |
+| BDIFF | Clé | `Numéro` se répète d'une année à l'autre | Clé (`Année`, `Département`, `Numéro`) |
+| BDIFF × Admin Express | Clé : code commune | Risque de codes de communes fusionnées ; aucun code des feux d'Île-de-France 2020-2025 absent d'Admin Express | Pas de table de passage nécessaire sur 2020-2025 ; contrôle à chaque chargement |
+| IFM × communes | Grain spatial | Maille de 0,25° ; 77 mailles couvrent l'Île-de-France | Rattacher chaque commune à la maille qui contient son centre ; valeur départementale = maximum (choix à documenter) |
+| Météo des forêts 2024-2025 / 2026 (bonus) | Format : séparateur et nom de colonne | `2025-06-03T14:50:06Z,1,1,1,Ain` en 2025 ; `2026-05-28T14:50:07Z;01;1;1;Ain` en 2026 | Non réalisée : source bonus (D27) |
+| Météo des forêts × BDIFF (bonus) | Format de date : date de publication et date cible | `date` = `2026-07-11T14:50:05Z`, `niveau_j1` = `3` s'applique au 12/07/2026 | Non réalisée : source bonus (D27) |
+| OFGL (bonus) | Format long | Une ligne par `Agrégat` (84 420 lignes) | Non réalisée : source bonus (D27) |
+| Jours fériés (bonus) | Clé en double | `2008-05-01` présent 2 fois (« 1er mai » et « Ascension ») | Non réalisée : source bonus (D27) |
 
 ## 7. Conformité
 
@@ -130,6 +220,23 @@ Ce que ces indicateurs de qualité ne permettent pas d'affirmer :
 | Accès à une source limité ou interrompu | Chargement idempotent (empreinte SHA-256 du fichier et de chaque ligne : un fichier rechargé n'est pas dupliqué) ; un fichier absent est ignoré sans empêcher les autres de se charger ; le téléchargement de l'IFM attend et réessaie quand la file d'attente du service est pleine ; exemple vécu : EFFIS inaccessible (D06), remplacée par une étude de cas |
 | Reproductibilité | Chaque fichier source a une provenance écrite : adresse de téléchargement publique ou script d'extraction ; le pipeline complet se relance en une seule commande (job Dagster `pipeline_complet`) |
 
+## 12. Planning de réalisation
+
+| Jalon | Couche | Responsable | Date | Preuve qu'il est atteint |
+|---|---|---|---|---|
+| Fichiers bruts téléchargés (BDIFF 2020-2025, IFM, Admin Express) | Sources | Destiné BEHANZIN, Sandrine YAO | 2026-12-04 | Fichiers présents dans `data/incoming/` |
+| Chargement et nettoyage des 3 sources socle | Données brutes, données nettoyées | Audrey MOBOU (ingestion), Sandrine YAO (qualité, staging) | 2026-12-04 | Lignes par source dans `raw.csv_records` ; `dbt build --select staging` passe |
+| Chargement de toutes les sources | Données brutes | Sandrine YAO | 2026-12-05 | 11 sources présentes dans `raw.csv_records` ; lots réussis dans `audit.load_log` |
+| Spécification dans `main`, tag `spec-v1` | — | Destiné BEHANZIN | 2026-12-05 | Tag `spec-v1` visible sur GitHub |
+| Pré-recette depuis un clone neuf | Toutes | Groupe | 2026-12-05 | Le job `pipeline_complet` réussit en suivant le README |
+| Recette du jalon | Toutes | Destiné BEHANZIN | 2026-12-06 | Liste du ticket #60 cochée |
+| Indicateurs et verdict de l'hypothèse | Données consolidées, données prêtes pour l'analyse | Audrey MOBOU, Sandrine YAO (indicateurs), Destiné BEHANZIN (verdict) | 2026-12-07 | Une requête par question renvoie un résultat ; verdict écrit dans `kpi/` |
+| Restitution et documentation finale | Restitution | Groupe (dataviz), Destiné BEHANZIN (recommandation) | 2026-12-08 | L'application Streamlit affiche les indicateurs de Q1 à Q4 |
+| Rendu | — | Destiné BEHANZIN | 2026-12-09 | Tag `v1.0` visible sur GitHub |
+| Soutenance | — | Groupe | 2026-12-11 | — |
+
+Exemple de preuve : une table qui se charge, un test qui passe, une table prête pour l'analyse.
+Ce qui est prévu pendant les trois semaines sans cours : organisation du dépôt Git, ingestion, analyse des sources à ajouter, ébauche de dashboard, nettoyage des données chargées et spécification. Le planning a été recalé à la réunion du 03/12 (journal D35).
 ## 13. Glossaire
 
 Lien : `docs/glossaire.md` · Nombre de termes : 69 · Termes encore « à vérifier » : 5 (massif de Fontainebleau, grand feu, CODIS, CCF, PDPFCI)
