@@ -66,6 +66,21 @@ Tant que l'IFM n'est pas chargé, les règles Q17 à Q21 affichent **NON EXÉCUT
 
 > Limite : Copernicus annonce qu'à partir du 16/11/2026 ce jeu de données n'est plus mis à jour « jusqu'à nouvel ordre » (nouvelle configuration MARS nécessaire). La fin de l'année 2026 risque de manquer.
 
+## Validation de schéma juste après le chargement (QUA-5)
+
+Avant les règles Q01 à Q21, le rapport de qualité exécute `src/pipeline/quality/regles_schema.sql`. Ces règles vérifient que chaque enregistrement chargé contient **les colonnes dont la couche staging a besoin**. Un export dont une colonne a été renommée ou supprimée arrête le pipeline avant le nettoyage, avec la cause exacte.
+
+| N° | Source | Prédicat | Seuil | Sévérité | Décision |
+|---|---|---|---|---|---|
+| S01 | BDIFF | Chaque feu contient les 11 colonnes utilisées par `stg_bdiff_incendies` (Année, Numéro, Département, Code INSEE, Nom de la commune, Date de première alerte, Surface parcourue (m2), Surface forêt (m2), Nature, Précision des surfaces, Précision de la donnée) | 0 | block | Arrêter : colonne attendue absente ou renommée |
+| S02 | IFM | Chaque ligne contient `date`, `latitude`, `longitude`, `fwi` | 0 | block | Arrêter : colonne attendue absente ou renommée |
+| S03 | Admin Express (communes) | Chaque commune contient les 7 colonnes utilisées par `stg_communes` | 0 | block | Arrêter : colonne attendue absente ou renommée |
+| S04 | Admin Express (départements) | Chaque département contient les 6 colonnes utilisées par `stg_departements` | 0 | block | Arrêter : colonne attendue absente ou renommée |
+| S05 | Sources socle | Nombre de colonnes inchangé : BDIFF 24, IFM 4, communes 7, départements 6 | 0 | warn | Alerter : colonne ajoutée ou retirée, vérifier le nouvel export |
+
+S05 n'est qu'une alerte : une colonne **ajoutée** ne casse pas le nettoyage, qui l'ignore, mais elle doit être examinée. Une colonne **manquante** casse le nettoyage, d'où le blocage par S01 à S04.
+
+Exécution du 05/12/2026 : **26 règles exécutées (S01 à S05 et Q01 à Q21), 26 OK**. Contre-épreuve : la colonne `Code INSEE` a été renommée en `Code commune` sur 3 feux. Résultat : **S01 en ÉCHEC (mesure 3), exécution arrêtée, dbt non lancé**. Les données ont ensuite été restaurées et l'exécution suivante est repassée à 26 OK.
 ## Résultat de l'exécution (QUA-7)
 
 Exécution du 01/12/2026 sur l'export BDIFF 2020-2025 et `communes_idf.csv` : **16 règles BDIFF et Admin Express exécutées, 16 OK, 0 échec**. Règles IFM testées sur un jeu d'essai (2024) : Q17 à Q20 OK, Q21 en échec attendu (une seule année).
