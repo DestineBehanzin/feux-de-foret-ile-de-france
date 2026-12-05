@@ -24,7 +24,7 @@ Hypothèse : les départs de feu du 77 sont surtout d'origine humaine et se conc
 - 24 feux sur 55 (44 %) sont partis à Fontainebleau (`Code INSEE`) ;
 - seulement 25 communes touchées sur 507 (Admin Express).
 
-**Confirmée si**, sur 2016-2025, au moins 80 % des causes connues sont humaines et au moins 50 % des feux partent dans 5 % des communes (25 sur 507).
+**Confirmée si**, sur 2020-2025, au moins 80 % des causes connues sont humaines et au moins 50 % des feux partent dans 5 % des communes (25 sur 507).
 
 **Infirmée si** les causes naturelles dépassent 20 %, ou si les feux sont répartis sur tout le département.
 
@@ -48,7 +48,7 @@ Hypothèse : les départs de feu du 77 sont surtout d'origine humaine et se conc
 
 ## Situation de référence
 
-[a] = nombre moyen de feux d'origine humaine par an dans les communes prioritaires, sur 2016-2025 : **à mesurer**.
+[a] = nombre moyen de feux d'origine humaine par an dans les communes prioritaires, sur 2020-2025 : **à mesurer**.
 
 Indication 2025 : 24 feux à Fontainebleau, dont 12 de cause connue, toutes humaines.
 
@@ -59,4 +59,4 @@ Peut-on atteindre l'objectif sans faire avancer la stratégie ? Oui, si les feux
 ## Limites
 
 - La cause est inconnue pour 30 feux sur 55 en 2025 : la part des causes humaines est calculée sur les causes connues seulement.
-- La liste des communes prioritaires dépend du calcul sur 2016-2025. Elle n'est pas encore fixée.
+- La liste des communes prioritaires dépend du calcul sur 2020-2025. Elle n'est pas encore fixée.
