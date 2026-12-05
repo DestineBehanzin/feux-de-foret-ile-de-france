@@ -1,9 +1,9 @@
-# Spécification — partie qualité et conformité
+# Spécification — Île-de-France (Seine-et-Marne)
 
-Projet : feux de forêt en Île-de-France (commande du SDIS 77, saison 2027)
-Responsable : Sandrine YAO (responsable qualité et conformité) · Version du 2026-12-05
+Groupe : Destiné BEHANZIN (chef de projet, responsable sources) · Sandrine YAO (responsable qualité et conformité) · Audrey MOBOU (responsable pipeline et modèle) · Version du 2026-12-05
 
-> Sections de `docs/specification.md` dont je suis responsable : 7 (conformité), 8 (historisation), 9 (entrées attendues et qualité), 13 (glossaire), 14 (limites connues). Les numéros de sections sont ceux de la spécification complète.
+> Ce fichier rassemble les décisions et renvoie aux pièces : analyses (`docs/analyse/`), fiches et inventaire (`docs/sources/`), matrice (`docs/sources/matrice.md`), journal (`docs/journal-des-decisions.md`), glossaire (`docs/glossaire.md`), profil des sources (`docs/qualite/profil-sources.md`).
+> Sections 1 à 6 et 12 : Destiné BEHANZIN, à partir du brouillon de Sandrine YAO du 20/11/2026. Sections 7, 8, 9, 11 (qualité), 13 et 14 : Sandrine YAO. Sections 10 et 11 (architecture) : Audrey MOBOU.
 
 ## 7. Conformité
 
