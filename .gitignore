@@ -248,3 +248,4 @@ dagster_home/*.sqlite3
 # Conserver la configuration Dagster
 !dagster_home/dagster.yaml
 dagster_home/.nux/
+dbt/.user.yml
