@@ -3,7 +3,7 @@
 Projet : feux de forêt en Île-de-France (commande du SDIS 77, saison 2027)
 Responsable : Sandrine YAO (responsable qualité et conformité) · Version du 2026-12-05
 
-> Sections de `docs/specification.md` dont je suis responsable : 7 (conformité), 8 (historisation), 9 (entrées attendues et qualité), 11 (contraintes, lignes qualité), 13 (glossaire), 14 (limites connues). Les numéros de sections sont ceux de la spécification complète.
+> Sections de `docs/specification.md` dont je suis responsable : 7 (conformité), 8 (historisation), 9 (entrées attendues et qualité), 13 (glossaire), 14 (limites connues). Les numéros de sections sont ceux de la spécification complète.
 
 ## 7. Conformité
 
