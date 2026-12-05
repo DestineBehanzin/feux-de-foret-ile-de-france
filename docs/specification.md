@@ -5,6 +5,10 @@ Groupe : Destiné BEHANZIN (chef de projet, responsable sources) · Sandrine YAO
 > Ce fichier rassemble les décisions et renvoie aux pièces : analyses (`docs/analyse/`), fiches et inventaire (`docs/sources/`), matrice (`docs/sources/matrice.md`), journal (`docs/journal-des-decisions.md`), glossaire (`docs/glossaire.md`), profil des sources (`docs/qualite/profil-sources.md`).
 > Sections 1 à 6 et 12 : Destiné BEHANZIN, à partir du brouillon de Sandrine YAO du 20/11/2026. Sections 7, 8, 9, 11 (qualité), 13 et 14 : Sandrine YAO. Sections 10 et 11 (architecture) : Audrey MOBOU.
 
+## 1. La décision
+
+Le commanditaire est la direction du SDIS 77 (Seine-et-Marne), qui prépare la saison des feux 2027 avec un budget qui ne permet pas de renforcer le dispositif sur tout le département pendant tout l'été. Elle doit décider où concentrer ses moyens et à partir de quel niveau de danger déclencher le dispositif renforcé (patrouilles, guet), sachant que le seuil actuel est contesté par les chefs de centre. L'échéance est la soutenance du 11 décembre 2026, pour une application à la saison 2027.
+
 ## 7. Conformité
 
 | Champ | Source | Question qui le justifie | Décision (garder, pseudonymiser, écarter) | Technique |
