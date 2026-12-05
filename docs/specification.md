@@ -79,6 +79,22 @@ Matrice complète : `docs/sources/matrice.md`
 | Q3 | Seuil actuellement appliqué par le SDIS 77 | Renoncer : tester tous les seuils ; PDPFCI non demandé | Pas de jugement direct sur le seuil réel | D15, D34 |
 | Q2, Q3 | Mesures réellement prises pendant les jours de danger | Renoncer : arrêtés préfectoraux non relevés | On ne sait pas ce qui a été déclenché chaque jour | D37 |
 
+## 6. Les incohérences repérées et les transformations nécessaires
+
+| Sources | Nature (format de date, unité, recouvrement, clé) | Exemple tiré du fichier | Transformation nécessaire |
+|---|---|---|---|
+| BDIFF | Format de fichier : nombre de lignes avant l'en-tête variable | Export 2025 : 2 lignes (`"Nombre d'incendies suivant les critères de sélection : 2541"`, puis les critères) ; export 2020 : 3 lignes (un avertissement sur l'ancien formulaire en plus) | Repérer automatiquement la ligne d'en-tête (`config/sources.yml`) |
+| BDIFF | Format de date | `Date de première alerte` = date et heure (alerte à la minute) | Extraire `date_alerte` (jour) et `heure_alerte` |
+| BDIFF | Unité | `Surface parcourue (m2)` en m² | Diviser par 10 000 → hectares |
+| BDIFF (avant / depuis 2023) | Recouvrement des colonnes de surface | Depuis 2023 : `Surfaces agricoles (m2)`, `Autres surfaces (m2)` ; avant : `Surfaces non boisées (m2)`… (définitions BDIFF) | Ne garder que `Surface parcourue (m2)` et `Surface forêt (m2)`, communs aux deux périodes |
+| BDIFF | Clé | `Numéro` se répète d'une année à l'autre | Clé (`Année`, `Département`, `Numéro`) |
+| BDIFF × Admin Express | Clé : code commune | Risque de codes de communes fusionnées ; aucun code des feux d'Île-de-France 2020-2025 absent d'Admin Express | Pas de table de passage nécessaire sur 2020-2025 ; contrôle à chaque chargement |
+| IFM × communes | Grain spatial | Maille de 0,25° ; 77 mailles couvrent l'Île-de-France | Rattacher chaque commune à la maille qui contient son centre ; valeur départementale = maximum (choix à documenter) |
+| Météo des forêts 2024-2025 / 2026 (bonus) | Format : séparateur et nom de colonne | `2025-06-03T14:50:06Z,1,1,1,Ain` en 2025 ; `2026-05-28T14:50:07Z;01;1;1;Ain` en 2026 | Non réalisée : source bonus (D27) |
+| Météo des forêts × BDIFF (bonus) | Format de date : date de publication et date cible | `date` = `2026-07-11T14:50:05Z`, `niveau_j1` = `3` s'applique au 12/07/2026 | Non réalisée : source bonus (D27) |
+| OFGL (bonus) | Format long | Une ligne par `Agrégat` (84 420 lignes) | Non réalisée : source bonus (D27) |
+| Jours fériés (bonus) | Clé en double | `2008-05-01` présent 2 fois (« 1er mai » et « Ascension ») | Non réalisée : source bonus (D27) |
+
 ## 7. Conformité
 
 | Champ | Source | Question qui le justifie | Décision (garder, pseudonymiser, écarter) | Technique |
