@@ -93,7 +93,9 @@ Le job `pipeline_complet` enchaîne les trois assets ; chacun ne démarre que si
 │   └── tests/                       5 tests personnalisés
 ├── docs/qualite/regles-qualite.md   détail des règles de qualité
 ├── scripts/
+│   ├── extraire_communes_idf.py
 │   ├── extraire_departements_france.py
+│   ├── extraire_surface_foret_77.py
 │   └── ifm/
 │       ├── telecharger_ifm.py
 │       └── convertir_ifm.py
@@ -145,7 +147,8 @@ Le détail exact de chaque source (encodage, nombre de colonnes, colonnes obliga
 | `Incendies.csv` | Export manuel sur https://bdiff.agriculture.gouv.fr (France entière, 2020-2025) |
 | `ifm_idf.csv` | `scripts/ifm/telecharger_ifm.py` puis `scripts/ifm/convertir_ifm.py` (section 4) |
 | `departements_france.csv` | `scripts/extraire_departements_france.py` |
-| `communes_idf.csv`, `surface_foret_par_commune_77.csv` | Fichiers fournis par l'équipe (scripts d'extraction à ajouter) |
+| `communes_idf.csv` | `scripts/extraire_communes_idf.py` |
+| `surface_foret_par_commune_77.csv` | `scripts/extraire_surface_foret_77.py` (BD Forêt V2 : formations forestières, codes F ; landes exclues) |
 | `mdf_*.csv.gz` | https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets |
 | `ofgl-base-sdis.csv` | https://data.ofgl.fr (jeu `ofgl-base-sdis`, export CSV) |
 | `jours_feries_metropole.csv` | https://etalab.github.io/jours-feries-france-data/csv/jours_feries_metropole.csv |
@@ -518,7 +521,6 @@ docker compose down -v
 - construire les couches `intermediate` et `marts` (faits et dimensions) ;
 - restitution Streamlit : une page par question (Q1 à Q4) et une page qualité ;
 - nettoyer les sources bonus dans `staging` (Météo des forêts, OFGL, jours fériés, vacances, forêt) ;
-- ajouter les scripts d'extraction `communes_idf.csv` et `surface_foret_par_commune_77.csv` ;
 - renommer la variable `DBT_PROFILE` du `.env` (profil Docker Compose), qui entre en conflit avec dbt ;
 - utiliser réellement `batch_size` pour les insertions, ou le retirer ;
 - définir l'usage de `CSV_REJECTED_DIR` ou retirer cette variable tant qu'elle n'est pas utilisée.
