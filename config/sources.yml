@@ -5,10 +5,120 @@ csv_sources:
     delimiter: ";"
     encoding: "utf-8-sig"
     fallback_encodings: ["utf-8", "cp1252", "latin-1"]
-    header_row: 4
+    # L'en-tete est cherche automatiquement : le nombre de lignes avant lui
+    # varie selon l'export BDIFF (2 ou 3 lignes). header_row ne sert qu'en secours.
+    header_starts_with: "Année"
+    header_row: 3
     skip_blank_rows: true
     batch_size: 1000
     archive_after_success: true
     domain: bdiff
-    expected_column_count: null
+    expected_column_count: 24
+    # Obligatoires (regle R1) : Annee, Numero, Departement, Code INSEE, Date de premiere alerte.
+    # Le nom de commune (position 5) est facultatif : il se retrouve avec Admin Express.
     required_positions: [1, 2, 3, 4, 6]
+    # Au-dela de 5 % de lignes rejetees, le fichier est refuse (statut FAILED).
+    max_reject_rate: 0.05
+
+  # --- Météo des forêts (archives data.gouv.fr) : un fichier par saison ---
+  # Le format change en 2026 : séparateur ";" et num_dep sur 2 caractères.
+  - name: meteo_des_forets_2024
+    enabled: true
+    file_name: mdf_2024.csv.gz
+    delimiter: ","
+    header_starts_with: "date"
+    domain: meteo_des_forets
+    expected_column_count: 5
+    required_columns: [date, num_dep, niveau_j1]
+    max_reject_rate: 0.0
+  - name: meteo_des_forets_2025
+    enabled: true
+    file_name: mdf_2025.csv.gz
+    delimiter: ","
+    header_starts_with: "date"
+    domain: meteo_des_forets
+    expected_column_count: 5
+    required_columns: [date, num_dep, niveau_j1]
+    max_reject_rate: 0.0
+  - name: meteo_des_forets_2026
+    enabled: true
+    file_name: mdf_2026.csv.gz
+    delimiter: ";"
+    header_starts_with: "date"
+    domain: meteo_des_forets
+    expected_column_count: 5
+    required_columns: [date, num_dep, niveau_j1]
+    max_reject_rate: 0.0
+
+  # --- Comptes des SDIS (OFGL) : format long, une ligne par agrégat ---
+  - name: comptes_sdis_ofgl
+    enabled: true
+    file_name: ofgl-base-sdis.csv
+    delimiter: ";"
+    header_starts_with: "Exercice"
+    domain: ofgl
+    required_columns: [Exercice, Code Département, CBUDG, Agrégat, Montant]
+    max_reject_rate: 0.0
+
+  # --- Calendrier ---
+  - name: jours_feries
+    enabled: true
+    file_name: jours_feries_metropole.csv
+    delimiter: ","
+    header_starts_with: "date"
+    domain: calendrier
+    expected_column_count: 4
+    required_columns: [date, nom_jour_ferie]
+    max_reject_rate: 0.0
+  - name: vacances_scolaires
+    enabled: true
+    file_name: vacances_scolaires.csv
+    delimiter: ","
+    header_starts_with: "date"
+    domain: calendrier
+    expected_column_count: 5
+    required_columns: [date, vacances_zone_c]
+    max_reject_rate: 0.0
+
+  # --- Référentiels IGN (produits par scripts/extraire_*.py depuis le WFS) ---
+  - name: communes_idf
+    enabled: true
+    file_name: communes_idf.csv
+    delimiter: ","
+    header_starts_with: "code_insee"
+    domain: referentiel
+    expected_column_count: 7
+    required_columns: [code_insee, code_insee_du_departement, population]
+    max_reject_rate: 0.0
+  - name: surface_foret_communes_77
+    enabled: true
+    file_name: surface_foret_par_commune_77.csv
+    delimiter: ","
+    header_starts_with: "code_insee"
+    domain: referentiel
+    expected_column_count: 6
+    required_columns: [code_insee, surface_foret_ha]
+    max_reject_rate: 0.0
+
+  # --- IFM Copernicus (produit par scripts/ifm/convertir_ifm.py) ---
+  - name: ifm_idf
+    enabled: true
+    file_name: ifm_idf.csv
+    delimiter: ","
+    header_starts_with: "date"
+    domain: ifm
+    expected_column_count: 4
+    required_columns: [date, latitude, longitude, fwi]
+    max_reject_rate: 0.0
+
+  # --- Admin Express : départements de France (scripts/extraire_departements_france.py) ---
+  # Population = somme des communes ; sert aux comparaisons 77 / IDF / France (Q4).
+  - name: departements_france
+    enabled: true
+    file_name: departements_france.csv
+    delimiter: ","
+    header_starts_with: "code_departement"
+    domain: referentiel
+    expected_column_count: 6
+    required_columns: [code_departement, nom_departement, population]
+    max_reject_rate: 0.0
