@@ -51,7 +51,7 @@ Architecture en couches : les fichiers CSV et les API arrivent dans `data/incomi
 | Usage | Outil | Détail |
 |---|---|---|
 | Langage | Python | Code de production dans `src/pipeline/` : connecteurs (lecture des CSV avec encodage et séparateur configurés ; pour une API, authentification, pagination, nouvelles tentatives), repositories (insertion par lots, idempotence, transactions, journal d'audit), ressources, utilitaires (hash SHA-256, validation) |
-| Configuration | YAML (`config/sources.yml`) | Une source se déclare par configuration : type, chemin, séparateur, encodage, en-tête, taille des lots, activation, table brute cible. Les secrets passent par des variables d'environnement (`.env` hors Git, modèle `env-stack.example`) |
+| Configuration | YAML (`config/sources.yml`) | Une source se déclare par configuration : type, chemin, séparateur, encodage, en-tête, taille des lots, activation, table brute cible. Les secrets passent par des variables d'environnement (`.env` hors Git, modèle `.env.example`) |
 | Validation | Pydantic (ou dataclasses) | Modèles internes du pipeline : configuration d'une source, résultat d'ingestion, ligne normalisée, erreur de validation, statistiques d'un lot |
 | Orchestration | Dagster | Assets (CSV, API, dbt), ressources, jobs, schedules et sensors ; webserver et daemon ; point d'entrée `definitions.py`, chargé via `workspace.yaml`, configuration locale dans `dagster_home/` |
 | Base de données | PostgreSQL | `raw` : copie fidèle des données (table générique `raw.csv_records`, payload JSONB). `audit` : lots, erreurs et rejets. `staging`, `intermediate`, `marts` : couches produites par dbt. Scripts d'initialisation dans `sql/init/` |
