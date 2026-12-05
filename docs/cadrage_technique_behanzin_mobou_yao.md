@@ -2,6 +2,13 @@
 
 Projet commandé par le SDIS 77 (Seine-et-Marne), saison des feux 2027.
 
+## La question du client
+
+La direction du SDIS 77 prépare la saison des feux 2027. Son budget ne lui permet pas de renforcer le dispositif sur tout le département pendant tout l'été. Elle pose deux questions :
+
+1. **Où faut-il concentrer nos moyens, humains comme financiers, pour lutter au mieux contre les départs de feu ?**
+2. **À partir de quel niveau de la Météo des forêts devons-nous déclencher le dispositif renforcé ?**
+
 ## Membres du projet
 
 | Rôle | Membre |
