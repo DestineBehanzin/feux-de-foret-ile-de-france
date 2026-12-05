@@ -65,6 +65,20 @@ Sources écartées, avec la raison :
 | Codes et noms des départements | BDIFF, Météo des forêts, OFGL, Admin Express | **Admin Express** | Référentiel commun ; codes sur 2 caractères |
 | Surface de forêt | BD Forêt V2, BDIFF (`Surface forêt (m2)` = forêt brûlée) | **BD Forêt V2** pour la forêt existante ; **BDIFF** pour la forêt brûlée | Ce ne sont pas les mêmes grandeurs ; la BD Forêt est en bonus (D27) |
 
+## 5. Les manques
+
+Matrice complète : `docs/sources/matrice.md`
+
+| Question | Ce qui manque | Décision | Ce que la décision coûte | Journal |
+|---|---|---|---|---|
+| Q1 | Localisation et nombre des moyens (casernes, engins, effectifs) | Renoncer : données non publiques ; l'OFGL est chargée en bonus mais non analysée | Q1 désigne les communes et les périodes à risque, pas la répartition actuelle des moyens | D02, D08, D27 |
+| Q1 | Localisation des feux à l'intérieur d'une commune | Renoncer : grain communal | Fontainebleau couvre presque tout le massif : pas de zonage interne | D07 |
+| Q2 | Assez de jours orange croisables avec des feux (1 seul en 2024-2025 dans le 77) | Approximer : seuil cherché sur l'IFM 2020-2025 croisé avec la BDIFF | Recommandation en valeur d'IFM, sans niveau jaune ou orange ; efficacité non observable | D04, D27, D36 |
+| Q2 | Dates d'activation et coût du dispositif actuel | Renoncer (non public) | Coût exprimé en nombre de jours d'activation | D02 |
+| Q2, Q3 | Feux de l'été 2026 (BDIFF arrêtée en 2025) | Approximer : étude de cas | Pas de nombre de départs de feu pour 2026 | D05, D06 |
+| Q3 | Seuil actuellement appliqué par le SDIS 77 | Renoncer : tester tous les seuils ; PDPFCI non demandé | Pas de jugement direct sur le seuil réel | D15, D34 |
+| Q2, Q3 | Mesures réellement prises pendant les jours de danger | Renoncer : arrêtés préfectoraux non relevés | On ne sait pas ce qui a été déclenché chaque jour | D37 |
+
 ## 7. Conformité
 
 | Champ | Source | Question qui le justifie | Décision (garder, pseudonymiser, écarter) | Technique |
