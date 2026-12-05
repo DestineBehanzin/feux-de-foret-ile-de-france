@@ -220,6 +220,23 @@ Ce que ces indicateurs de qualité ne permettent pas d'affirmer :
 | Accès à une source limité ou interrompu | Chargement idempotent (empreinte SHA-256 du fichier et de chaque ligne : un fichier rechargé n'est pas dupliqué) ; un fichier absent est ignoré sans empêcher les autres de se charger ; le téléchargement de l'IFM attend et réessaie quand la file d'attente du service est pleine ; exemple vécu : EFFIS inaccessible (D06), remplacée par une étude de cas |
 | Reproductibilité | Chaque fichier source a une provenance écrite : adresse de téléchargement publique ou script d'extraction ; le pipeline complet se relance en une seule commande (job Dagster `pipeline_complet`) |
 
+## 12. Planning de réalisation
+
+| Jalon | Couche | Responsable | Date | Preuve qu'il est atteint |
+|---|---|---|---|---|
+| Fichiers bruts téléchargés (BDIFF 2020-2025, IFM, Admin Express) | Sources | Destiné BEHANZIN, Sandrine YAO | 2026-12-04 | Fichiers présents dans `data/incoming/` |
+| Chargement et nettoyage des 3 sources socle | Données brutes, données nettoyées | Audrey MOBOU (ingestion), Sandrine YAO (qualité, staging) | 2026-12-04 | Lignes par source dans `raw.csv_records` ; `dbt build --select staging` passe |
+| Chargement de toutes les sources | Données brutes | Sandrine YAO | 2026-12-05 | 11 sources présentes dans `raw.csv_records` ; lots réussis dans `audit.load_log` |
+| Spécification dans `main`, tag `spec-v1` | — | Destiné BEHANZIN | 2026-12-05 | Tag `spec-v1` visible sur GitHub |
+| Pré-recette depuis un clone neuf | Toutes | Groupe | 2026-12-05 | Le job `pipeline_complet` réussit en suivant le README |
+| Recette du jalon | Toutes | Destiné BEHANZIN | 2026-12-06 | Liste du ticket #60 cochée |
+| Indicateurs et verdict de l'hypothèse | Données consolidées, données prêtes pour l'analyse | Audrey MOBOU, Sandrine YAO (indicateurs), Destiné BEHANZIN (verdict) | 2026-12-07 | Une requête par question renvoie un résultat ; verdict écrit dans `kpi/` |
+| Restitution et documentation finale | Restitution | Groupe (dataviz), Destiné BEHANZIN (recommandation) | 2026-12-08 | L'application Streamlit affiche les indicateurs de Q1 à Q4 |
+| Rendu | — | Destiné BEHANZIN | 2026-12-09 | Tag `v1.0` visible sur GitHub |
+| Soutenance | — | Groupe | 2026-12-11 | — |
+
+Exemple de preuve : une table qui se charge, un test qui passe, une table prête pour l'analyse.
+Ce qui est prévu pendant les trois semaines sans cours : organisation du dépôt Git, ingestion, analyse des sources à ajouter, ébauche de dashboard, nettoyage des données chargées et spécification. Le planning a été recalé à la réunion du 03/12 (journal D35).
 ## 13. Glossaire
 
 Lien : `docs/glossaire.md` · Nombre de termes : 69 · Termes encore « à vérifier » : 5 (massif de Fontainebleau, grand feu, CODIS, CCF, PDPFCI)
