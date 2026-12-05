@@ -112,14 +112,14 @@ Risque de ré-identification par croisement : **faible**. Aucune source retenue 
 | Source | Ce qui change dans le temps | Exemple | Ce que l'on garde |
 |---|---|---|---|
 | Météo des forêts | Format des fichiers selon la saison | 2026 : séparateur `;`, `num_dep` sur 2 caractères, `nom_dep` | Chaque fichier brut tel quel, avec sa date de téléchargement et son empreinte SHA-256 |
-| BDIFF | Découpage des surfaces depuis 2023 ; corrections possibles d'anciennes fiches | Colonnes de surface différentes avant et depuis 2023 (définitions BDIFF) | Chaque export brut, daté ; on ne recharge pas par-dessus |
-| Admin Express | Limites et codes des communes (fusions) ; population mise à jour | Version `LATEST`, population 2023 (2022 pour quelques communes) | L'édition utilisée (date d'extraction) et une table de passage des anciens codes |
-| BD Forêt V2 | Millésime par département, mise à jour irrégulière | Élaborée entre 2007 et 2018 | La date d'extraction ; une seule version |
+| BDIFF | Découpage des surfaces depuis 2023 ; corrections possibles d'anciennes fiches | Colonnes de surface différentes avant et depuis 2023 (définitions BDIFF) | Chaque export brut, archivé ; on ne recharge pas par-dessus : un nouvel export est chargé à côté, les lignes inchangées ne sont pas réinsérées (empreinte de ligne) |
+| Admin Express | Limites et codes des communes (fusions) ; population mise à jour | Version `LATEST`, population 2023 (2022 pour quelques communes) | Le fichier extrait (`scripts/extraire_communes_idf.py`), archivé ; table de passage des anciens codes non construite : aucun code INSEE des feux d'Île-de-France 2020-2025 absent d'Admin Express (règle Q06) |
+| BD Forêt V2 | Millésime par département, mise à jour irrégulière | Élaborée entre 2007 et 2018 | Le fichier extrait (`scripts/extraire_surface_foret_77.py`), archivé ; une seule version |
 | Comptes des SDIS | Ajout d'un exercice par an ; métadonnées parfois en retard | data.gouv.fr affiche 2012-2023, le fichier contient 2012-2025 | Le fichier téléchargé, daté |
 | Jours fériés | Fenêtre glissante (20 ans de passé) | Fichier actuel : 2006 → 2031 | Le fichier téléchargé, archivé (2006 sortira de la fenêtre) |
 | Vacances scolaires | Ajout des années futures | Fichier actuel : 1990 → 2028 | Le fichier téléchargé, daté |
-| IFM Copernicus | Versions du produit | Jeu `cems-fire-historical-v1` | Le nom de version dans les métadonnées de chargement |
-| Arrêtés préfectoraux | Nouveaux arrêtés, abrogations | Arrêté du 21/08/2026 réouvrant 80 % du massif | Une ligne par arrêté, jamais modifiée ; une abrogation est une nouvelle ligne |
+| IFM Copernicus | Versions du produit ; Copernicus a arrêté les mises à jour à partir du 16/11/2026 | Jeu `cems-fire-historical-v1` | Le nom du jeu, inscrit dans `scripts/ifm/telecharger_ifm.py` ; le fichier converti, archivé |
+| Résultats de qualité | Mesures des règles à chaque exécution du pipeline | Contre-épreuve du 05/12/2026 : S01 conforme, en échec, puis de nouveau conforme | Une ligne par règle et par exécution dans `audit.quality_results`, jamais modifiée |
 
 ## 9. Entrées attendues et qualité
 
@@ -233,7 +233,7 @@ Hypothèses : ce que vous pensez construire sans l'avoir encore vu en cours, et 
 |---|---|
 | Outils gratuits uniquement | Python, PostgreSQL, Dagster, dbt Core, Docker sont libres et gratuits ; toutes les sources sont publiques et gratuites (journal D02) ; pour la restitution, Streamlit est gratuit (Power BI Desktop aussi, mais le partage en ligne est payant) |
 | Conserver les données brutes | Fichiers originaux archivés dans `data/archive/` ; `raw.csv_records` garde chaque ligne telle quelle (JSONB) avec son empreinte SHA-256 ; aucune transformation avant `staging` |
-| Pouvoir retraiter sans rappeler les API | Tout est retraité à partir de `raw` et des fichiers archivés ; dbt reconstruit `staging`, `intermediate` et `marts` sans aucun appel réseau ; les extractions WFS (communes, départements, surface de forêt) sont enregistrées en CSV par leurs scripts (`scripts/`), puis archivées comme les autres fichiers |
+| Pouvoir retraiter sans rappeler les API | Tout est retraité à partir de `raw` et des fichiers archivés ; dbt reconstruit `staging`, `intermediate` et `marts` sans aucun appel réseau ; les extractions WFS sont enregistrées en GeoPackage |
 | Données incomplètes | Au chargement : chaque ligne invalide est rejetée et journalisée dans `audit.rejected_records` ; au-delà d'un taux de rejet fixé par source (5 % pour la BDIFF, 0 pour les autres), le fichier entier est refusé et annulé. Après le chargement : barrière de 26 règles (bloquer, alerter) avant la couche nettoyée. Les manques connus (2026, seuil actuel, moyens) sont traités par les décisions D02, D04, D05, D15 |
 | Accès à une source limité ou interrompu | Chargement idempotent (empreinte SHA-256 du fichier et de chaque ligne : un fichier rechargé n'est pas dupliqué) ; un fichier absent est ignoré sans empêcher les autres de se charger ; le téléchargement de l'IFM attend et réessaie quand la file d'attente du service est pleine ; exemple vécu : EFFIS inaccessible (D06), remplacée par une étude de cas |
 | Reproductibilité | Chaque fichier source a une provenance écrite : adresse de téléchargement publique ou script d'extraction ; le pipeline complet se relance en une seule commande (job Dagster `pipeline_complet`) |
@@ -257,7 +257,7 @@ Ce qui est prévu pendant les trois semaines sans cours : téléchargements et i
 
 ## 13. Glossaire
 
-Lien : `docs/glossaire.md` · Nombre de termes : 46 · Termes encore « à vérifier » : 5 (massif de Fontainebleau, grand feu, CODIS, CCF, PDPFCI)
+Lien : `docs/glossaire.md` · Nombre de termes : 69 · Termes encore « à vérifier » : 5 (massif de Fontainebleau, grand feu, CODIS, CCF, PDPFCI)
 
 ## 14. Limites connues
 
@@ -266,8 +266,11 @@ Ce que cette spécification ne permettra pas de dire au commanditaire, et pourqu
 - **L'efficacité du dispositif** : un jour sans feu peut être un jour où les patrouilles ont empêché un départ ; ce n'est pas mesurable.
 - **Le jugement du seuil actuel** : il n'est pas public (D02, D15) ; on compare des seuils sans savoir lequel est appliqué.
 - **Le nombre de départs de feu en 2026** : la BDIFF s'arrête en 2025 (D05) ; l'été 2026 est une étude de cas.
-- **Un seuil validé sur des feux réels** : la Météo des forêts n'a qu'un jour orange croisable avec des feux en 2024-2025 ; le seuil repose sur l'IFM (D04).
+- **Un seuil exprimé en niveaux de la Météo des forêts** : elle n'a qu'un jour orange croisable avec des feux en 2024-2025 ; le seuil repose sur l'IFM (D04) et Q2, Q3 sont traitées sans parler en niveaux jaune ou orange (D27).
 - **La répartition des moyens en pompiers, engins ou casernes** : données non publiques ; on parle en euros (D08).
 - **Où, à l'intérieur du massif de Fontainebleau** : grain communal (D07).
 - **Pourquoi les feux se concentrent à Fontainebleau** : la fréquentation n'est pas mesurée (D18).
 - **La comparaison avec Paris et la petite couronne** : la BSPP est absente des comptes des SDIS.
+- **Des tendances sur une longue période** : l'étude porte sur 2020-2025, soit 6 saisons et 209 feux dans le 77 ; une année exceptionnelle pèse lourd.
+- **Un danger précis à la commune** : l'IFM est calculé sur des mailles d'environ 25 km (77 mailles pour l'Île-de-France) ; deux communes d'une même maille ont le même indice.
+- **L'effet des jours fériés, des vacances, de la surface de forêt ou des dépenses des SDIS** : ces sources sont chargées mais ni nettoyées ni analysées (D27).
