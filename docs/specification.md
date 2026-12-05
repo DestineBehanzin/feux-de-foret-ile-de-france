@@ -99,10 +99,11 @@ Matrice complète : `docs/sources/matrice.md`
 | `Code INSEE`, `Nom de la commune` | BDIFF | Q1, Q3, Q4 | Garder | Aucune : localisation à la commune, pas de personne |
 | `Date de première alerte` | BDIFF | Q1, Q2, Q3 | Garder | Publication agrégée (jour, mois, heure) ; jamais la date-heure exacte d'un feu isolé dans une petite commune |
 | `Nature` | BDIFF | Q1 | Garder pour l'analyse, publier en agrégé | Ne pas publier la cause d'un feu individuel dans une commune de moins de 5 feux sur la période |
-| `Nombre de décès`, `Nombre de bâtiments totalement détruits`, `Nombre de bâtiments partiellement détruits` | BDIFF | Aucune | Écarter | Colonnes non chargées dans la couche nettoyée |
+| `Nombre de décès`, `Nombre de bâtiments totalement détruits`, `Nombre de bâtiments partiellement détruits` | BDIFF | Aucune | Écarter | Colonnes conservées dans `raw` (données brutes intactes), absentes du modèle `stg_bdiff_incendies` et de toutes les couches suivantes |
 | `population` | Admin Express | Q1, Q4 | Garder | Total communal : pas de donnée personnelle |
-| Noms de personnes ou d'entreprises éventuellement cités | Arrêtés préfectoraux | Aucune | Écarter | Seuls `date_debut`, `date_fin`, `perimetre`, `type_mesure`, `plage_horaire` sont relevés |
+| Arrêtés préfectoraux (toute la source) | Arrêtés préfectoraux | Aucune : source non retenue | Écarter | Source non chargée |
 | Images | Pyronear | Aucune | Écarter | Source non chargée |
+| Clé d'accès à l'API EWDS (IFM Copernicus) | Configuration | Téléchargement de l'IFM | Ne jamais partager ni versionner | Clé personnelle dans `.env` (ignoré par Git) ; `.env.example` ne contient que le nom de la variable, sans valeur ; chaque membre crée son propre compte gratuit |
 
 Risque de ré-identification par croisement : **faible**. Aucune source retenue ne contient de personne. Le seul risque est de croiser, pour une petite commune, la date et l'heure exactes d'un feu, sa cause (« malveillance ») et des articles de presse, ce qui pourrait désigner une affaire judiciaire. On publie donc les feux en agrégé (commune × mois, ou département × jour), et la cause seulement au niveau du département.
 
@@ -126,15 +127,28 @@ Pour chaque source retenue, ce que vous exigez d'elle :
 
 | Source | Champs requis | Champs pouvant être vides (raison) | Clé et grain | Référentiel attendu | Période attendue |
 |---|---|---|---|---|---|
-| BDIFF | `Numéro`, `Département`, `Code INSEE`, `Date de première alerte`, `Surface parcourue (m2)` | `Nature` (origine inconnue : 54,5 % de vides dans le 77 en 2025) ; `Surface forêt (m2)` peut valoir 0 | (`Département`, `Numéro`) · un feu | Communes Admin Express | 2006 → 2025 |
+| BDIFF | `Année`, `Numéro`, `Département`, `Code INSEE`, `Date de première alerte`, `Surface parcourue (m2)` | `Nature` (origine inconnue : 54,5 % de vides dans le 77 en 2025) ; `Surface forêt (m2)` peut valoir 0 | (`Année`, `Département`, `Numéro`) · un feu (le numéro seul ne suffit pas : contrôlé par la règle Q02) | Communes Admin Express | 2020 → 2025 |
 | Météo des forêts | `date`, `num_dep`, `niveau_j1` | `niveau_j2` (sert seulement à la stabilité) | (`date_cible`, `num_dep`) · un département × un jour | 96 départements métropolitains | Saisons 2024, 2025, 2026 |
-| IFM Copernicus | temps, latitude, longitude, Fire weather index | aucun | (jour, maille) · une maille × un jour | Grille 0,25° couvrant l'Île-de-France | 2006 → 2026 |
-| BD Forêt V2 | `code_tfv`, `geom` | `essence` (non utilisée) | `id` · un polygone | Département 77 (Admin Express) | Dernière édition |
+| IFM Copernicus | `date`, `latitude`, `longitude`, `fwi` (après conversion du NetCDF) | aucun | (`date`, `latitude`, `longitude`) · une maille × un jour | Grille 0,25° couvrant l'Île-de-France : 77 mailles | 2020 → 2025 |
+| BD Forêt V2 | `code_tfv`, `geom` | `essence` (non utilisée) | `id` · un polygone ; après extraction : `code_insee` · une commune du 77 | Département 77 (Admin Express) | Dernière édition |
 | Admin Express | `code_insee`, `code_insee_du_departement`, `population`, `geometrie` | aucun | `code_insee` · une commune | Code officiel géographique | Dernière édition |
 | Comptes des SDIS | `Exercice`, `Code Département`, `CBUDG`, `Agrégat`, `Montant`, `Population totale SDIS` | aucun | (`Exercice`, `Code Département`, `Agrégat`) pour `CBUDG` = `1` · un département × un exercice × un agrégat | 97 départements (101 moins 75, 92, 93, 94) | 2012 → 2025 |
 | Jours fériés | `date`, `nom_jour_ferie` | aucun | `date` · un jour férié | Calendrier | 2006 → 2026 |
 | Vacances scolaires | `date`, `vacances_zone_c` | `nom_vacances` (vide hors vacances) | `date` · un jour | Calendrier continu | 2006 → 2026 |
-| Arrêtés préfectoraux | `id_arrete`, `date_debut`, `type_mesure`, `perimetre`, `url_source` | `date_fin` (arrêté jusqu'à nouvel ordre), `plage_horaire` | `id_arrete` · un arrêté | Communes Admin Express | 2024 → 2026 |
+
+Noms retenus dans le pipeline : nom de la source (`config/sources.yml`, colonne `source_name` de `raw.csv_records` et de `audit`), fichier attendu dans `data/incoming/`, modèle de la couche nettoyée (schéma `staging`).
+
+| Source | Nom de la source | Fichier | Modèle nettoyé |
+|---|---|---|---|
+| BDIFF | `bdiff_incendies` | `Incendies.csv` | `stg_bdiff_incendies` |
+| IFM Copernicus | `ifm_idf` | `ifm_idf.csv` | `stg_ifm` |
+| Admin Express (communes) | `communes_idf` | `communes_idf.csv` | `stg_communes` |
+| Admin Express (départements) | `departements_france` | `departements_france.csv` | `stg_departements` |
+| BD Forêt V2 | `surface_foret_communes_77` | `surface_foret_par_commune_77.csv` | non nettoyée : source bonus (D27) |
+| Météo des forêts | `meteo_des_forets_2024`, `meteo_des_forets_2025`, `meteo_des_forets_2026` | `mdf_2024.csv.gz`, `mdf_2025.csv.gz`, `mdf_2026.csv.gz` | non nettoyée : source bonus (D27) |
+| Comptes des SDIS | `comptes_sdis_ofgl` | `ofgl-base-sdis.csv` | non nettoyée : source bonus (D27) |
+| Jours fériés | `jours_feries` | `jours_feries_metropole.csv` | non nettoyée : source bonus (D27) |
+| Vacances scolaires | `vacances_scolaires` | `vacances_scolaires.csv` | non nettoyée : source bonus (D27) |
 
 Profil de chaque source : taux de remplissage des champs requis, entités présentes comparées au référentiel, bornes des dates. Chaque chiffre vient du fichier de votre région. Fichier ou requête qui l'a produit : `scripts/qualite/profil_sources.py`, résultat dans `docs/qualite/profil-sources.md`. Points saillants :
 
@@ -142,7 +156,9 @@ Profil de chaque source : taux de remplissage des champs requis, entités prése
 - Météo des forêts : 96 départements chaque saison ; 77 présent 120, 120 et 131 jours, sans jour manquant ; 0 doublon ; `niveau_j1` toujours entre 1 et 4.
 - Comptes des SDIS : 84 420 lignes, 0 vide ; 97 départements chaque exercice ; 0 doublon sur la clé.
 - Jours fériés : 286 lignes, 1 date en double (`2008-05-01`). Vacances : 14 245 jours, 0 manquant, 0 doublon.
-- Admin Express : 1 266 communes en Île-de-France, dont 507 dans le 77, 0 doublon. BD Forêt : 507 communes sur 507 couvertes, 151 101 ha de forêt.
+- Admin Express : 1 266 communes en Île-de-France, dont 507 dans le 77, 0 doublon ; 101 départements, dont 8 en Île-de-France. BD Forêt : 507 communes sur 507 couvertes, dont 502 avec de la forêt, 151 101 ha de forêt (formations forestières : codes `F`, landes exclues).
+- Export BDIFF 2020-2025 chargé dans le pipeline : 16 356 feux en France, dont 209 dans le 77 ; cause connue pour 46,9 % des feux du 77 ; 2,4 % des feux du 77 signalés comme données partielles ou non valides.
+- IFM 2020-2025 : 168 784 lignes = 2 192 jours × 77 mailles, sans jour ni maille manquants.
 
 Règles de qualité (trois au minimum, sur deux niveaux de complétude et une autre dimension) :
 
@@ -156,6 +172,34 @@ Règles de qualité (trois au minimum, sur deux niveaux de complétude et une au
 | R6 | Jours fériés | Unicité | Toutes les lignes | Une seule ligne par `date` | 0 doublon après transformation (profil : 1 doublon brut, `2008-05-01`, attendu) | **Tolérer** le brut, **bloquer** si un doublon subsiste en couche nettoyée |
 | R7 | BDIFF × Admin Express | Cohérence (intégrité référentielle) | Lignes du 77 | `Code INSEE` présent dans Admin Express | 100 % (profil : 0 code absent en 2025) | **Alerter** et rattacher via la table de passage (communes fusionnées) |
 | R8 | BDIFF | Validité | Toutes les lignes | `Surface parcourue (m2)` ≥ `Surface forêt (m2)` ≥ 0 | 100 % (la forêt brûlée est une partie de la surface parcourue) | **Alerter** |
+
+Mise en œuvre dans le pipeline (au 05/12/2026) : les règles portent d'abord sur les trois sources socle (BDIFF, IFM, Admin Express, décision D26). Elles sont écrites en SQL (`src/pipeline/quality/regles_schema.sql`, `regles_qualite.sql`), exécutées par l'asset Dagster `rapport_qualite` juste après le chargement, et chaque résultat est enregistré dans `audit.quality_results`. Une règle « bloquer » en échec arrête le pipeline avant la couche nettoyée. Détail : `docs/qualite/regles-qualite.md`.
+
+| Règle de la spécification | Règle du pipeline | État |
+|---|---|---|
+| R1 · BDIFF, champs essentiels | Q01 (block) | En place |
+| R2 · BDIFF, part de `Nature` dans le 77 | Q05 (warn) | En place : 46,9 % |
+| R3 · Météo des forêts, jours manquants | — | Non mise en œuvre : source bonus, chargée mais ni nettoyée ni utilisée pour l'analyse (D27) |
+| R4 · Comptes des SDIS, 97 départements | — | Non mise en œuvre : source bonus, chargée mais ni nettoyée ni utilisée pour l'analyse (D27) |
+| R5 · Météo des forêts, `niveau_j1` dans le domaine | — | Non mise en œuvre : source bonus, chargée mais ni nettoyée ni utilisée pour l'analyse (D27) |
+| R6 · Jours fériés, unicité | — | Non mise en œuvre : source bonus, chargée mais ni nettoyée ni utilisée pour l'analyse (D27) |
+| R7 · BDIFF × Admin Express, code INSEE connu | Q06 (warn) | En place |
+| R8 · BDIFF, surface forêt ≤ surface parcourue | Q04 (warn) | En place |
+
+Règles ajoutées pendant la réalisation :
+
+| Règles | Vérifient | Décision |
+|---|---|---|
+| S01 à S04 | Chaque enregistrement de BDIFF, IFM, communes et départements contient les colonnes utilisées par la couche nettoyée (colonne renommée ou supprimée dans un nouvel export) | Bloquer |
+| S05 | Nombre de colonnes inchangé (BDIFF 24, IFM 4, communes 7, départements 6) | Alerter |
+| Q02, Q03 | BDIFF : un feu par (`Année`, `Département`, `Numéro`) ; année cohérente avec la date d'alerte | Bloquer |
+| Q07 à Q10 | BDIFF : chaque département de la grande couronne et chaque année présents ; export non tronqué ; données partielles | Alerter |
+| Q11 à Q16 | Admin Express : unicité, format des codes, 507 communes du 77, 8 départements d'Île-de-France, population | Bloquer (Q11 à Q15), alerter (Q16) |
+| Q17 à Q21 | IFM : un indice par maille et par jour, aucun jour manquant, 77 mailles chaque jour, indice positif, période couverte | Bloquer (Q17 à Q19), alerter (Q20, Q21) |
+
+Résultat sur les données chargées : 26 règles exécutées, 26 conformes. Contre-épreuve : la colonne `Code INSEE` renommée sur 3 feux fait échouer S01 (mesure 3) et arrête le pipeline avant dbt.
+
+La couche nettoyée ajoute ses propres tests dbt (21 tests : clés uniques et champs non nuls, intégrité des feux avec les communes, année cohérente, surface forêt ≤ surface parcourue, 507 communes du 77, aucun jour ni maille IFM manquants).
 
 Ce que ces indicateurs de qualité ne permettent pas d'affirmer :
 
@@ -189,9 +233,10 @@ Hypothèses : ce que vous pensez construire sans l'avoir encore vu en cours, et 
 |---|---|
 | Outils gratuits uniquement | Python, PostgreSQL, Dagster, dbt Core, Docker sont libres et gratuits ; toutes les sources sont publiques et gratuites (journal D02) ; pour la restitution, Streamlit est gratuit (Power BI Desktop aussi, mais le partage en ligne est payant) |
 | Conserver les données brutes | Fichiers originaux archivés dans `data/archive/` ; `raw.csv_records` garde chaque ligne telle quelle (JSONB) avec son empreinte SHA-256 ; aucune transformation avant `staging` |
-| Pouvoir retraiter sans rappeler les API | Tout est retraité à partir de `raw` et des fichiers archivés ; dbt reconstruit `staging`, `intermediate` et `marts` sans aucun appel réseau ; les extractions WFS sont enregistrées en GeoPackage |
-| Données incomplètes | Règles R1 à R8 : rejet journalisé dans `audit` (bloquer), alerte (alerter) ou tolérance documentée ; les manques connus (2026, seuil actuel, moyens) sont traités par les décisions D02, D04, D05, D15 |
-| Accès à une source limité ou interrompu | Chargement idempotent (empreinte SHA-256 : un fichier rechargé n'est pas dupliqué) ; une source indisponible n'empêche pas les autres de se charger ; exemple vécu : EFFIS inaccessible (D06), remplacée par une étude de cas |
+| Pouvoir retraiter sans rappeler les API | Tout est retraité à partir de `raw` et des fichiers archivés ; dbt reconstruit `staging`, `intermediate` et `marts` sans aucun appel réseau ; les extractions WFS (communes, départements, surface de forêt) sont enregistrées en CSV par leurs scripts (`scripts/`), puis archivées comme les autres fichiers |
+| Données incomplètes | Au chargement : chaque ligne invalide est rejetée et journalisée dans `audit.rejected_records` ; au-delà d'un taux de rejet fixé par source (5 % pour la BDIFF, 0 pour les autres), le fichier entier est refusé et annulé. Après le chargement : barrière de 26 règles (bloquer, alerter) avant la couche nettoyée. Les manques connus (2026, seuil actuel, moyens) sont traités par les décisions D02, D04, D05, D15 |
+| Accès à une source limité ou interrompu | Chargement idempotent (empreinte SHA-256 du fichier et de chaque ligne : un fichier rechargé n'est pas dupliqué) ; un fichier absent est ignoré sans empêcher les autres de se charger ; le téléchargement de l'IFM attend et réessaie quand la file d'attente du service est pleine ; exemple vécu : EFFIS inaccessible (D06), remplacée par une étude de cas |
+| Reproductibilité | Chaque fichier source a une provenance écrite : adresse de téléchargement publique ou script d'extraction ; le pipeline complet se relance en une seule commande (job Dagster `pipeline_complet`) |
 
 ## 12. Planning de réalisation
 
