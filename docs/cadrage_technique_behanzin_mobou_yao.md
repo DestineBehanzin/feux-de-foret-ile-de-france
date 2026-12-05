@@ -58,7 +58,7 @@ Architecture en couches : les fichiers CSV et les API arrivent dans `data/incomi
 | Transformation | dbt | `staging` : extraction des champs JSONB, renommage, typage, normalisation des valeurs nulles, un modèle par source. `intermediate` : jointures, déduplication, harmonisation des identifiants territoriaux, rattachement des incendies aux communes, rapprochement météo et événements. `marts` : dimensions, faits et indicateurs finaux, qui forment le contrat stable pour l'exploitation. Macros, seeds et snapshots selon les besoins |
 | Tests | pytest, tests dbt | pytest : tests unitaires (sans PostgreSQL), d'intégration (insertion réelle, audit, idempotence, asset Dagster) et de bout en bout (du dépôt du CSV jusqu'aux `marts` et à l'archivage), avec des fixtures. dbt : tests standards (`not_null`, `unique`, `relationships`, `accepted_values`) et tests SQL singuliers |
 | Conteneurisation | Docker, Docker Compose | Services PostgreSQL, webserver Dagster et daemon Dagster, avec volumes, réseau, vérifications de santé et variables d'environnement ; `Dockerfile` pour l'image Python |
-| Dataviz | Power BI ou Streamlit| à trancher |
+| Dataviz | Streamlit | Choisi le 03/12 (journal D28) : en Python comme le pipeline, et plus facile à manier |
 | Versionnement | Git, GitHub | `.gitignore` excluant notamment `.env`, les données réelles de `data/`, `dbt/target/` et `dbt/logs/` |
 
 Pistes envisagées, non tranchées :
