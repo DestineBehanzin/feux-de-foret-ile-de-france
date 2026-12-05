@@ -9,6 +9,22 @@ Groupe : Destiné BEHANZIN (chef de projet, responsable sources) · Sandrine YAO
 
 Le commanditaire est la direction du SDIS 77 (Seine-et-Marne), qui prépare la saison des feux 2027 avec un budget qui ne permet pas de renforcer le dispositif sur tout le département pendant tout l'été. Elle doit décider où concentrer ses moyens et à partir de quel niveau de danger déclencher le dispositif renforcé (patrouilles, guet), sachant que le seuil actuel est contesté par les chefs de centre. L'échéance est la soutenance du 11 décembre 2026, pour une application à la saison 2027.
 
+## 2. Les questions retenues
+
+| N° | Question | Décision qu'elle éclaire | Proposée par |
+|---|---|---|---|
+| Q1 | Où faut-il concentrer nos moyens, humains comme financiers, pour lutter au mieux contre les départs de feu ? | Communes et périodes (mois, heures, types de jour) où renforcer la prévention, la surveillance et l'intervention | Commande ; Destiné, Sandrine et Audrey (matrice, section 1) |
+| Q2 | À partir de quel niveau de la Météo des forêts devons-nous déclencher le dispositif renforcé ? | Seuil de déclenchement des patrouilles et du guet pour 2027 | Commande ; Audrey et Destiné |
+| Q3 | Le seuil actuel convient-il (alertes sans feu, feux partis quand l'indice était bas) ? | Garder, modifier ou compléter la règle de déclenchement | Commande (reproches des chefs de centre) ; Audrey et Destiné |
+| Q4 | Comment se comporte l'indice dans le 77 et la région, et comment le 77 se situe-t-il par rapport au reste du territoire ? | Argumenter une demande de renforts ou de cofinancement | Commande ; Destiné, Audrey et Sandrine |
+
+Questions écartées, avec la raison et le renvoi au journal :
+
+- « Quels sont les niveaux de la Météo des forêts ? » (Audrey), « Quels sont les niveaux d'indice disponibles ? » et « Où peut-on avoir les données sur les indices ? » (Sandrine) : on connaît déjà la réponse (niveaux 1 à 4, archives data.gouv.fr) ; elles ne mènent à aucune décision (journal D14).
+- « Quels sont les impacts des moyens utilisés par le SDIS ? » (Audrey) : l'impact n'est pas mesurable avec des données publiques (D21).
+- « Comment calcule-t-on l'indice ? » (Destiné) et « Qu'est-ce qui influence l'indice ? » (Audrey) : reformulées dans Q4 ; la méthode est lue dans la documentation de Météo-France (D22).
+- « Quels sont les indicateurs de feux de forêt ? » et « Quels sont les moyens mis en place ? » (Sandrine) : intégrées à Q1 et Q4 (D14).
+
 ## 7. Conformité
 
 | Champ | Source | Question qui le justifie | Décision (garder, pseudonymiser, écarter) | Technique |
