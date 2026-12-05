@@ -22,22 +22,24 @@ La direction du SDIS 77 prépare la saison des feux 2027. Son budget ne lui perm
 
 ## Sources prévues
 
-| # | Source | Producteur | Lien | Période | Champs utilisés |
-|---|---|---|---|---|---|
-| 1 | BDIFF – Base de données sur les incendies de forêt (export « Incendies ») | Ministère de l'Agriculture / IGN | https://bdiff.agriculture.gouv.fr/ | Jusqu'en 2025 (pas de données 2026) ; début en 2006 à confirmer à l'export | `Numéro`, `Année`, `Département`, `Code INSEE`, `Nom de la commune`, `Date de première alerte`, `Surface parcourue (m2)`, `Surface forêt (m2)`, `Nature`, `Précision des surfaces`, `Précision de la donnée` |
-| 2 | Indice Forêt Météo (IFM) – Fire danger indices historical data (`cems-fire-historical-v1`) | Copernicus Emergency Management Service (ECMWF) | https://ewds.climate.copernicus.eu/datasets/cems-fire-historical-v1 | 1940 à aujourd'hui, quotidien, grille de 0,25° | Temps, latitude, longitude, `Fire weather index` ; en option `Fine fuel moisture code` (noms exacts à confirmer dans le fichier) |
-| 3 | Archives de la Météo des forêts | Météo-France | https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets | 3 juin 2024 au 5 octobre 2026, saisons seulement | `date`, `num_dep`, `niveau_j1`, `niveau_j2` |
-| 4 | BD Forêt V2 (couche formation végétale) | IGN | https://www.data.gouv.fr/datasets/bd-foret-r | 2006 à 2022 selon les départements | `code_tfv`, `tfv`, `tfv_g11`, `geom` (noms à vérifier dans les fichiers téléchargés) |
-| 5 | Admin Express (couche commune) | IGN | https://www.data.gouv.fr/datasets/admin-express/ | Éditions depuis 2017, mises à jour mensuelles | `code_insee`, `nom_officiel`, `code_insee_du_departement`, `population`, `date_du_recensement`, `geometrie` (noms à vérifier dans les fichiers téléchargés) |
-| 6 | Comptes des SDIS | OFGL | https://www.data.gouv.fr/datasets/comptes-des-sdis-2012-2025 | 2012 à 2025 | `Exercice`, `Code Département`, `Code Région`, `CBUDG`, `Agrégat`, `Montant`, `Montant en € par habitant`, `Population totale SDIS`, `Catégorie population du SDIS`, `Département rural` |
-| 7a | Jours fériés en France | data.gouv.fr (Etalab) | https://www.data.gouv.fr/datasets/jours-feries-en-france | 1950 à 2050 | `date`, `nom_jour_ferie` |
-| 7b | Vacances scolaires par zones | Antoine Augusti (d'après le calendrier officiel) | https://www.data.gouv.fr/datasets/5aeb1610c751df5402613fae | 1990 à 2030 | `date`, `vacances_zone_c`, `nom_vacances` |
-| 8 | Arrêtés préfectoraux du 77 | Préfecture de Seine-et-Marne | https://www.seine-et-marne.gouv.fr/Actualites/Incendies-points-de-situation-et-arretes-prefectoraux | 2024 à 2026 (à collecter) | Pas de fichier de données : table à construire à partir des arrêtés (`id_arrete`, `date_signature`, `date_debut`, `date_fin`, `perimetre`, `type_mesure`, `plage_horaire`, `url_source`) |
-| 9 | EFFIS – base des surfaces brûlées | Commission européenne (JRC) – Copernicus | https://forest-fire.emergency.copernicus.eu/applications/data-and-services | Mise à jour en temps réel ; feux d'environ 30 ha ou plus, hors feux uniquement agricoles | Surface brûlée en hectares, localisation (pays, province, commune), dates de début et de fin ; noms à confirmer au téléchargement (`firedate`, `area_ha`, `province`, `commune` d'après une réutilisation) |
+Les sources prioritaires sont la BDIFF, l'IFM et Admin Express (journal D26). Toutes les sources sont chargées, mais seules les sources prioritaires sont nettoyées et servent à l'analyse (D27). La période d'étude est 2016-2025 (D30).
+
+| # | Priorité | Source | Producteur | Lien | Période | Champs utilisés |
+|---|---|---|---|---|---|---|
+| 1 | Prioritaire | BDIFF – Base de données sur les incendies de forêt (export « Incendies ») | Ministère de l'Agriculture / IGN | https://bdiff.agriculture.gouv.fr/ | 2016 à 2025 (période retenue, D30) ; pas de données 2026 | `Numéro`, `Année`, `Département`, `Code INSEE`, `Nom de la commune`, `Date de première alerte`, `Surface parcourue (m2)`, `Surface forêt (m2)`, `Nature`, `Précision des surfaces`, `Précision de la donnée` |
+| 2 | Prioritaire | Indice Forêt Météo (IFM) – Fire danger indices historical data (`cems-fire-historical-v1`) | Copernicus Emergency Management Service (ECMWF) | https://ewds.climate.copernicus.eu/datasets/cems-fire-historical-v1 | Disponible de 1940 à aujourd'hui, quotidien, grille de 0,25° ; on utilise 2016 à 2025 (D30) | Temps, latitude, longitude, `Fire weather index` ; en option `Fine fuel moisture code` (noms exacts à confirmer dans le fichier) |
+| 3 | Bonus | Archives de la Météo des forêts | Météo-France | https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets | 3 juin 2024 au 5 octobre 2026, saisons seulement | `date`, `num_dep`, `niveau_j1`, `niveau_j2` |
+| 4 | Bonus | BD Forêt V2 (couche formation végétale) | IGN | https://www.data.gouv.fr/datasets/bd-foret-r | 2006 à 2022 selon les départements | `code_tfv`, `tfv`, `tfv_g11`, `geom` (noms à vérifier dans les fichiers téléchargés) |
+| 5 | Prioritaire | Admin Express (couche commune) | IGN | https://www.data.gouv.fr/datasets/admin-express/ | Éditions depuis 2017, mises à jour mensuelles | `code_insee`, `nom_officiel`, `code_insee_du_departement`, `population`, `date_du_recensement`, `geometrie` (noms à vérifier dans les fichiers téléchargés) |
+| 6 | Bonus | Comptes des SDIS | OFGL | https://www.data.gouv.fr/datasets/comptes-des-sdis-2012-2025 | 2012 à 2025 | `Exercice`, `Code Département`, `Code Région`, `CBUDG`, `Agrégat`, `Montant`, `Montant en € par habitant`, `Population totale SDIS`, `Catégorie population du SDIS`, `Département rural` |
+| 7a | Bonus | Jours fériés en France | data.gouv.fr (Etalab) | https://www.data.gouv.fr/datasets/jours-feries-en-france | 1950 à 2050 | `date`, `nom_jour_ferie` |
+| 7b | Bonus | Vacances scolaires par zones | Antoine Augusti (d'après le calendrier officiel) | https://www.data.gouv.fr/datasets/5aeb1610c751df5402613fae | 1990 à 2030 | `date`, `vacances_zone_c`, `nom_vacances` |
+| 8 | Bonus | Arrêtés préfectoraux du 77 | Préfecture de Seine-et-Marne | https://www.seine-et-marne.gouv.fr/Actualites/Incendies-points-de-situation-et-arretes-prefectoraux | 2024 à 2026 (à collecter) | Pas de fichier de données : table à construire à partir des arrêtés (`id_arrete`, `date_signature`, `date_debut`, `date_fin`, `perimetre`, `type_mesure`, `plage_horaire`, `url_source`) |
+| 9 | Écartée (D06) | EFFIS – base des surfaces brûlées | Commission européenne (JRC) – Copernicus | https://forest-fire.emergency.copernicus.eu/applications/data-and-services | Mise à jour en temps réel ; feux d'environ 30 ha ou plus, hors feux uniquement agricoles | Surface brûlée en hectares, localisation (pays, province, commune), dates de début et de fin ; noms à confirmer au téléchargement (`firedate`, `area_ha`, `province`, `commune` d'après une réutilisation) |
 
 Remarques utiles :
 
-- La BDIFF s'arrête en 2025 : l'été 2026 n'est couvert que par EFFIS, et seulement pour les grands feux.
+- La BDIFF s'arrête en 2025 : l'été 2026 est traité en étude de cas (D05). EFFIS est écartée : téléchargement indisponible (D06).
 - Dans la Météo des forêts, `date` est la date de publication du bulletin et `niveau_j1` concerne le lendemain. Le format change en 2026 (séparateur `;`, `num_dep` sur 2 caractères).
 - Le 77 dépend de l'académie de Créteil, donc de la zone C pour les vacances scolaires.
 - Pour les comptes des SDIS, on garde `CBUDG` = `1` (budget principal). La BSPP (75, 92, 93, 94) et le BMPM n'y figurent pas.
