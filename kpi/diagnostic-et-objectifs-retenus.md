@@ -21,7 +21,7 @@ Auteurs : Destiné BEHANZIN, Audrey MOBOU, Sandrine YAO
 - la Stratégie nationale de défense des forêts (édition 2025, p. 14) : « positionner au cœur des secteurs les plus à risque les moyens nécessaires à une extinction sans délai » ;
 - BDIFF 2025 : 24 feux sur 55 (44 %) dans une seule commune, Fontainebleau.
 
-**Confirmée si**, sur 2016-2025, on trouve à la fois des jours d'alerte sans feu et des feux partis hors alerte.
+**Confirmée si**, sur 2020-2025, on trouve à la fois des jours d'alerte sans feu et des feux partis hors alerte.
 
 **Infirmée si** l'un des deux est presque absent : le problème n'est alors que d'un côté.
 
@@ -34,7 +34,7 @@ Auteurs : Destiné BEHANZIN, Audrey MOBOU, Sandrine YAO
 
 **Limites** :
 
-- une seule saison : le verdict est à revoir sur 2016-2025 avec l'IFM ;
+- une seule saison : le verdict est à revoir sur 2020-2025 avec l'IFM ;
 - en 2024, les 120 jours de la saison étaient verts : aucun jour d'alerte à comparer ;
 - 25 feux sur 55 sont partis un jour sans niveau publié (hors saison) : ils ne comptent pas dans le calcul.
 
