@@ -133,8 +133,8 @@ Pour chaque source retenue, ce que vous exigez d'elle :
 | BD Forêt V2 | `code_tfv`, `geom` | `essence` (non utilisée) | `id` · un polygone ; après extraction : `code_insee` · une commune du 77 | Département 77 (Admin Express) | Dernière édition |
 | Admin Express | `code_insee`, `code_insee_du_departement`, `population`, `geometrie` | aucun | `code_insee` · une commune | Code officiel géographique | Dernière édition |
 | Comptes des SDIS | `Exercice`, `Code Département`, `CBUDG`, `Agrégat`, `Montant`, `Population totale SDIS` | aucun | (`Exercice`, `Code Département`, `Agrégat`) pour `CBUDG` = `1` · un département × un exercice × un agrégat | 97 départements (101 moins 75, 92, 93, 94) | 2012 → 2025 |
-| Jours fériés | `date`, `nom_jour_ferie` | aucun | `date` · un jour férié | Calendrier | 2006 → 2026 |
-| Vacances scolaires | `date`, `vacances_zone_c` | `nom_vacances` (vide hors vacances) | `date` · un jour | Calendrier continu | 2006 → 2026 |
+| Jours fériés | `date`, `nom_jour_ferie` | aucun | `date` · un jour férié | Calendrier | 2020 → 2025 |
+| Vacances scolaires | `date`, `vacances_zone_c` | `nom_vacances` (vide hors vacances) | `date` · un jour | Calendrier continu | 2020 → 2025 |
 
 Noms retenus dans le pipeline : nom de la source (`config/sources.yml`, colonne `source_name` de `raw.csv_records` et de `audit`), fichier attendu dans `data/incoming/`, modèle de la couche nettoyée (schéma `staging`).
 
