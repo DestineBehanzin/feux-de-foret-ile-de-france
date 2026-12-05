@@ -211,6 +211,32 @@ Ce que ces indicateurs de qualité ne permettent pas d'affirmer :
 - Que la **cause** renseignée est juste : elle est déclarative.
 - Que la Météo des forêts « se trompe » : un jour orange sans feu n'est pas une erreur de l'indice, qui mesure un danger.
 
+
+## 10. Architecture
+
+Schéma : `docs/architecture.md` (diagramme Mermaid)
+
+| Couche | Rôle | Contenu envisagé | Outil | Questions servies |
+|---|---|---|---|---|
+| Sources | Ce que vous recevez, tel quel | Fichiers CSV (BDIFF, Météo des forêts, OFGL, jours fériés, vacances), NetCDF (IFM), réponses WFS (BD Forêt, Admin Express), CSV saisi à la main (arrêtés) déposés dans `data/incoming/` | Python (scripts de téléchargement), dépôt manuel | Q1 à Q4 |
+| Données brutes | Conservées sans modification | `raw.csv_records` : une ligne par enregistrement source, contenu en JSONB, nom du fichier, date de chargement, empreinte SHA-256 ; `audit` : lots, rejets, erreurs ; fichiers originaux archivés dans `data/archive/` | PostgreSQL, Dagster (assets d'ingestion) | Q1 à Q4 |
+| Données nettoyées | Types, formats, doublons, valeurs manquantes traitées | Un modèle `staging` par source : codes département sur 2 caractères, dates typées, `date_cible` de la Météo des forêts, surfaces en hectares, OFGL pivoté sur `CBUDG` = `1`, jours fériés dédoublonnés | dbt (`staging`), tests dbt (R1 à R8) | Q1 à Q4 |
+| Données consolidées | Sources croisées au même grain | `intermediate` : table jour × département (niveau, IFM, nombre de feux, type de jour, arrêté en vigueur) ; table commune (feux, forêt, population) ; table département × année (feux, population, dépenses) | dbt (`intermediate`) | Q1, Q2, Q3, Q4 |
+| Données prêtes pour l'analyse | Ce que lisent les indicateurs | `marts` : faits et dimensions (`fait_feux`, `fait_danger_jour`, `dim_commune`, `dim_departement`, `dim_calendrier`), contrat stable pour l'exploitation | dbt (`marts`) | Q1, Q2, Q3, Q4 |
+| Restitution | Ce que lit le commanditaire | Carte des communes prioritaires, calendrier d'activation, tableau « seuil × feux couverts × jours d'activation », classement des départements | Streamlit ou Power BI (à trancher) | Q1, Q2, Q3, Q4 |
+
+Hypothèses : ce que vous pensez construire sans l'avoir encore vu en cours, et pourquoi :
+
+- Un **asset Dagster par source**, planifié une fois par an (BDIFF, OFGL) ou une fois par jour en saison (API Météo des forêts en 2027) : chaque source a son rythme.
+- L'**IFM** est chargé en table jour × maille dans `raw`, puis ramené au département dans `intermediate` : la grille ne se joint pas directement aux autres sources.
+- Les **géométries** (BD Forêt, communes) sont traitées en Python pour produire une table attributaire (`surface_foret_par_commune`) : PostGIS n'est pas nécessaire pour nos questions.
+
+## 11. Contraintes pipelines
+
+| Contrainte | Comment l'architecture la respecte |
+|---|---|
+| Outils gratuits uniquement | Python, PostgreSQL, Dagster, dbt Core, Docker sont libres et gratuits ; toutes les sources sont publiques et gratuites (journal D02) ; pour la restitution, Streamlit est gratuit (Power BI Desktop aussi, mais le partage en ligne est payant) |
+
 ## 11. Contraintes
 
 | Contrainte | Comment l'architecture la respecte |
