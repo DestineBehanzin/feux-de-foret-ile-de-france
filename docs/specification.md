@@ -25,6 +25,34 @@ Questions écartées, avec la raison et le renvoi au journal :
 - « Comment calcule-t-on l'indice ? » (Destiné) et « Qu'est-ce qui influence l'indice ? » (Audrey) : reformulées dans Q4 ; la méthode est lue dans la documentation de Météo-France (D22).
 - « Quels sont les indicateurs de feux de forêt ? » et « Quels sont les moyens mis en place ? » (Sandrine) : intégrées à Q1 et Q4 (D14).
 
+## 3. Les sources retenues
+
+Sources socle : BDIFF, IFM et Admin Express (journal D26). Les autres sources sont chargées dans la base mais ni nettoyées ni analysées (D27). Période d'étude : 2020-2025 (D36).
+
+| Source | Fiche | Localisation (URL, API, fichier) | Mode de récupération | Champs utiles | Questions servies |
+|---|---|---|---|---|---|
+| BDIFF (socle) | `docs/sources/fiche-bdiff.md` | https://bdiff.agriculture.gouv.fr/ | Export manuel CSV (`Incendies.csv`), France entière, 2020 à 2025 | `Numéro`, `Année`, `Département`, `Code INSEE`, `Nom de la commune`, `Date de première alerte`, `Surface parcourue (m2)`, `Surface forêt (m2)`, `Nature`, `Précision des surfaces`, `Précision de la donnée` | Q1, Q2, Q3, Q4 |
+| IFM Copernicus (socle) | `docs/sources/fiche-ifm-copernicus.md` | https://ewds.climate.copernicus.eu/datasets/cems-fire-historical-v1 | Script `scripts/ifm/telecharger_ifm.py` (compte EWDS et clé personnelle), puis conversion du NetCDF en CSV jour × maille (`scripts/ifm/convertir_ifm.py`) ; emprise de l'Île-de-France, 2020 à 2025 | `date`, `latitude`, `longitude`, `fwi` | Q2, Q3, Q4 |
+| Admin Express (socle) | `docs/sources/fiche-admin-express.md` | Service WFS IGN, couches `ADMINEXPRESS-COG.LATEST:commune` et `:departement` | Scripts `scripts/extraire_communes_idf.py` et `scripts/extraire_departements_france.py` | `code_insee`, `nom_officiel`, `code_insee_du_departement`, `population`, `date_du_recensement`, `geometrie` | Q1, Q3, Q4 |
+| Météo des forêts (bonus) | `docs/sources/fiche-meteo-des-forets.md` | https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets (`mdf_2024.csv.gz`, `mdf_2025.csv.gz`, `mdf_2026.csv.gz`) | Téléchargement direct des CSV compressés | `date`, `num_dep`, `niveau_j1`, `niveau_j2` | Q2, Q3, Q4 |
+| BD Forêt V2 (bonus) | `docs/sources/fiche-bd-foret-v2.md` | Service WFS IGN, couche `LANDCOVER.FORESTINVENTORY.V2:formation_vegetale` | Script `scripts/extraire_surface_foret_77.py` : surface de forêt par commune du 77 | `code_tfv`, `geom` | Q1, Q3, Q4 |
+| Comptes des SDIS, OFGL (bonus) | `docs/sources/fiche-comptes-sdis-ofgl.md` | https://data.ofgl.fr/api/explore/v2.1/catalog/datasets/ofgl-base-sdis/exports/csv?use_labels=true | Téléchargement direct CSV | `Exercice`, `Code Département`, `CBUDG`, `Agrégat`, `Montant`, `Population totale SDIS` | Q1, Q4 |
+| Jours fériés (bonus) | `docs/sources/fiche-jours-feries.md` | https://etalab.github.io/jours-feries-france-data/csv/jours_feries_metropole.csv | Téléchargement direct CSV | `date`, `nom_jour_ferie` | Q1, Q2, Q3 |
+| Vacances scolaires (bonus) | `docs/sources/fiche-vacances-scolaires.md` | https://raw.githubusercontent.com/AntoineAugusti/vacances-scolaires/master/data.csv | Téléchargement direct CSV | `date`, `vacances_zone_c`, `nom_vacances` | Q1, Q2, Q3 |
+
+Sources écartées, avec la raison :
+
+- **Arrêtés préfectoraux du 77** : non retenus, non chargés (journal D37).
+- **EFFIS** : téléchargement indisponible (certificat expiré), historique sur demande (D06).
+- **Interventions SDIS** : « feux de végétations » mélange forêts, champs et broussailles, grain annuel (D11).
+- **Statistiques nationales des SDIS** : effectifs seulement, une année, en PDF (D08).
+- **Pyronear** : images, pas de jointure possible (D12).
+- **Stratégie nationale** : pas une source de données ; citée seulement dans le diagnostic KPI (D34).
+- **PDPFCI de Seine-et-Marne** : introuvable en ligne, non demandé à la préfecture (D34).
+- **Forêts publiques** : contenu non vérifié, non utilisée (D10).
+- **Trafic routier, OpenStreetMap, festivals** : hypothèse de fréquentation gardée comme piste qualitative (D18).
+- **Données internes du SDIS 77** : non publiques (D02).
+
 ## 7. Conformité
 
 | Champ | Source | Question qui le justifie | Décision (garder, pseudonymiser, écarter) | Technique |
