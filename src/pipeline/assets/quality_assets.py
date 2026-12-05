@@ -7,7 +7,9 @@ from dagster import AssetExecutionContext, Failure, MaterializeResult, MetadataV
 
 from pipeline.assets.csv_assets import ingest_csv_sources
 
-REGLES_SQL = Path(__file__).resolve().parents[1] / "quality" / "regles_qualite.sql"
+DOSSIER_REGLES = Path(__file__).resolve().parents[1] / "quality"
+# Ordre d'exécution : d'abord le schéma (#86), puis les règles de qualité.
+FICHIERS_REGLES = [DOSSIER_REGLES / "regles_schema.sql", DOSSIER_REGLES / "regles_qualite.sql"]
 COLONNES = ["regle", "source", "dimension", "severite", "mesure", "seuil", "resultat", "decision"]
 
 
@@ -24,7 +26,7 @@ def _tableau_markdown(lignes: list[dict]) -> str:
 
 @asset(group_name="qualite", compute_kind="sql", deps=[ingest_csv_sources])
 def rapport_qualite(context: AssetExecutionContext):
-    """Exécute les règles de qualité après chaque ingestion (QUA-7, QUA-8, QUA-9).
+    """Exécute la validation de schéma puis les règles de qualité après chaque ingestion (QUA-5, QUA-7, QUA-8, QUA-9).
 
     - Chaque résultat est enregistré dans audit.quality_results (une ligne par règle et par exécution).
     - Le rapport (règle, portée, seuil, résultat, sévérité, décision) est affiché dans Dagster.
@@ -32,13 +34,14 @@ def rapport_qualite(context: AssetExecutionContext):
       une règle « warn » en ÉCHEC est signalée dans le journal, sans arrêter.
     """
     url = os.environ["DATABASE_URL"].replace("postgresql+psycopg://", "postgresql://", 1)
-    requete = REGLES_SQL.read_text(encoding="utf-8")
     run_id = uuid.uuid4()
 
     with psycopg.connect(url) as connexion:
         with connexion.cursor() as curseur:
-            curseur.execute(requete)
-            lignes = [dict(zip(COLONNES, valeurs)) for valeurs in curseur.fetchall()]
+            lignes = []
+            for fichier in FICHIERS_REGLES:
+                curseur.execute(fichier.read_text(encoding="utf-8"))
+                lignes += [dict(zip(COLONNES, valeurs)) for valeurs in curseur.fetchall()]
             curseur.executemany(
                 """
                 INSERT INTO audit.quality_results
