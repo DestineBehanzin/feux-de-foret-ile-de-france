@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: fait_feux
+    description: "Un feu d'Île-de-France 2020-2025, avec l'IFM du jour et sa classe de danger EFFIS (Q1, Q2)."
+    columns:
+      - name: id_feu
+        data_tests:
+          - unique
+          - not_null
+      - name: classe_danger
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['1 - très faible', '2 - faible', '3 - modéré', '4 - élevé', '5 - très élevé', '6 - extrême']
+
+  - name: fait_danger_jour
+    description: "Un département d'Île-de-France × un jour : IFM maximum, classe EFFIS, feux du jour (Q2, Q3, Q4)."
+    columns:
+      - name: id_departement_jour
+        data_tests:
+          - unique
+          - not_null
+      - name: classe_danger
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['1 - très faible', '2 - faible', '3 - modéré', '4 - élevé', '5 - très élevé', '6 - extrême']
+
+  - name: dim_commune
+    description: "Une commune d'Île-de-France : feux 2020-2025, par habitant et par superficie (Q1)."
+    columns:
+      - name: code_insee
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_departement
+    description: "Un département de France : feux 2020-2025, par habitant et par superficie (Q4)."
+    columns:
+      - name: code_departement
+        data_tests:
+          - unique
+          - not_null
