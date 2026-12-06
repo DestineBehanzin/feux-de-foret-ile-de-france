@@ -90,6 +90,15 @@ csv_sources:
     expected_column_count: 7
     required_columns: [code_insee, code_insee_du_departement, population]
     max_reject_rate: 0.0
+  - name: communes_mailles_ifm
+    enabled: true
+    file_name: communes_mailles_ifm.csv
+    delimiter: ","
+    header_starts_with: "code_insee"
+    domain: referentiel
+    expected_column_count: 5
+    required_columns: [code_insee, latitude_maille, longitude_maille]
+    max_reject_rate: 0.0
   - name: surface_foret_communes_77
     enabled: true
     file_name: surface_foret_par_commune_77.csv
