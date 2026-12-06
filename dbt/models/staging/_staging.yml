@@ -65,3 +65,20 @@ models:
         description: "Valeur de l'indice, positive (règle Q20)."
         data_tests:
           - not_null
+  - name: stg_communes_mailles_ifm
+    description: "Correspondance commune → maille IFM : maille qui contient le centre de la commune."
+    columns:
+      - name: code_insee
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_communes')
+                field: code_insee
+      - name: latitude_maille
+        data_tests:
+          - not_null
+      - name: longitude_maille
+        data_tests:
+          - not_null
