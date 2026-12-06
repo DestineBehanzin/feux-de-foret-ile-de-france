@@ -118,6 +118,25 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+  streamlit:
+    build:
+      context: .
+      dockerfile: ${PIPELINE_DOCKERFILE}
+    container_name: pipeline_streamlit
+    env_file: [.env]
+    command: >-
+      streamlit run app/Accueil.py --server.address 0.0.0.0 --server.port 8501
+      --browser.gatherUsageStats false
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./app:/app/app:ro
+    networks: [data_network]
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: ${RESTART_POLICY}
 volumes:
   postgres_data:
     name: ${POSTGRES_VOLUME_NAME}
