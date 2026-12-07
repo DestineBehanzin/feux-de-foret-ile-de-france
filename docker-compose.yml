@@ -124,8 +124,9 @@ services:
       dockerfile: ${PIPELINE_DOCKERFILE}
     container_name: pipeline_streamlit
     env_file: [.env]
+    working_dir: /app/app
     command: >-
-      streamlit run app/Accueil.py --server.address 0.0.0.0 --server.port 8501
+      streamlit run Accueil.py --server.address 0.0.0.0 --server.port 8501
       --browser.gatherUsageStats false
     environment:
       DATABASE_URL: ${DATABASE_URL}
