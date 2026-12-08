@@ -1,7 +1,7 @@
 # Glossaire
 
 > Projet : feux de forêt en Île-de-France (commande du SDIS 77, saison 2027)
-> Version du 20/11/2026, mise à jour le 05/12/2026 (termes du pipeline) · Contribution de Sandrine YAO au ticket #28
+> Version du 20/11/2026, mise à jour le 05/12/2026 (termes du pipeline) et le 08/12/2026 (surfaces de forêt) · Contribution de Sandrine YAO au ticket #28
 > Tout terme employé dans la spécification ou le rapport doit figurer ici.
 > **Statut :** « vérifié » = définition reprise d'une source citée ; « choix du projet » = définition fixée par le groupe ; « à vérifier » = définition non confirmée.
 
@@ -13,11 +13,12 @@
 | Départ de feu | Un incendie enregistré dans la BDIFF, compté une fois, à la date de son alerte | Choix du projet | choix du projet |
 | Date d'alerte | Date et heure où l'information d'un départ de feu parvient au CODIS ; colonne `Date de première alerte` | `Définitions.pdf` | vérifié |
 | Surface parcourue | Surface totale parcourue par le feu, quelle que soit la végétation touchée ; colonne `Surface parcourue (m2)` | `Définitions.pdf` | vérifié |
-| Surface de forêt (BDIFF) | Surface touchée située uniquement en forêt : milieu boisé avec un couvert arboré de plus de 10 %, d'un seul tenant de plus de 0,5 ha et large de plus de 20 m | `Définitions.pdf` | vérifié |
+| Surface de forêt brûlée (BDIFF) | Surface **touchée par un feu** située uniquement en forêt : milieu boisé avec un couvert arboré de plus de 10 %, d'un seul tenant de plus de 0,5 ha et large de plus de 20 m. Colonne `surface_foret_ha` dans `stg_bdiff_incendies`, les tables intermédiaires et les marts. À ne pas confondre avec la surface boisée | `Définitions.pdf` | vérifié |
 | Surfaces estimées / mesurées | Estimées : non issues de mesures. Mesurées : issues de mesures sur le terrain ou d'un SIG ; colonne `Précision des surfaces` | `Définitions.pdf` | vérifié |
 | Nature (de l'incendie) | Origine de l'incendie, quand elle est connue : naturelle (foudre…), accidentelle (ligne électrique, échappement…), malveillance (volontaire), involontaire (travaux), involontaire (particulier) | `Définitions.pdf` | vérifié |
 | Cause humaine | Toutes les natures sauf « naturelle » | Choix du projet | choix du projet |
 | Forêt (BD Forêt) | Polygone de la BD Forêt V2 dont le `code_tfv` commence par `F` : forêt fermée (`FF`), forêt ouverte (`FO`), peupleraie (`FP`) ; les landes (`LA`) sont exclues. Dans le 77 : 151 101 ha | Journal D07 ; `scripts/extraire_surface_foret_77.py` | choix du projet |
+| Surface boisée (BD Forêt) | Surface de forêt **présente** dans une commune : somme des polygones « Forêt (BD Forêt) » découpés par le contour de la commune, en hectares. Colonne `surface_foret_ha` du fichier `surface_foret_par_commune_77.csv`, à nommer `surface_boisee_ha` dans le staging pour la distinguer de la surface de forêt brûlée | `scripts/extraire_surface_foret_77.py` | choix du projet |
 | Massif de Fontainebleau | Ensemble des communes du 77 couvrant le massif ; liste exacte à fixer | — | à vérifier |
 | Grand feu | Seuil de surface à partir duquel un feu est considéré comme grand | — | à vérifier |
 
