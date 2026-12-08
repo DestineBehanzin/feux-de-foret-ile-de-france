@@ -82,9 +82,9 @@ Tous les fichiers sont écrits dans `data/incoming/`. Chaque source est déclar�
 | Commande | `python scripts/extraire_surface_foret_77.py` |
 | Chargement | Source `surface_foret_communes_77` ; colonnes obligatoires : `code_insee`, `surface_foret_ha` |
 | Contrôles | Contrôles de l'ingestion (colonnes, rejets) ; pas encore de règle de qualité propre |
-| Utilisé pour | Chargé dans `raw`, pas encore transformé par dbt. Prévu pour rapporter les feux à la surface de forêt (Q1, recommandation de zonage R2) |
+| Utilisé pour | Chargé dans `raw`, pas encore transformé par dbt (source bonus, journal D27). Utile pour rapporter les feux à la surface boisée (Q1, recommandation de zonage R2), si le groupe décide de l'intégrer |
 
-Attention : la colonne `surface_foret_ha` de la BDIFF (surface de forêt **brûlée** par un feu) n'a pas le même sens que `surface_foret_ha` de ce fichier (surface de forêt **présente** dans la commune).
+Attention : la colonne `surface_foret_ha` de la BDIFF (surface de forêt **brûlée** par un feu) n'a pas le même sens que `surface_foret_ha` de ce fichier (surface de forêt **présente** dans la commune). Le fichier garde le nom produit par le script ; le futur modèle de staging la renommera `surface_boisee_ha` (voir le [glossaire](../glossaire.md) : « Surface de forêt brûlée » et « Surface boisée »). Son intégration dans dbt est une décision du groupe, car la BD Forêt est une source bonus (journal D27).
 
 ## communes_mailles_ifm.csv
 
