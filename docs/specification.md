@@ -272,7 +272,7 @@ Les tests dbt sont exécutés pendant `dbt build`. Un test bloquant en erreur em
 
 | Contrainte | Comment l'architecture la respecte |
 |---|---|
-| Outils gratuits uniquement | Python, PostgreSQL, Dagster, dbt Core, Docker sont libres et gratuits ; toutes les sources sont publiques et gratuites (journal D02) ; pour la restitution, Streamlit est gratuit (Power BI Desktop aussi, mais le partage en ligne est payant) |
+| Outils gratuits uniquement | Python, PostgreSQL, Dagster, dbt Core, Docker sont libres et gratuits ; toutes les sources sont publiques et gratuites (journal D02) ; pour la restitution, Streamlit |
 | Conserver les données brutes | Fichiers originaux archivés dans `data/archive/` ; `raw.csv_records` garde chaque ligne telle quelle (JSONB) avec son empreinte SHA-256 ; aucune transformation avant `staging` |
 | Données incomplètes | Au chargement : chaque ligne invalide est rejetée et journalisée dans `audit.rejected_records` ; au-delà d'un taux de rejet fixé par source (5 % pour la BDIFF, 0 pour les autres), le fichier entier est refusé et annulé. Après le chargement : barrière de 26 règles (bloquer, alerter) avant la couche nettoyée. Les manques connus (2026, seuil actuel, moyens) sont traités par les décisions D02, D04, D05, D15 |
 | Accès à une source limité ou interrompu | Chargement idempotent (empreinte SHA-256 du fichier et de chaque ligne : un fichier rechargé n'est pas dupliqué) ; un fichier absent est ignoré sans empêcher les autres de se charger ; le téléchargement de l'IFM attend et réessaie quand la file d'attente du service est pleine ; exemple vécu : EFFIS inaccessible (D06), remplacée par une étude de cas |
