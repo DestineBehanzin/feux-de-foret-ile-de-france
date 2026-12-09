@@ -17,6 +17,11 @@ st.caption(
 )
 
 DEPARTEMENTS = {"77": "77 · Seine-et-Marne", "91": "91 · Essonne", "78": "78 · Yvelines", "95": "95 · Val-d'Oise"}
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+        "septembre", "octobre", "novembre", "décembre"]
+TAILLES = {"tous": "Tous les feux", "1ha": "Feux de 1 ha ou plus"}
+
+# ---------------------------------------------------------------- filtres
 col1, col2, col3 = st.columns(3)
 departement = col1.selectbox("Département", list(DEPARTEMENTS), format_func=DEPARTEMENTS.get)
 seuil = col2.selectbox(
@@ -25,18 +30,53 @@ seuil = col2.selectbox(
     index=2,
     format_func=lambda c: c[4:],
 )
-saison = col3.toggle("Saison seulement (juin à septembre)", value=False)
+taille = col3.radio("Feux comptés", list(TAILLES), format_func=TAILLES.get, horizontal=True)
 
+col1, col2 = st.columns(2)
+debut, fin = col1.select_slider(
+    "Mois pris en compte",
+    options=list(range(1, 13)),
+    value=(1, 12),
+    format_func=lambda m: MOIS[m - 1],
+    help="Saison du dispositif : de juin à septembre.",
+)
 jours = requete(
     """
-    SELECT jour, annee, mois, classe_danger, nb_feux, jour_avec_feu
+    SELECT jour, annee, mois, classe_danger, nb_feux
     FROM marts.fait_danger_jour
     WHERE code_departement = :departement
     """,
     departement=departement,
 )
-if saison:
-    jours = jours[jours["mois"].between(6, 9)]
+toutes_annees = sorted(jours["annee"].unique().tolist())
+annees = col2.multiselect("Années", toutes_annees, default=toutes_annees)
+
+# Feux de 1 ha ou plus : comptés depuis fait_feux, par jour d'alerte.
+if taille == "1ha":
+    gros_feux = requete(
+        """
+        SELECT date_alerte AS jour, count(*) AS nb_feux
+        FROM marts.fait_feux
+        WHERE code_departement = :departement AND surface_parcourue_ha >= 1
+        GROUP BY date_alerte
+        """,
+        departement=departement,
+    )
+    jours = jours.drop(columns="nb_feux").merge(gros_feux, on="jour", how="left")
+    jours["nb_feux"] = jours["nb_feux"].fillna(0).astype(int)
+
+jours = jours[jours["mois"].between(debut, fin) & jours["annee"].isin(annees)].copy()
+if jours.empty:
+    st.warning("Aucun jour ne correspond aux filtres choisis : ajoute une année ou élargis les mois.")
+    st.stop()
+
+periode = f"{MOIS[debut - 1]} à {MOIS[fin - 1]}" if (debut, fin) != (1, 12) else "toute l'année"
+st.caption(
+    f"Période : {periode}, {len(annees)} année(s). {TAILLES[taille]}."
+    + (" Ces feux sont peu nombreux : lire les taux sur toutes les années réunies." if taille == "1ha" else "")
+)
+
+jours["jour_avec_feu"] = jours["nb_feux"] > 0
 jours["alerte"] = jours["classe_danger"] >= seuil
 
 alertes = jours[jours["alerte"]]
@@ -48,7 +88,7 @@ feux_sans_alerte = int(jours.loc[~jours["alerte"], "nb_feux"].sum())
 # ---------------------------------------------------------------- indicateurs
 col1, col2, col3 = st.columns(3)
 col1.metric("Jours d'alerte", nb_alertes)
-col1.caption(f"soit {100 * nb_alertes / len(jours):.1f} % des jours de la période")
+col1.caption(f"soit {100 * nb_alertes / len(jours):.1f} % des jours de la période".replace(".", ","))
 col2.metric("Jours d'alerte sans feu", alertes_sans_feu)
 if nb_alertes:
     col2.caption(f"soit {100 * alertes_sans_feu / nb_alertes:.0f} % des jours d'alerte")
@@ -68,8 +108,8 @@ graphique = (
     alt.Chart(par_classe)
     .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
     .encode(
-        x=alt.X("classe:N", sort=[c[4:] for c in CLASSES_DANGER], title="Classe de danger du jour"),
-        y=alt.Y("feux:Q", title="Feux 2020-2025"),
+        x=alt.X("classe:N", sort=[c[4:] for c in CLASSES_DANGER], title="Classe de danger du jour", axis=alt.Axis(labelAngle=0)),
+        y=alt.Y("feux:Q", title="Nombre de feux"),
         color=alt.condition(
             alt.datum.position == "au-dessus du seuil (alerte)",
             alt.Color("classe_danger:N", scale=alt.Scale(
@@ -126,5 +166,6 @@ st.info(
 )
 st.caption(
     "Indice de danger : IFM Copernicus, maximum des mailles du département. Classes de danger de l'EFFIS. "
-    "Période 2020-2025 (6 saisons) : les classes les plus hautes reposent sur peu de jours."
+    "Période 2020-2025 : les classes les plus hautes reposent sur peu de jours. "
+    "Feux de 1 ha ou plus : borne proposée en D41."
 )
