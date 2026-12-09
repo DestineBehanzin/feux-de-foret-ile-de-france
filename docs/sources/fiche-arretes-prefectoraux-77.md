@@ -22,3 +22,11 @@
 Source **retenue, à collecter** : c'est la seule trace publique de ce qui a été déclenché.
 - Relevé manuel : sans garantie d'exhaustivité.
 - Étape suivante : lister les arrêtés 2024-2026 sur le site de la préfecture et dans le recueil des actes administratifs, puis compléter les rubriques « non vérifiée ».
+
+## Mise à jour du 09/12/2026
+
+- Le lien de la préfecture (<https://www.seine-et-marne.gouv.fr/Actualites/Incendies-points-de-situation-et-arretes-prefectoraux>) renvoie une erreur 404, comme la page « Incendies : points de situation » (<https://www.seine-et-marne.gouv.fr/Actualites/Incendies-points-de-situation>).
+- Depuis le 05/12/2026, la source n'est pas retenue et les arrêtés ne sont pas relevés (journal D37) : la conclusion ci-dessus ne s'applique plus.
+- Mesures de 2026 citées par la Région Île-de-France (communiqué du 23/07/2026, <https://www.iledefrance.fr/presse/incendie-en-foret-de-fontainebleau-la-region-ile-de-france-lance-un-plan-daction-pour-les-forets-franciliennes>), à la suite de l'incendie du 12/07/2026 (2 000 ha dans le massif de Fontainebleau) :
+  - « les massifs de Fontainebleau, de la Commanderie, des Trois Pignons et de Nemours-Poligny sont classés à risque d'incendie depuis avril 2026 » ;
+  - un arrêté préfectoral interdit, depuis le 7 juillet 2026, l'usage d'engins produisant du feu ou de la chaleur dans les massifs forestiers entre 13 heures et 20 heures (numéro non donné).
