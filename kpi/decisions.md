@@ -20,3 +20,15 @@ Les décisions du projet (sources, pipeline, période) sont dans le journal des 
 | Q3-8 | Seuil plancher : une saison n'est pas lue sous 10 jours d'alerte (I1) ou 10 feux (G1) | Un taux sur trois ou quatre cas varie par hasard | Lire toutes les saisons | Non lus : 2024 pour I1 ; 2021 et 2024 pour G1 | — |
 | Q3-9 | Bruit = plus forte variation entre deux saisons lisibles successives ; seuil d'alerte = bruit arrondi au point supérieur | Règle simple, calculable sur six saisons | Écart-type (trop peu de saisons pour l'estimer) | Seuil d'alerte : 32 points pour I1, 15 points pour G1 | — |
 | Q3-10 | Témoin pour l'attribution : l'Essonne (91) | Voisine, même météo, couverte par la BDIFF, hors de l'action du SDIS 77 ; plus de feux que les Yvelines (78) et le Val-d'Oise (95) | 78, 95 (trop peu de feux) ; 75, 92, 93, 94 (absents de la BDIFF) | Contrôle l'effet de la météo sur les jours d'alerte ; ne sert pas de témoin pour I1 (trop peu de feux dans le 91) | — |
+
+---
+
+## Décisions de Q1 (Destiné BEHANZIN)
+
+| N° | Décision | Raison | Option écartée | Effet sur les indicateurs | Journal |
+|---|---|---|---|---|---|
+| Q1-1 | Compter tous les feux comme proxy des départs de feu d'origine humaine | Les 98 feux de cause connue sont tous d'origine humaine ; la part des causes remplies va de 5,6 % à 74,2 % selon l'année | Causes humaines connues seulement : l'indicateur suivrait le remplissage de `nature` | [a] = 18,7 feux par an au lieu de 8,3 ; biais de surestimation noté dans la fiche | — |
+| Q1-2 | Communes prioritaires : le plus petit groupe de communes qui fait au moins la moitié des feux du 77, fixé une fois sur 2020-2025 | Critère Spécifique de l'objectif ; une liste fixe empêche de choisir les communes où les feux ont baissé | Les trois quarts des feux (15 communes) ; liste recalculée chaque année | Fontainebleau et Nemours, 112 feux sur 209 (53,6 %) | — |
+| Q1-3 | Année civile de la date d'alerte, toute l'année | La prévention dans les communes vaut toute l'année ; 69 feux sur 209 partent hors de la saison de juin à septembre | Saison seule | Une valeur par année civile | D36 |
+| Q1-4 | Garde-fou Q1-G2 : feux de 1 ha ou plus sur tout le 77 ; alerte au-delà de 7 dans l'année | Le dispositif se juge sur les feux de 1 ha ou plus ; 7 est le plus haut observé sur 2020-2025 (2020) | Feux de 1 ha ou plus dans les seules communes prioritaires (6 en six ans) ; lecture sur 2027-2029, au-delà de la date de l'objectif | Lisible dès 2027 ; il repère une dégradation, il ne prouve pas un progrès | D41 |
+| Q1-5 | Bruit = plus forte variation d'une année à la précédente ; seuil d'alerte de Q1-S1 = plus bas observé | Règle simple, calculable sur six années | Écart-type (trop peu d'années pour l'estimer) | Seuils d'alerte : 22 feux pour Q1-I1, 49 % pour Q1-S1 | — |
