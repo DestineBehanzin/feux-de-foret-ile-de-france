@@ -40,7 +40,7 @@ Hypothèse : les départs de feu du 77 sont surtout d'origine humaine et se conc
 
 | Critère | Contenu |
 |---|---|
-| Spécifique | Les départs de feu d'origine humaine, dans les communes prioritaires du 77 (celles qui concentrent la moitié des feux) |
+| Spécifique | Les départs de feu d'origine humaine, dans les communes prioritaires du 77 (celles qui ont au moins 2 feux dans l'année, au moins 2 années sur 2020-2025) |
 | Mesurable | Nombre de feux par an dans ces communes (BDIFF : `Code INSEE`, `Nature`) |
 | Atteignable | [b] est fixé avec le SDIS une fois [a] connu, pas avant |
 | Réaliste | La condition « sans hausse dans les autres communes » empêche de déplacer le problème |
@@ -59,4 +59,4 @@ Peut-on atteindre l'objectif sans faire avancer la stratégie ? Oui, si les feux
 ## Limites
 
 - La cause est inconnue pour 30 feux sur 55 en 2025 : la part des causes humaines est calculée sur les causes connues seulement.
-- La liste des communes prioritaires dépend du calcul sur 2020-2025. Elle est fixée : Fontainebleau et Nemours (décision Q1-2).
+- La liste des communes prioritaires dépend du suivi sur 2020-2025. Elle est fixée : Fontainebleau, Nemours, Le Vaudoué, Arbonne-la-Forêt et Larchant (décision Q1-2).

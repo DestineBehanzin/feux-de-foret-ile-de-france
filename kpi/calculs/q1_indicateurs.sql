@@ -1,46 +1,39 @@
 -- Indicateurs de l'objectif Q1 (kpi/02_fiches_indicateurs.md, section Q1).
 -- Seine-et-Marne, feux de la BDIFF 2020-2025 (journal D36).
 -- Proxy : tous les feux comptent comme départs d'origine humaine (aucune cause « Naturelle » sur 2020-2025).
--- Communes prioritaires : le plus petit groupe de communes qui fait au moins la moitié des feux du 77 sur 2020-2025
--- (objectif Q1, critère Spécifique). Les communes sont classées par nombre de feux décroissant.
+-- Communes prioritaires : déduites du suivi des feux par année (décision Q1-2). Une commune est prioritaire si elle a
+-- au moins 2 feux dans l'année, au moins 2 années sur 2020-2025. Règle fixée une fois, sur tous les feux et toute l'année.
 -- Couche lue : marts.fait_feux.
 -- Lancement : psql -d warehouse -f kpi/calculs/q1_indicateurs.sql
 
--- 1. Classement des communes et communes prioritaires
-with par_commune as (
-    select code_insee, nom_commune, count(*) as feux
-    from marts.fait_feux
-    where code_departement = '77'
-    group by code_insee, nom_commune
-),
-cumul as (
-    select *,
-        sum(feux) over (order by feux desc, code_insee rows unbounded preceding) as feux_cumules,
-        sum(feux) over () as feux_77
-    from par_commune
+-- 1. Suivi des feux par année et par commune, et communes prioritaires
+--    (communes qui ont eu au moins 2 feux une année ; années à 2 feux ou plus)
+with par_commune_annee as (
+    select code_insee, nom_commune, annee, count(*) as feux
+    from marts.fait_feux where code_departement = '77'
+    group by code_insee, nom_commune, annee
 )
-select code_insee, nom_commune, feux,
-       round(100.0 * feux_cumules / feux_77, 1) as pct_cumule,
-       (feux_cumules - feux) < feux_77 / 2.0  as prioritaire
-from cumul
-order by feux desc, code_insee
-limit 10;
+select code_insee, nom_commune,
+       count(*) filter (where feux >= 2)                    as annees_2_feux_ou_plus,
+       sum(feux)                                            as feux_2020_2025,
+       string_agg(annee || ' : ' || feux, ', ' order by annee) as feux_par_annee,
+       count(*) filter (where feux >= 2) >= 2               as prioritaire
+from par_commune_annee
+group by code_insee, nom_commune
+having count(*) filter (where feux >= 2) >= 1
+order by 3 desc, 4 desc, code_insee;
 
 -- 2. Par année : Q1-I1 (KPI principal) et ses deux sous-totaux (journal D41), Q1-S1 (KPI secondaire),
 --    Q1-G1 (garde-fou) et contexte : été de juin à septembre (journal D43), feux de 1 ha ou plus du 77, causes
-with par_commune as (
-    select code_insee, count(*) as feux
+with par_commune_annee as (
+    select code_insee, annee, count(*) as feux
     from marts.fait_feux where code_departement = '77'
-    group by code_insee
+    group by code_insee, annee
 ),
 prioritaires as (
-    select code_insee from (
-        select code_insee, feux,
-            sum(feux) over (order by feux desc, code_insee rows unbounded preceding) as feux_cumules,
-            sum(feux) over () as feux_77
-        from par_commune
-    ) c
-    where feux_cumules - feux < feux_77 / 2.0
+    select code_insee from par_commune_annee
+    group by code_insee
+    having count(*) filter (where feux >= 2) >= 2
 )
 select
     f.annee,
@@ -61,19 +54,15 @@ group by rollup(f.annee)
 order by f.annee;
 
 -- 3. Les deux groupes de feux (journal D41), sur 2020-2025
-with par_commune as (
-    select code_insee, count(*) as feux
+with par_commune_annee as (
+    select code_insee, annee, count(*) as feux
     from marts.fait_feux where code_departement = '77'
-    group by code_insee
+    group by code_insee, annee
 ),
 prioritaires as (
-    select code_insee from (
-        select code_insee, feux,
-            sum(feux) over (order by feux desc, code_insee rows unbounded preceding) as feux_cumules,
-            sum(feux) over () as feux_77
-        from par_commune
-    ) c
-    where feux_cumules - feux < feux_77 / 2.0
+    select code_insee from par_commune_annee
+    group by code_insee
+    having count(*) filter (where feux >= 2) >= 2
 )
 select
     case when f.surface_parcourue_ha >= 1 then '1 ha ou plus' else 'moins de 1 ha' end as groupe,
@@ -96,20 +85,21 @@ where code_departement = '77' and surface_parcourue_ha >= 1
 group by code_insee, nom_commune
 order by 3 desc, code_insee;
 
--- 5. Changer un paramètre : communes prioritaires avec la règle des trois quarts des feux
-with par_commune as (
-    select code_insee, count(*) as feux
+-- 5. Changer un paramètre : nombre d'années à 2 feux ou plus demandé (1, 2 retenu, 3)
+with par_commune_annee as (
+    select code_insee, annee, count(*) as feux
     from marts.fait_feux where code_departement = '77'
-    group by code_insee
+    group by code_insee, annee
 ),
-cumul as (
-    select *,
-        sum(feux) over (order by feux desc, code_insee rows unbounded preceding) as feux_cumules,
-        sum(feux) over () as feux_77
-    from par_commune
+par_commune as (
+    select code_insee, count(*) filter (where feux >= 2) as annees, sum(feux) as feux
+    from par_commune_annee group by code_insee
 )
-select count(*)          as communes,
-       max(feux_cumules) as feux,
-       round(100.0 * max(feux_cumules) / max(feux_77), 1) as pct
-from cumul
-where feux_cumules - feux < feux_77 * 0.75;
+select s.annees_demandees,
+       count(*)                                            as communes,
+       sum(c.feux)                                         as feux,
+       round(100.0 * sum(c.feux) / (select sum(feux) from par_commune), 1) as pct
+from (values (1), (2), (3)) as s(annees_demandees)
+join par_commune c on c.annees >= s.annees_demandees
+group by s.annees_demandees
+order by 1;

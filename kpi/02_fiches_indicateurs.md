@@ -210,12 +210,12 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 | Numérateur | Feux du 77 dont le `code_insee` est celui d'une commune prioritaire |
 | Dénominateur | Aucun : c'est un nombre par an |
 | Unité | Feux par année civile |
-| Paramètre | Communes prioritaires : le plus petit groupe de communes qui fait au moins la moitié des feux du 77 sur 2020-2025, communes classées par nombre de feux. Résultat : Fontainebleau (77186) et Nemours (77333), 112 feux sur 209 (53,6 %). Fontainebleau seule fait 48,3 %, juste sous la moitié : c'est pourquoi Nemours entre dans la liste |
+| Paramètre | Communes prioritaires : déduites du suivi des feux par année (décision Q1-2). Une commune est prioritaire si elle a au moins 2 feux dans l'année, au moins 2 années sur 2020-2025. Résultat : Fontainebleau (77186, 6 années), Nemours (77333, 3 années), Le Vaudoué (77485), Arbonne-la-Forêt (77006) et Larchant (77244), 2 années chacune ; 127 feux sur 209 (60,8 %). Les 7 autres communes qui ont eu 2 feux une année ne les ont eus qu'une seule année |
 | Périmètre | Seine-et-Marne, 507 communes, dont 64 touchées par au moins un feu sur 2020-2025 |
 | Période, granularité | 2020-2025 (journal D36) ; année civile de la date d'alerte, toute l'année |
 | Fréquence | Une fois par an, quand la BDIFF publie l'année |
 
-**Changer un paramètre** : avec « au moins les trois quarts des feux », la liste passe de 2 à 15 communes (157 feux sur 209, 75,1 %). La prévention serait répartie sur 15 communes : plus chère, ou moins forte dans chacune. La formule, la source et les garde-fous ne changent pas.
+**Changer un paramètre** : avec « au moins 1 année », la liste passe de 5 à 12 communes (150 feux sur 209, 71,8 %) : une seule année forte suffirait, ce que la règle veut éviter. Avec « au moins 3 années », il ne reste que Fontainebleau et Nemours (112 feux, 53,6 %). La formule, la source et les garde-fous ne changent pas.
 
 **Source et faisabilité**
 

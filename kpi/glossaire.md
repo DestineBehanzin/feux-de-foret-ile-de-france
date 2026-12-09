@@ -59,7 +59,7 @@ Le glossaire général du projet (sources, pipeline, qualité) est dans la spéc
 
 | Terme | Définition | Calcul dans le pipeline |
 |---|---|---|
-| Commune prioritaire | Commune du plus petit groupe qui fait au moins la moitié des feux du 77 sur 2020-2025, communes classées par nombre de feux. Liste fixée une fois : Fontainebleau (77186) et Nemours (77333). | Requête 1 de `kpi/calculs/q1_indicateurs.sql` sur `marts.fait_feux` |
+| Commune prioritaire | Commune du 77 qui a eu au moins 2 feux dans l'année, au moins 2 années sur 2020-2025 (décision Q1-2). Liste fixée une fois : Fontainebleau (77186), Nemours (77333), Le Vaudoué (77485), Arbonne-la-Forêt (77006) et Larchant (77244). | Requête 1 de `kpi/calculs/q1_indicateurs.sql` sur `marts.fait_feux` |
 | Feu de 1 ha ou plus | Feu dont la surface parcourue atteint au moins 1 hectare. Q1 les lit en sous-total de Q1-I1 ; Q2 et Q3 jugent le dispositif sur ces feux (journal D41). | `surface_parcourue_ha >= 1` |
 | Cause connue | Feu dont la nature est renseignée dans la BDIFF. Sur 2020-2025, toutes les causes connues du 77 sont d'origine humaine. | `nature is not null` |
 
