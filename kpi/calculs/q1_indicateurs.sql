@@ -26,7 +26,8 @@ from cumul
 order by feux desc, code_insee
 limit 10;
 
--- 2. Par année : Q1-I1 (KPI principal), Q1-G1 et Q1-G2 (garde-fous), Q1-S1 (KPI secondaire) et contexte
+-- 2. Par année : Q1-I1 (KPI principal) et ses deux sous-totaux (journal D41), Q1-S1 (KPI secondaire),
+--    Q1-G1 (garde-fou) et contexte : été de juin à septembre (journal D43), feux de 1 ha ou plus du 77, causes
 with par_commune as (
     select code_insee, count(*) as feux
     from marts.fait_feux where code_departement = '77'
@@ -44,9 +45,12 @@ prioritaires as (
 select
     f.annee,
     count(*) filter (where p.code_insee is not null)                       as q1_i1,
-    count(*) filter (where p.code_insee is null)                           as q1_g1,
-    count(*) filter (where f.surface_parcourue_ha >= 1)                    as q1_g2,
+    count(*) filter (where p.code_insee is not null and f.surface_parcourue_ha < 1)  as q1_i1_moins_1_ha,
+    count(*) filter (where p.code_insee is not null and f.surface_parcourue_ha >= 1) as q1_i1_1_ha_ou_plus,
     round(100.0 * count(*) filter (where p.code_insee is not null) / count(*), 1) as q1_s1_pct,
+    count(*) filter (where p.code_insee is null)                           as q1_g1,
+    count(*) filter (where p.code_insee is not null and f.mois_alerte between 6 and 9) as prioritaires_ete,
+    count(*) filter (where f.surface_parcourue_ha >= 1)                    as feux_1_ha_ou_plus_77,
     count(*)                                                               as feux_77,
     count(*) filter (where p.code_insee is not null and f.nature is not null) as feux_prioritaires_cause_connue,
     round(100.0 * count(f.nature) / count(*), 1)                           as pct_cause_remplie
