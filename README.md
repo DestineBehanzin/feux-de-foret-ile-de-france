@@ -1,10 +1,10 @@
 # Pipeline de données sur les incendies de forêt
 
-Pipeline du projet « Feux de forêt en Île-de-France » (SDIS 77, saison 2027). Il charge des sources publiques dans PostgreSQL, contrôle leur qualité, les nettoie avec dbt, et enchaîne toutes ces étapes avec Dagster, dans Docker.
+Pipeline du projet « Feux de forêt en Île-de-France » (SDIS 77, saison 2027). Il charge des sources publiques dans PostgreSQL, contrôle leur qualité, les nettoie, les croise et les prépare pour l'analyse avec dbt, et enchaîne toutes ces étapes avec Dagster, dans Docker.
 
 Le pipeline permet de :
 
-- charger **11 fichiers sources** décrits dans `config/sources.yml` ;
+- charger **12 fichiers sources** décrits dans `config/sources.yml` ;
 - lire chaque CSV en flux (`.csv` ou `.csv.gz`), avec plusieurs encodages possibles ;
 - **trouver automatiquement la ligne d'en-tête**, quel que soit le nombre de lignes de présentation avant elle ;
 - valider chaque ligne et conserver les lignes rejetées avec leur motif ;
@@ -13,6 +13,7 @@ Le pipeline permet de :
 - journaliser chaque chargement et archiver une copie du fichier traité ;
 - exécuter une **barrière de qualité** de 26 règles, qui arrête le pipeline si une règle bloquante échoue ;
 - **nettoyer** les sources socle dans dbt (couche `staging`) et tester le résultat ;
+- **croiser** les feux et l'indice de danger (couche `intermediate`) et préparer les tables d'analyse (couche `marts`) lues par la restitution ;
 - lancer **toute la chaîne en une seule commande**.
 
 ---
@@ -29,13 +30,16 @@ Le pipeline permet de :
 | Nettoyage dbt `staging` et ses tests | Sandrine YAO | #148 |
 | Orchestration en une seule commande (`pipeline_complet`) | Sandrine YAO | orchestration |
 | Validation de schéma (S01 à S05) | Sandrine YAO | #151 |
+| Scripts d'extraction des communes et de la surface de forêt | Sandrine YAO | #153 |
+| Jointures feux × IFM × communes (`intermediate`) | Sandrine YAO | #157 |
+| Tables d'analyse (`marts`) | Sandrine YAO | #158 |
 
 ---
 
 ## Architecture
 
 ```text
-data/incoming/  (11 fichiers sources)
+data/incoming/  (12 fichiers sources)
       ↓
 config/sources.yml  (catalogue : fichier, séparateur, en-tête, colonnes obligatoires, taux de rejet)
       ↓
@@ -48,9 +52,13 @@ Dagster : rapport_qualite  (26 règles S01-S05, Q01-Q21 → audit.quality_result
       ↓  arrêt si une règle « block » échoue
 Dagster : modeles_dbt  (dbt build)
       ↓
-staging : stg_bdiff_incendies, stg_ifm, stg_communes, stg_departements  (+ 21 tests)
+staging : stg_bdiff_incendies, stg_ifm, stg_communes, stg_departements, stg_communes_mailles_ifm
       ↓
-à venir : marts → restitution Streamlit
+intermediate : int_feux_ifm, int_danger_jour_departement, int_commune
+      ↓
+marts : fait_feux, fait_danger_jour, dim_commune, dim_departement  (49 tests dbt en tout)
+      ↓
+restitution Streamlit
 ```
 
 Le job `pipeline_complet` enchaîne les trois assets ; chacun ne démarre que si le précédent a réussi.
@@ -78,7 +86,7 @@ Le job `pipeline_complet` enchaîne les trois assets ; chacun ne démarre que si
 ├── requirements.txt
 ├── workspace.yaml
 ├── config/
-│   └── sources.yml                  catalogue des 11 sources
+│   └── sources.yml                  catalogue des 12 sources
 ├── dagster_home/
 │   └── dagster.yaml
 ├── data/                            non versionné
@@ -88,12 +96,18 @@ Le job `pipeline_complet` enchaîne les trois assets ; chacun ne démarre que si
 ├── dbt/
 │   ├── dbt_project.yml
 │   ├── profiles.yml
-│   ├── macros/generate_schema_name.sql
-│   ├── models/staging/              4 modèles, sources et tests génériques
-│   └── tests/                       5 tests personnalisés
+│   ├── macros/
+│   │   ├── classe_danger_effis.sql  classes de danger de l'IFM (EFFIS)
+│   │   └── generate_schema_name.sql
+│   ├── models/
+│   │   ├── staging/                 5 modèles, sources et tests génériques
+│   │   ├── intermediate/            3 tables de jointure
+│   │   └── marts/                   4 tables d'analyse
+│   └── tests/                       7 tests personnalisés
 ├── docs/qualite/regles-qualite.md   détail des règles de qualité
 ├── scripts/
 │   ├── extraire_communes_idf.py
+│   ├── extraire_communes_mailles_ifm.py
 │   ├── extraire_departements_france.py
 │   ├── extraire_surface_foret_77.py
 │   └── ifm/
@@ -132,6 +146,7 @@ Le job `pipeline_complet` enchaîne les trois assets ; chacun ne démarre que si
 | `ifm_idf` | `ifm_idf.csv` | `,` | `date` | `date`, `latitude`, `longitude`, `fwi` | 0 |
 | `communes_idf` | `communes_idf.csv` | `,` | `code_insee` | `code_insee`, `code_insee_du_departement`, `population` | 0 |
 | `departements_france` | `departements_france.csv` | `,` | `code_departement` | `code_departement`, `nom_departement`, `population` | 0 |
+| `communes_mailles_ifm` | `communes_mailles_ifm.csv` | `,` | `code_insee` | `code_insee`, `latitude_maille`, `longitude_maille` | 0 |
 | `surface_foret_communes_77` | `surface_foret_par_commune_77.csv` | `,` | `code_insee` | `code_insee`, `surface_foret_ha` | 0 |
 | `meteo_des_forets_2024` à `_2026` | `mdf_2024.csv.gz`, `mdf_2025.csv.gz`, `mdf_2026.csv.gz` | `,` (2024-2025), `;` (2026) | `date` | Colonnes obligatoires par nom | 0 |
 | `comptes_sdis_ofgl` | `ofgl-base-sdis.csv` | `;` | `Exercice` | Colonnes obligatoires par nom | 0 |
@@ -148,6 +163,7 @@ Le détail exact de chaque source (encodage, nombre de colonnes, colonnes obliga
 | `ifm_idf.csv` | `scripts/ifm/telecharger_ifm.py` puis `scripts/ifm/convertir_ifm.py` (section 4) |
 | `departements_france.csv` | `scripts/extraire_departements_france.py` |
 | `communes_idf.csv` | `scripts/extraire_communes_idf.py` |
+| `communes_mailles_ifm.csv` | `scripts/extraire_communes_mailles_ifm.py` (maille IFM qui contient le centre de chaque commune) |
 | `surface_foret_par_commune_77.csv` | `scripts/extraire_surface_foret_77.py` (BD Forêt V2 : formations forestières, codes F ; landes exclues) |
 | `mdf_*.csv.gz` | https://www.data.gouv.fr/datasets/archives-de-la-meteo-des-forets |
 | `ofgl-base-sdis.csv` | https://data.ofgl.fr (jeu `ofgl-base-sdis`, export CSV) |
@@ -259,7 +275,7 @@ Attendu : 168 784 lignes = 2 192 jours (2020-2025) × 77 mailles.
 
 ## 5. Déposer les fichiers sources
 
-Placer les 11 fichiers dans `data/incoming/` avec les noms exacts du tableau des sources.
+Placer les 12 fichiers dans `data/incoming/` avec les noms exacts du tableau des sources.
 
 ```powershell
 Get-ChildItem .\data\incoming | Select-Object Name, Length
@@ -320,7 +336,7 @@ Le job enchaîne :
 
 1. `ingest_csv_sources` : chargement des fichiers de `data/incoming` dans `raw.csv_records` ;
 2. `rapport_qualite` : 26 règles de qualité ; une règle « block » en échec arrête le pipeline ;
-3. `modeles_dbt` : modèles `staging` et leurs tests (`dbt build`).
+3. `modeles_dbt` : modèles `staging`, `intermediate` et `marts`, et leurs tests (`dbt build`).
 
 Attendu : `RUN_SUCCESS`. On peut aussi le lancer depuis l'interface : **Jobs** → `pipeline_complet` → **Launchpad** → **Launch run**, ou matérialiser un seul asset depuis **Catalog**.
 
@@ -334,7 +350,7 @@ Attendu : `RUN_SUCCESS`. On peut aussi le lancer depuis l'interface : **Jobs** �
 docker compose exec postgres psql -U pipeline -d warehouse -c "SELECT source_name, status, rows_read, rows_inserted, rows_rejected, error_message FROM audit.load_log ORDER BY source_name;"
 ```
 
-Attendu avec les fichiers de l'équipe : **11 lignes, toutes en `SUCCESS`**.
+Attendu avec les fichiers de l'équipe : **12 lignes, toutes en `SUCCESS`**.
 
 | Source | Lignes chargées |
 |---|---|
@@ -342,6 +358,7 @@ Attendu avec les fichiers de l'équipe : **11 lignes, toutes en `SUCCESS`**.
 | `ifm_idf` | 168 784 |
 | `communes_idf` | 1 266 |
 | `departements_france` | 101 |
+| `communes_mailles_ifm` | 1 266 |
 | `surface_foret_communes_77` | 507 |
 | `meteo_des_forets_2024` | 11 520 |
 | `meteo_des_forets_2025` | 11 520 |
@@ -445,7 +462,7 @@ drop table public.sauvegarde_contre_epreuve;
 
 ---
 
-## 12. Nettoyage dbt (staging)
+## 12. Transformations dbt : nettoyage, jointures, tables d'analyse
 
 dbt est lancé par `pipeline_complet`. Pour le lancer seul :
 
@@ -453,7 +470,9 @@ dbt est lancé par `pipeline_complet`. Pour le lancer seul :
 docker compose exec -w /app/dbt dagster-webserver dbt build --profiles-dir . --profile forest_fire_warehouse
 ```
 
-Attendu : `PASS=25 WARN=0 ERROR=0` (4 modèles + 21 tests).
+Attendu : `PASS=61 WARN=0 ERROR=0` (12 modèles + 49 tests).
+
+### Couche `staging` : une source nettoyée par modèle
 
 | Modèle (schéma `staging`) | Contenu | Attendu |
 |---|---|---|
@@ -461,8 +480,42 @@ Attendu : `PASS=25 WARN=0 ERROR=0` (4 modèles + 21 tests).
 | `stg_ifm` | Une maille × un jour : `jour`, `latitude`, `longitude`, `ifm` | 168 784 lignes |
 | `stg_communes` | Une commune par ligne | 1 266 communes, dont 507 dans le 77 |
 | `stg_departements` | Un département par ligne, avec `est_ile_de_france` | 101 départements, dont 8 en IDF |
+| `stg_communes_mailles_ifm` | Une commune et la maille IFM qui contient son centre | 1 266 communes, 34 mailles |
 
-Tests personnalisés (`dbt/tests/`) : année cohérente avec la date d'alerte, surface forêt ≤ surface parcourue (avertissement), 507 communes du 77, aucun jour manquant dans l'IFM, 77 mailles chaque jour.
+Tests personnalisés (`dbt/tests/`) : année cohérente avec la date d'alerte, surface forêt ≤ surface parcourue (avertissement), 507 communes du 77, aucun jour manquant dans l'IFM, 77 mailles chaque jour, aucune jointure qui perd ou duplique un feu.
+
+### Couche `intermediate` : les jointures
+
+Les feux sont rattachés à une **commune**, l'IFM à une **maille** de 0,25° (environ 28 km × 18 km). La correspondance commune → maille permet de relier chaque feu à l'indice de danger de son jour : **feu → commune (`code_insee`) → maille → IFM du jour de l'alerte**.
+
+| Table (schéma `intermediate`) | Grain | Contenu | Attendu |
+|---|---|---|---|
+| `int_feux_ifm` | un feu d'Île-de-France | Feu avec l'IFM de son jour et de sa maille | 249 feux, tous avec leur IFM |
+| `int_danger_jour_departement` | un département × un jour | **IFM maximum** des mailles du département (choix de méthode : le dispositif se déclenche dès qu'une zone est à risque), IFM moyen, feux du jour | 8 départements × 2 192 jours ; le 77 couvre 17 mailles |
+| `int_commune` | une commune | Feux de la période, population, superficie, maille | 1 266 communes |
+
+### Couche `marts` : les tables d'analyse lues par Streamlit
+
+| Table (schéma `marts`) | Grain | Contenu | Question |
+|---|---|---|---|
+| `fait_feux` | un feu | IFM du jour, **classe de danger**, jour de la semaine | Q1, Q2 |
+| `fait_danger_jour` | un département × un jour | IFM maximum, **classe de danger**, `jour_avec_feu`, année, mois | Q2, Q3, Q4 |
+| `dim_commune` | une commune d'Île-de-France | Feux pour 10 000 habitants, feux pour 1 000 ha | Q1 |
+| `dim_departement` | un département de France | Feux pour 100 000 habitants, feux pour 1 000 km² | Q4 |
+
+Les classes de danger suivent la classification de l'EFFIS, utilisée par Copernicus (macro `dbt/macros/classe_danger_effis.sql`) : très faible < 5,2 ; faible 5,2-11,2 ; modéré 11,2-21,3 ; élevé 21,3-38 ; très élevé 38-50 ; extrême ≥ 50.
+
+Vérification :
+
+```powershell
+@'
+select classe_danger, count(*) as jours, sum(nb_feux) as feux
+from marts.fait_danger_jour where code_departement = '77'
+group by classe_danger order by classe_danger;
+'@ | docker exec -i pipeline_postgres sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB'
+```
+
+Attendu : 6 classes, 2 192 jours et 209 feux au total.
 
 Les sources dbt déclarent `rapport_qualite` comme prérequis (`meta.dagster.asset_key` dans `_sources.yml`) : c'est ce qui place la barrière de qualité avant dbt dans Dagster.
 
@@ -518,9 +571,9 @@ docker compose down -v
 
 ## 16. Prochaines étapes
 
-- construire les couches `intermediate` et `marts` (faits et dimensions) ;
 - restitution Streamlit : une page par question (Q1 à Q4) et une page qualité ;
-- nettoyer les sources bonus dans `staging` (Météo des forêts, OFGL, jours fériés, vacances, forêt) ;
+- nettoyer les sources bonus dans `staging` (Météo des forêts, OFGL, jours fériés, vacances, forêt) ; décision à consigner (D27) ;
+- consigner au journal le choix de méthode « IFM d'un département = maximum de ses mailles » ;
 - renommer la variable `DBT_PROFILE` du `.env` (profil Docker Compose), qui entre en conflit avec dbt ;
 - utiliser réellement `batch_size` pour les insertions, ou le retirer ;
 - définir l'usage de `CSV_REJECTED_DIR` ou retirer cette variable tant qu'elle n'est pas utilisée.
