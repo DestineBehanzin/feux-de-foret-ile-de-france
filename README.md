@@ -85,9 +85,10 @@ Toutes les étapes sont enchaînées par **Dagster** (job `pipeline_complet`) et
 | Validation de schéma (S01 à S05) | Fusionné dans `DEV` (PR #151) | Sandrine YAO |
 | README technique | Fusionné dans `DEV` | Sandrine YAO |
 | Scripts d'extraction des communes et de la surface de forêt | Fusionné dans `DEV` (PR #153) | Sandrine YAO |
-| Jointures feux × indice de danger (intermediate) | En revue (PR #157) | Sandrine YAO |
-| Tables d'analyse (marts) | En revue (PR #158) | Sandrine YAO |
-| Restitution Streamlit | En cours | Sandrine YAO |
+| Jointures feux × indice de danger (intermediate) | Fusionné dans `DEV` (PR #157) | Sandrine YAO |
+| Tables d'analyse (marts) | Fusionné dans `DEV` (PR #158) | Sandrine YAO |
+| Restitution Streamlit : socle, page Q3, page Qualité | Fusionné dans `DEV` (PR #160, #164, #168) | Sandrine YAO |
+| Restitution Streamlit : page Q2 | En revue (PR #175) | Audrey MOBOU |
 
 ---
 
