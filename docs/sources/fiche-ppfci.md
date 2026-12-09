@@ -19,3 +19,9 @@
 
 - Le PDPFCI est le document officiel qui organise la prévention et la lutte contre les feux de forêt dans un département, sous l'autorité du préfet, pour 10 ans.
 - Ce n'est pas un fichier de données : ce qui nous sert devra être relevé à la main dans le plan de Seine-et-Marne.
+
+## Mise à jour du 09/12/2026
+
+- Le plan de Seine-et-Marne (PDPFCI) n'a pas été trouvé (recherche du 09/12/2026) : il ne peut pas être relevé.
+- La page de l'Observatoire des forêts françaises ne s'affiche pas sans JavaScript : son contenu n'a pas pu être relu.
+- Pour savoir comment un dispositif de prévention se déclenche et quels feux il vise, on s'appuie sur l'ordre départemental d'opérations de l'Ain ([fiche](fiche-ordre-departemental-operations-feux-de-forets.md)), faute du document du 77.
