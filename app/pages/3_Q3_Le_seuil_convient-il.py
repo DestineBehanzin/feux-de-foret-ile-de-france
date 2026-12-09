@@ -8,8 +8,8 @@ import streamlit as st
 from db import requete
 from style import CLASSES_DANGER, COULEUR_AUTRES, COULEURS_DANGER
 
-st.set_page_config(page_title="Q3 · Le seuil convient-il", page_icon="⚖️", layout="wide")
-st.title("Q3 · Le seuil de déclenchement convient-il ?")
+st.set_page_config(page_title="Q3 · Le seuil convient-il", page_icon=":material/balance:", layout="wide")
+st.title("Q3 · Le seuil de déclenchement convient-il ?", icon=":material/balance:")
 st.caption(
     "Un seuil de danger déclenche le dispositif renforcé. On mesure ce qu'il aurait donné sur 2020-2025 : "
     "les jours d'alerte sans feu, et les feux partis un jour où le dispositif n'aurait pas été déclenché. "
@@ -30,7 +30,9 @@ INTERVALLES = {
 DEBUTS = dict(zip(CLASSES_AFFICHEES, BORNES))
 
 # ---------------------------------------------------------------- filtres
-col1, col2, col3 = st.columns(3)
+filtres = st.container(border=True)
+filtres.markdown("**:material/tune: Filtres**")
+col1, col2, col3 = filtres.columns(3)
 departement = col1.selectbox("Département", list(DEPARTEMENTS), format_func=DEPARTEMENTS.get)
 seuil = col2.selectbox(
     "Déclencher quand l'IFM atteint",
@@ -40,7 +42,7 @@ seuil = col2.selectbox(
 )
 taille = col3.radio("Feux comptés", list(TAILLES), format_func=TAILLES.get, horizontal=True)
 
-col1, col2 = st.columns(2)
+col1, col2 = filtres.columns(2)
 debut, fin = col1.select_slider(
     "Mois pris en compte",
     options=list(range(1, 13)),
@@ -79,7 +81,7 @@ if jours.empty:
     st.stop()
 
 periode = f"{MOIS[debut - 1]} à {MOIS[fin - 1]}" if (debut, fin) != (1, 12) else "toute l'année"
-st.caption(
+filtres.caption(
     f"Période : {periode}, {len(annees)} année(s). {TAILLES[taille]}."
     + (" Ces feux sont peu nombreux : lire les taux sur toutes les années réunies." if taille == "1ha" else "")
 )
@@ -94,18 +96,19 @@ total_feux = int(jours["nb_feux"].sum())
 feux_couverts = int(jours.loc[jours["alerte"], "nb_feux"].sum())
 
 # ---------------------------------------------------------------- indicateurs
-col1, col2, col3 = st.columns(3)
-col1.metric("Jours d'alerte", nb_alertes)
+col1, col2, col3 = st.columns(3, border=True)
+col1.metric("Jours d'alerte", nb_alertes, icon=":material/notifications_active:")
 col1.caption(f"soit {100 * nb_alertes / len(jours):.1f} % des jours de la période".replace(".", ","))
-col2.metric("Jours d'alerte sans feu", alertes_sans_feu)
+col2.metric("Jours d'alerte sans feu", alertes_sans_feu, icon=":material/notifications_off:")
 if nb_alertes:
     col2.caption(f"soit {100 * alertes_sans_feu / nb_alertes:.0f} % des jours d'alerte")
-col3.metric("Feux couverts", feux_couverts)
+col3.metric("Feux couverts", feux_couverts, icon=":material/local_fire_department:")
 if total_feux:
     col3.caption(f"soit {100 * feux_couverts / total_feux:.0f} % des {total_feux} feux, partis un jour d'alerte")
 
 # ---------------------------------------------------------------- graphique
-st.subheader("Où tombent les feux par rapport au seuil ?")
+carte_graphique, carte_annees = st.columns(2, border=True)
+carte_graphique.markdown("**Où tombent les feux par rapport au seuil ?**")
 jours["classe_affichee"] = jours["classe_danger"].replace(CLASSES_DANGER[0], CLASSES_DANGER[1])
 par_classe = jours.groupby("classe_affichee", as_index=False).agg(jours=("jour", "count"), feux=("nb_feux", "sum"))
 par_classe["position"] = par_classe["classe_affichee"].map(
@@ -134,14 +137,14 @@ graphique = (
     )
     .properties(height=320)
 )
-st.altair_chart(graphique, width="stretch")
-st.caption(
+carte_graphique.altair_chart(graphique, width="stretch")
+carte_graphique.caption(
     "En couleur : les feux partis un jour d'alerte (le dispositif était en place). "
     "En gris : les feux partis un jour sous le seuil, sans dispositif renforcé."
 )
 
 # ---------------------------------------------------------------- par année
-st.subheader("Par année")
+carte_annees.markdown("**Par année**")
 jours["alerte_sans_feu"] = jours["alerte"] & ~jours["jour_avec_feu"]
 jours["feux_couverts"] = jours["nb_feux"].where(jours["alerte"], 0)
 par_annee = (
@@ -154,7 +157,7 @@ par_annee = (
     )
     .reset_index()
 )
-st.dataframe(
+carte_annees.dataframe(
     par_annee,
     hide_index=True,
     width="stretch",
@@ -171,7 +174,8 @@ st.info(
     "**Comment lire ces chiffres.** Une alerte sans feu n'est pas forcément une erreur : le dispositif a pu "
     "empêcher un départ, ce qui ne se mesure pas. Un feu couvert est un feu parti un jour d'alerte, quand le "
     "dispositif était en place. Un seuil plus bas couvre plus de feux, mais multiplie les alertes sans feu ; "
-    "un seuil plus haut fait l'inverse : c'est l'arbitrage à faire."
+    "un seuil plus haut fait l'inverse : c'est l'arbitrage à faire.",
+    icon=":material/lightbulb:",
 )
 st.caption(
     "Indice de danger : IFM Copernicus, maximum des mailles du département. Classes de danger de l'EFFIS. "
