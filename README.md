@@ -14,7 +14,8 @@ Le pipeline permet de :
 - exécuter une **barrière de qualité** de 26 règles, qui arrête le pipeline si une règle bloquante échoue ;
 - **nettoyer** les sources socle dans dbt (couche `staging`) et tester le résultat ;
 - **croiser** les feux et l'indice de danger (couche `intermediate`) et préparer les tables d'analyse (couche `marts`) lues par la restitution ;
-- lancer **toute la chaîne en une seule commande**.
+- lancer **toute la chaîne en une seule commande** ;
+- présenter les résultats dans une **application Streamlit** (http://localhost:8501).
 
 ---
 
@@ -33,6 +34,7 @@ Le pipeline permet de :
 | Scripts d'extraction des communes et de la surface de forêt | Sandrine YAO | #153 |
 | Jointures feux × IFM × communes (`intermediate`) | Sandrine YAO | #157 |
 | Tables d'analyse (`marts`) | Sandrine YAO | #158 |
+| Socle de la restitution Streamlit (service Docker, connexion, accueil) | Sandrine YAO | #160 |
 
 ---
 
@@ -72,6 +74,7 @@ Le job `pipeline_complet` enchaîne les trois assets ; chacun ne démarre que si
 | Dagster Daemon | Exécutions en arrière-plan |
 | Python 3.13 | Lecture, validation et persistance des CSV |
 | dbt Core 1.11 et dagster-dbt | Transformations `raw → staging`, pilotées par Dagster |
+| Streamlit 1.68 | Restitution : une page par question (http://localhost:8501) |
 | Docker Compose | Construction et connexion des services |
 
 ---
@@ -85,6 +88,10 @@ Le job `pipeline_complet` enchaîne les trois assets ; chacun ne démarre que si
 ├── Dockerfile
 ├── requirements.txt
 ├── workspace.yaml
+├── app/                             application Streamlit
+│   ├── Accueil.py                   page d'accueil
+│   ├── db.py                        connexion partagée à l'entrepôt
+│   └── pages/                       une page par question (Q1 à Q4) et qualité
 ├── config/
 │   └── sources.yml                  catalogue des 12 sources
 ├── dagster_home/
@@ -289,14 +296,15 @@ Un fichier absent n'empêche pas les autres de se charger : la source est simple
 
 ```powershell
 docker compose config --quiet
-docker compose up -d --build postgres dagster-webserver dagster-daemon
+docker compose up -d --build postgres dagster-webserver dagster-daemon streamlit
 docker compose ps
 ```
 
-États attendus : PostgreSQL `healthy`, Dagster Webserver `healthy`, Dagster Daemon `Up`.
+États attendus : PostgreSQL `healthy`, Dagster Webserver `healthy`, Dagster Daemon `Up`, Streamlit `Up`.
 
 ```text
 Dagster : http://localhost:3000
+Streamlit : http://localhost:8501
 PostgreSQL depuis Windows : localhost:5433
 PostgreSQL entre conteneurs : postgres:5432
 ```
@@ -521,7 +529,49 @@ Les sources dbt déclarent `rapport_qualite` comme prérequis (`meta.dagster.ass
 
 ---
 
-## 13. Sécurité et versionnement
+## 13. Restitution Streamlit
+
+L'application lit les tables `marts` et présente une page par question. Elle tourne dans le service Docker `streamlit`, construit à partir de la même image que Dagster.
+
+```powershell
+docker compose up -d --build streamlit
+docker compose ps streamlit
+docker logs pipeline_streamlit --tail 10
+```
+
+Attendu : `pipeline_streamlit` à l'état `Up`, puis l'application sur **http://localhost:8501**.
+
+| Fichier | Rôle |
+|---|---|
+| `app/Accueil.py` | Les 4 questions, chiffres clés (feux en Île-de-France et dans le 77, surface parcourue), état des sources et de la qualité |
+| `app/db.py` | Connexion partagée à l'entrepôt : `requete(sql, **paramètres)`, résultats gardés en cache 5 minutes, paramètres passés séparément du SQL |
+| `app/pages/` | Une page par question (Q1 à Q4) et une page qualité ; chaque membre écrit la sienne (D29) |
+
+Le dossier `app/` est monté en lecture seule dans le conteneur : une page modifiée apparaît en rafraîchissant le navigateur, sans relancer le service.
+
+### Ajouter une page
+
+Créer `app/pages/<numéro>_<Titre>.py` ; le numéro fixe l'ordre dans le menu :
+
+```python
+import streamlit as st
+
+from db import requete
+
+st.set_page_config(page_title="Q1 · Où concentrer les moyens", layout="wide")
+st.title("Q1 · Où concentrer nos moyens ?")
+feux = requete(
+    "SELECT * FROM marts.fait_feux WHERE code_departement = :departement",
+    departement="77",
+)
+st.dataframe(feux)
+```
+
+Tables disponibles : `marts.fait_feux`, `marts.fait_danger_jour`, `marts.dim_commune`, `marts.dim_departement` (section 12). Chacun ne modifie que sa propre page ; les fichiers communs (`Accueil.py`, `db.py`, `requirements.txt`, `docker-compose.yml`) passent par une seule personne, pour éviter les conflits.
+
+---
+
+## 14. Sécurité et versionnement
 
 Ne pas versionner :
 
@@ -539,7 +589,7 @@ git check-ignore -v .\data\incoming\Incendies.csv
 
 ---
 
-## 14. Arrêter le stack
+## 15. Arrêter le stack
 
 Conserver les données PostgreSQL :
 
@@ -555,7 +605,7 @@ docker compose down -v
 
 ---
 
-## 15. En cas de problème
+## 16. En cas de problème
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
@@ -565,13 +615,15 @@ docker compose down -v
 | Asset « sans définition » dans Dagster | Code modifié pendant que Dagster tournait | **Deployment** → **Reload definitions** |
 | `Could not find profile named 'tools'` | `DBT_PROFILE` du `.env` sert aussi au profil Docker Compose | Ajouter `--profile forest_fire_warehouse` à la commande dbt |
 | `syntax error at or near "﻿"` dans dbt | Fichier SQL enregistré avec un BOM par PowerShell | Réenregistrer le fichier en UTF-8 sans BOM |
+| Croix rouge dans VS Code après une commande `docker exec … 2>&1` | Dagster écrit ses journaux sur le canal d'erreur | Sans conséquence : vérifier `RUN_SUCCESS` ou `$LASTEXITCODE` (0 = succès) |
+| Page Streamlit vide ou erreur de connexion | Le conteneur `pipeline_streamlit` n'est pas démarré ou les `marts` n'existent pas encore | `docker compose up -d streamlit`, puis lancer `pipeline_complet` |
 | Requête psql vide sous PowerShell 5.1 | Guillemets doubles imbriqués supprimés par PowerShell | Envoyer la requête par le tuyau : `"select …" \| docker compose exec -T postgres psql …` |
 
 ---
 
-## 16. Prochaines étapes
+## 17. Prochaines étapes
 
-- restitution Streamlit : une page par question (Q1 à Q4) et une page qualité ;
+- pages Streamlit : Q1 (Destiné BEHANZIN), Q2 (Audrey MOBOU), Q3 et qualité (Sandrine YAO), Q4 à attribuer ; thème et palette de couleurs communs ;
 - nettoyer les sources bonus dans `staging` (Météo des forêts, OFGL, jours fériés, vacances, forêt) ; décision à consigner (D27) ;
 - consigner au journal le choix de méthode « IFM d'un département = maximum de ses mailles » ;
 - renommer la variable `DBT_PROFILE` du `.env` (profil Docker Compose), qui entre en conflit avec dbt ;

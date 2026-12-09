@@ -1,0 +1,10 @@
+# Thème commun de l'application (lu par Streamlit depuis le dossier app/).
+[theme]
+base = "light"
+primaryColor = "#e06425"              # orange « feu » : boutons, curseurs, sélections
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f6f4f2"  # fond des encadrés et du menu
+textColor = "#191919"
+
+[browser]
+gatherUsageStats = false
