@@ -68,18 +68,18 @@ Auteur : Destiné BEHANZIN · Fiche : [`02_fiches_indicateurs.md`](02_fiches_ind
 
 ### Ce qu'on attribue
 
-L'action : la prévention concentrée sur les communes prioritaires, Fontainebleau et Nemours, à partir de 2027. On lit son effet sur Q1-I1 (feux par an dans ces communes), avec Q1-S1 (leur part dans les feux du 77). Référence : 18,7 feux par an et 53,6 % sur 2020-2025.
+L'action : la prévention concentrée sur les communes prioritaires (Fontainebleau, Nemours, Le Vaudoué, Arbonne-la-Forêt et Larchant ; décision Q1-2), à partir de 2027. On lit son effet sur Q1-I1 (feux par an dans ces communes), avec Q1-S1 (leur part dans les feux du 77). Référence : 21,2 feux par an et 60,8 % sur 2020-2025.
 
 ### Ce qui peut faire bouger Q1-I1 en dehors de l'action
 
 | Cause concurrente | Effet sur Q1-I1 | Comment on la contrôle |
 |---|---|---|
-| Météo de l'année | Q1-I1 suit la météo : il varie de 5 à 31 feux par an sur 2020-2025 | Groupe de comparaison (autres communes du 77) : corrélation de 0,96 avec Q1-I1. On lit donc Q1-S1, qui enlève l'effet commun |
-| Déplacement des feux vers d'autres communes | Q1-I1 baisse, le total du 77 ne baisse pas | Q1-G1 : alerte au-delà d'une hausse de 23 feux |
+| Météo de l'année | Q1-I1 suit la météo : il varie de 7 à 35 feux par an sur 2020-2025 | Groupe de comparaison (autres communes du 77) : corrélation de 0,95 avec Q1-I1. On lit donc Q1-S1, qui enlève l'effet commun |
+| Déplacement des feux vers d'autres communes | Q1-I1 baisse, le total du 77 ne baisse pas | Q1-G1 : alerte au-delà d'une hausse de 22 feux |
 | Seuls les petits feux baissent | Q1-I1 baisse, les feux de 1 ha ou plus restent | Sous-totaux de Q1-I1 (moins de 1 ha, 1 ha ou plus), lus en contexte |
 | Changement de saisie de la BDIFF | La saisie n'est imposée que pour les feux de plus de 1 ha : la part des feux de moins de 1 ha dans le 77 va de 83,3 % (2023) à 100 % (2024) | Règles de qualité Q08 et Q09 (années et export complets) avant tout calcul |
 | Autre action du SDIS ou des communes la même année | Moins de départs de feu, Q1-I1 change | Liste des actions de l'année demandée au SDIS avant de conclure |
-| Hasard | Q1-I1 varie de 22 feux d'une année à l'autre, Q1-S1 de 11,1 points | Seuils d'alerte fondés sur le bruit (fiche Q1) |
+| Hasard | Q1-I1 varie de 23 feux d'une année à l'autre, Q1-S1 de 15,5 points | Seuils d'alerte fondés sur le bruit (fiche Q1) |
 
 ### Le groupe de comparaison : les autres communes du 77
 
@@ -87,32 +87,29 @@ Il est hors de l'action, sous la même météo, et couvert par la même source. 
 
 | Année | Q1-I1 (communes prioritaires) | Q1-G1 (autres communes) | Q1-S1 | Feux du 77 |
 |---|---|---|---|---|
-| 2020 | 31 | 31 | 50,0 % | 62 |
-| 2021 | 17 | 12 | 58,6 % | 29 |
-| 2022 | 21 | 14 | 60,0 % | 35 |
-| 2023 | 11 | 7 | 61,1 % | 18 |
-| 2024 | 5 | 5 | 50,0 % | 10 |
-| 2025 | 27 | 28 | 49,1 % | 55 |
-| **2020-2025** | **112** | **97** | **53,6 %** | **209** |
+| 2020 | 35 | 27 | 56,5 % | 62 |
+| 2021 | 19 | 10 | 65,5 % | 29 |
+| 2022 | 24 | 11 | 68,6 % | 35 |
+| 2023 | 12 | 6 | 66,7 % | 18 |
+| 2024 | 7 | 3 | 70,0 % | 10 |
+| 2025 | 30 | 25 | 54,5 % | 55 |
+| **2020-2025** | **127** | **82** | **60,8 %** | **209** |
 
 Groupes testés :
 
 | Groupe | Corrélation avec Q1-I1 | Feux 2020-2025 | Verdict |
 |---|---|---|---|
-| Autres communes du 77 | 0,96 | 97 | **Retenu** ; contient les communes voisines, donc voit aussi un déplacement |
-| 77 sans les communes de rang 3 à 7 | 0,91 | 71 | Écarté : liste choisie à la main |
-| Communes boisées à 30 % ou plus | 0,92 | 55 | Écarté : seuil arbitraire, et le taux de boisement vient d'une source bonus (D27) |
-| Communes boisées comme Nemours (49 % ou plus) | 0,63 | 33 | Écarté : ne suit pas la même tendance |
-| Les mêmes, sans les communes voisines | 0,64 | 11 | Écarté : trop peu de feux |
-| Essonne (91) | −0,06 | 35 | Écarté : ne suit pas Q1-I1 |
-| 78, 91 et 95 ensemble | −0,04 | — | Écarté : ne suit pas Q1-I1 |
+| Autres communes du 77 | 0,95 | 82 | **Retenu** ; contient les communes voisines, donc voit aussi un déplacement |
+| Communes boisées à 30 % ou plus, hors communes prioritaires | 0,89 | 40 | Écarté : seuil arbitraire, et le taux de boisement vient d'une source bonus (D27) |
+| Essonne (91) | −0,09 | 35 | Écarté : ne suit pas Q1-I1 |
+| 78, 91 et 95 ensemble | −0,06 | — | Écarté : ne suit pas Q1-I1 |
 
 ### Règle d'attribution (fixée avant l'action)
 
-L'effet de l'action se lit sur Q1-S1 : si la prévention marche, la part des communes prioritaires dans les feux du 77 baisse sous 53,6 %. Une baisse est attribuée à l'action seulement si les quatre conditions sont réunies :
+L'effet de l'action se lit sur Q1-S1 : si la prévention marche, la part des communes prioritaires dans les feux du 77 baisse sous 60,8 %. Une baisse est attribuée à l'action seulement si les quatre conditions sont réunies :
 
-1. **Elle dépasse le bruit** : Q1-S1 baisse de plus de 12 points sur une année (sous 41,6 %), ou reste sous 53,6 % plusieurs années de suite.
-2. **Les feux ne se sont pas déplacés** : Q1-G1 ne monte pas de plus de 23 feux.
+1. **Elle dépasse le bruit** : Q1-S1 baisse de plus de 16 points sur une année (sous 44,8 %), ou reste sous 60,8 % plusieurs années de suite.
+2. **Les feux ne se sont pas déplacés** : Q1-G1 ne monte pas de plus de 22 feux.
 3. **La mesure est fiable** : règles Q08 et Q09 vertes pour l'année.
 4. **Aucune autre action** n'a eu lieu la même année dans les communes prioritaires, d'après la liste du SDIS.
 
@@ -123,4 +120,4 @@ Si une condition manque, la baisse est notée « non attribuée » et la décisi
 - Six années d'historique : le bruit est estimé sur cinq écarts seulement.
 - Le groupe de comparaison contient les communes voisines : un déplacement des feux fait baisser Q1-S1 comme une vraie baisse. C'est Q1-G1 qui fait la différence.
 - Un feu évité ne s'observe pas : la baisse reste une hypothèse tant que Q1-S1 n'a pas été lu sur plusieurs années.
-- Six feux de 1 ha ou plus en six ans dans les communes prioritaires : aucun effet sur ces feux ne peut être attribué sur une seule année.
+- Sept feux de 1 ha ou plus en six ans dans les communes prioritaires : aucun effet sur ces feux ne peut être attribué sur une seule année.
