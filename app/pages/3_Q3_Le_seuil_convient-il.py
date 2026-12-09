@@ -48,7 +48,7 @@ feux_sans_alerte = int(jours.loc[~jours["alerte"], "nb_feux"].sum())
 # ---------------------------------------------------------------- indicateurs
 col1, col2, col3 = st.columns(3)
 col1.metric("Jours d'alerte", nb_alertes)
-col1.caption(f"soit {100 * nb_alertes / len(jours):.1f} % des jours de la période".replace(".", ","))
+col1.caption(f"soit {100 * nb_alertes / len(jours):.1f} % des jours de la période")
 col2.metric("Jours d'alerte sans feu", alertes_sans_feu)
 if nb_alertes:
     col2.caption(f"soit {100 * alertes_sans_feu / nb_alertes:.0f} % des jours d'alerte")
@@ -68,7 +68,7 @@ graphique = (
     alt.Chart(par_classe)
     .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
     .encode(
-        x=alt.X("classe:N", sort=[c[4:] for c in CLASSES_DANGER], title="Classe de danger du jour", axis=alt.Axis(labelAngle=0)),
+        x=alt.X("classe:N", sort=[c[4:] for c in CLASSES_DANGER], title="Classe de danger du jour"),
         y=alt.Y("feux:Q", title="Feux 2020-2025"),
         color=alt.condition(
             alt.datum.position == "au-dessus du seuil (alerte)",
