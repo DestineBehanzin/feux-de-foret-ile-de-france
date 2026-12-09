@@ -60,14 +60,14 @@ Le glossaire général du projet (sources, pipeline, qualité) est dans la spéc
 | Terme | Définition | Calcul dans le pipeline |
 |---|---|---|
 | Commune prioritaire | Commune du plus petit groupe qui fait au moins la moitié des feux du 77 sur 2020-2025, communes classées par nombre de feux. Liste fixée une fois : Fontainebleau (77186) et Nemours (77333). | Requête 1 de `kpi/calculs/q1_indicateurs.sql` sur `marts.fait_feux` |
-| Feu de 1 ha ou plus | Feu dont la surface parcourue atteint au moins 1 hectare. C'est sur ces feux que le dispositif est jugé (journal D41). | `surface_parcourue_ha >= 1` |
+| Feu de 1 ha ou plus | Feu dont la surface parcourue atteint au moins 1 hectare. Q1 les lit en sous-total de Q1-I1 ; Q2 et Q3 jugent le dispositif sur ces feux (journal D41). | `surface_parcourue_ha >= 1` |
 | Cause connue | Feu dont la nature est renseignée dans la BDIFF. Sur 2020-2025, toutes les causes connues du 77 sont d'origine humaine. | `nature is not null` |
 
 ### Les indicateurs
 
 | Terme | Définition | Valeur de référence (77, 2020-2025) |
 |---|---|---|
-| Q1-I1 · Feux par an dans les communes prioritaires | KPI principal de Q1 : tous les feux, proxy des départs de feu d'origine humaine. | 18,7 feux par an (112 sur six ans) |
-| Q1-G1 · Feux par an dans les autres communes | Garde-fou : il monte si les feux se déplacent hors des communes prioritaires. | 16,2 feux par an (97 sur six ans) |
-| Q1-G2 · Feux de 1 ha ou plus par an dans le 77 | Garde-fou : il montre si la baisse porte aussi sur les feux qui comptent pour le dispositif. | 2,5 feux par an (15 sur six ans) ; alerte au-delà de 7 |
-| Q1-S1 · Part des feux du 77 dans les communes prioritaires | KPI secondaire : enlève l'effet de la météo et dit si la liste est encore la bonne. | 53,6 % ; alerte sous 49 % |
+| Q1-I1 · Feux par an dans les communes prioritaires | KPI principal de Q1 : tous les feux, proxy des départs de feu d'origine humaine. Donné avec deux sous-totaux : moins de 1 ha, 1 ha ou plus. | 18,7 feux par an (112 sur six ans), dont 17,7 de moins de 1 ha et 1,0 de 1 ha ou plus ; alerte au-delà d'une hausse de 22 feux |
+| Q1-G1 · Feux par an dans les autres communes | Garde-fou : il monte si les feux se déplacent hors des communes prioritaires. | 16,2 feux par an (97 sur six ans) ; alerte au-delà d'une hausse de 23 feux |
+| Q1-S1 · Part des feux du 77 dans les communes prioritaires | KPI secondaire : enlève l'effet de la météo et dit si la liste est encore la bonne. | 53,6 % ; alerte au-delà d'une variation de 12 points |
+| Part de l'été dans les communes prioritaires | Contexte : part des feux de Q1-I1 partis pendant la saison (voir « Saison »), journal D43. Noté, pas piloté. | 65,2 % (73 feux sur 112) |
