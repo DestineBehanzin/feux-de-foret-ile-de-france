@@ -198,8 +198,13 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 | KPI secondaire | **Q1-S1 · Part des feux du 77 dans les communes prioritaires** | Enlève l'effet de la météo (une année humide fait baisser tout le 77) et dit si la liste est encore la bonne |
 | Contexte (noté, pas piloté) | Part des feux des communes prioritaires partis l'été, de juin à septembre | Dit à quelle période la prévention compte le plus dans ces communes (journal D43) ; il ne change pas la liste des communes |
 | Contexte (noté, pas piloté) | Feux de 1 ha ou plus, dans les communes prioritaires et dans le 77, lus sur 2020-2025 | 0 à 3 par an dans les communes prioritaires : trop peu pour un suivi annuel. Le jugement du dispositif sur ces feux relève de Q2 et Q3, pas de Q1 (D41) |
-| Contexte (noté, pas piloté) | Feux de cause humaine connue dans les communes prioritaires ; part des feux à cause remplie | Montrent la cause quand elle est connue ; dépendent du remplissage de `nature` |
+| KPI secondaire | **Q1-S2 · Feux par cause, communes prioritaires et autres communes** | Dit quelle prévention mener : les causes connues sont toutes humaines, la cause la plus fréquente indique qui viser |
+| KPI secondaire | **Q1-S3 · Population des communes touchées par un feu** | Les causes étant humaines, dit où une action vers les habitants touche le plus de monde |
+| KPI secondaire | **Q1-S4 · Jours par an avec un IFM d'au moins 21,3, par maille** | Dit où le danger météo est le plus souvent élevé (seuil du journal D40), donc où placer la surveillance ces jours-là |
+| **Garde-fou** (volume) | Nombre de feux de cause connue, affiché à côté de Q1-S2 | Avec peu de causes connues, la répartition par cause ne se lit pas |
 | Écarté | Surface brûlée dans les communes prioritaires | L'objectif porte sur les départs de feu ; si elle doublait, la liste des communes ne changerait pas |
+
+**Filtres de lecture** : toute l'année par défaut, avec un filtre sur la saison (été de juin à septembre, hors été ; journal D43) et sur la taille du feu (moins de 1 ha, 1 ha ou plus ; journal D41). La liste des communes prioritaires et les seuils d'alerte restent fixés sur toute l'année et tous les feux.
 
 ### Q1-I1 · Feux par an dans les communes prioritaires (KPI principal)
 
@@ -259,6 +264,35 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 | Formule | Feux du 77 hors communes prioritaires, par an |
 | Périmètre, période, source | Identiques à Q1-I1 |
 | Ce qu'il détecte | Un déplacement des feux vers les communes voisines |
+
+### Q1-S2, Q1-S3, Q1-S4 · Causes, population, danger météo (KPI secondaires)
+
+| Élément | Q1-S2 · Feux par cause | Q1-S3 · Population des communes touchées | Q1-S4 · Jours d'IFM d'au moins 21,3 |
+|---|---|---|---|
+| Formule | Feux par valeur de `nature`, pour les communes prioritaires et pour les autres communes, sur 2020-2025 | Communes du 77 avec au moins un feu sur 2020-2025, classées par population ; feux et feux de cause connue à côté | Jours où l'IFM de la maille atteint 21,3, divisés par 6 années, pour chacune des 17 mailles du 77 |
+| Source et champs | `marts.fait_feux` : `code_insee`, `nature` | `marts.dim_commune` : `population` (Admin Express, recensement au 01/01/2023, 2022 pour quelques communes) ; `marts.fait_feux` | `staging.stg_ifm` (IFM Copernicus) : `jour`, `latitude`, `longitude`, `ifm` ; maille de la commune dans `marts.dim_commune` |
+| Lignes utilisables | 98 feux sur 209 ont une cause (46,9 %) | 507 communes sur 507 ont une population | 2 192 jours sur 2 192 pour chaque maille (2020-2025 complet) |
+| Décision éclairée | Cause la plus fréquente dans les communes prioritaires : orienter la prévention vers ce public | Communes les plus peuplées parmi celles touchées : y placer les actions d'information des habitants | Mailles avec le plus de jours d'IFM élevé : y renforcer la surveillance ces jours-là |
+| Limite | Plus de la moitié des feux n'ont pas de cause. La spécification (section 7) publie la cause au niveau du département seulement : le détail se limite aux deux groupes de communes | La population résidente ne compte pas les personnes venues d'autres communes | 17 mailles pour 507 communes : les communes d'une même maille ont la même valeur |
+
+Calcul : requêtes 6 à 8 de [`calculs/q1_indicateurs.sql`](calculs/q1_indicateurs.sql).
+
+**Q1-S2, causes (2020-2025)**
+
+| Cause | Communes prioritaires | Autres communes | 77 |
+|---|---|---|---|
+| Involontaire (particulier) | 46 | 14 | 60 |
+| Involontaire (travaux) | 5 | 15 | 20 |
+| Accidentelle | 5 | 7 | 12 |
+| Malveillance | 3 | 3 | 6 |
+| Non renseignée | 68 | 43 | 111 |
+| **Cause connue** | **59 sur 127** | **39 sur 82** | **98 sur 209** |
+
+**Établi** : dans les communes prioritaires, 46 des 59 causes connues sont « Involontaire (particulier) ». Dans les autres communes, les causes connues sont plus partagées : 14 « particulier » et 15 « travaux » sur 39.
+
+**Q1-S3, population** : les communes les plus peuplées parmi les 64 touchées n'ont eu qu'un ou deux feux, sans cause connue pour la plupart (Pontault-Combault, 39 096 habitants, 1 feu). Fontainebleau est 7e (15 583 habitants, 101 feux) et Nemours 10e (12 889 habitants, 11 feux). Les trois autres communes prioritaires sont petites : Arbonne-la-Forêt 37e (1 021 habitants, 4 feux), Le Vaudoué 42e (731 habitants, 7 feux), Larchant 43e (730 habitants, 4 feux).
+
+**Q1-S4, danger météo** : de 24,2 à 32,8 jours par an selon la maille. La maille de Nemours est 1re (32,8 jours), celle de Larchant et du Vaudoué 2e (32,3 jours), celle d'Arbonne-la-Forêt 4e (31,7 jours), celle de Fontainebleau 5e à égalité (30,8 jours). Sur l'été seul, de 21,7 à 29,0 jours : la plupart de ces jours sont en été.
 
 ### Détournement et garde-fous
 
@@ -326,5 +360,5 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 |---|---|
 | Quand | Chaque année, quand la BDIFF publie l'année, à partir de 2027 |
 | Comment | Recharger l'export BDIFF, lancer `pipeline_complet`, puis `kpi/calculs/q1_indicateurs.sql` |
-| Où le lire | Application Streamlit, page Q1 |
+| Où le lire | Application Streamlit, page Q1, avec les filtres de saison et de taille du feu |
 | Lecture | Comparer à la référence 2020-2025 et aux seuils d'alerte |

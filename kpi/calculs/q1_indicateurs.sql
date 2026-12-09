@@ -103,3 +103,65 @@ from (values (1), (2), (3)) as s(annees_demandees)
 join par_commune c on c.annees >= s.annees_demandees
 group by s.annees_demandees
 order by 1;
+
+-- 6. Q1-S2 : feux par cause, communes prioritaires et autres communes, puis par commune (15 premières)
+with par_commune_annee as (
+    select code_insee, annee, count(*) as feux
+    from marts.fait_feux where code_departement = '77'
+    group by code_insee, annee
+),
+prioritaires as (
+    select code_insee from par_commune_annee
+    group by code_insee
+    having count(*) filter (where feux >= 2) >= 2
+)
+select case when code_insee in (select code_insee from prioritaires) then 'communes prioritaires' else 'autres communes' end as groupe,
+       coalesce(nature, 'Non renseignée') as cause,
+       count(*) as feux
+from marts.fait_feux
+where code_departement = '77'
+group by 1, 2
+order by 1 desc, 3 desc;
+
+select nom_commune,
+       count(*) as feux,
+       count(nature) as cause_connue,
+       count(*) filter (where nature = 'Involontaire (particulier)') as involontaire_particulier,
+       count(*) filter (where nature = 'Involontaire (travaux)')     as involontaire_travaux,
+       count(*) filter (where nature = 'Accidentelle')               as accidentelle,
+       count(*) filter (where nature = 'Malveillance')               as malveillance
+from marts.fait_feux
+where code_departement = '77'
+group by code_insee, nom_commune
+order by 2 desc, code_insee
+limit 15;
+
+-- 7. Q1-S3 : communes touchées par au moins un feu, classées par population (Admin Express, recensement au 01/01/2023)
+select c.nom_commune, c.population, count(f.id_feu) as feux, count(f.nature) as cause_humaine_connue
+from marts.dim_commune c
+join marts.fait_feux f on f.code_insee = c.code_insee
+where c.code_departement = '77'
+group by c.code_insee, c.nom_commune, c.population
+order by c.population desc
+limit 15;
+
+-- 8. Q1-S4 : jours par an avec un IFM d'au moins 21,3 (journal D40), par maille du 77, toute l'année et l'été
+with mailles_77 as (
+    select latitude_maille, longitude_maille,
+           count(*) as communes,
+           sum(nb_feux) as feux,
+           string_agg(nom_commune, ', ' order by nb_feux desc) filter (where nb_feux >= 3) as communes_3_feux_ou_plus
+    from marts.dim_commune
+    where code_departement = '77'
+    group by 1, 2
+)
+select m.latitude_maille, m.longitude_maille, m.communes, m.feux,
+       round(count(*) filter (where i.ifm >= 21.3) / 6.0, 1) as jours_par_an,
+       round(count(*) filter (where i.ifm >= 21.3 and extract(month from i.jour) between 6 and 9) / 6.0, 1)
+           as jours_par_an_ete,
+       count(*) as jours_mesures,
+       m.communes_3_feux_ou_plus
+from mailles_77 m
+join staging.stg_ifm i on i.latitude = m.latitude_maille and i.longitude = m.longitude_maille
+group by m.latitude_maille, m.longitude_maille, m.communes, m.feux, m.communes_3_feux_ou_plus
+order by jours_par_an desc;
