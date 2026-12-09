@@ -169,11 +169,13 @@ Une branche par sujet, une pull request par sujet, fusionnée après relecture. 
 
 ```text
 .
+├── app/                      application Streamlit (restitution)
 ├── config/sources.yml        catalogue des sources
 ├── dagster_home/             configuration de Dagster
 ├── data/                     fichiers sources, archives, rejets (non versionnés)
-├── dbt/                      transformations SQL (staging, marts)
+├── dbt/                      transformations SQL (staging, intermediate, marts)
 ├── docs/                     analyses, fiches sources, qualité
+├── kpi/                      dossier KPI (objectifs, fiches, calculs)
 ├── scripts/                  téléchargement et extraction des sources
 ├── sql/init/                 création des tables raw et audit
 ├── src/pipeline/             code Python du pipeline (assets Dagster)
