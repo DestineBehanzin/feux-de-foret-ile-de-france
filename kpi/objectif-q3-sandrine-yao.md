@@ -23,7 +23,7 @@ Hypothèse : le seuil actuel se trompe dans les deux sens : des jours d'alerte s
 - 16 jours jaunes ou orange sur 22 sans feu (73 %) ;
 - sur 30 feux partis un jour avec un niveau publié, 20 un jour vert (67 %).
 
-**Confirmée si** on trouve à la fois une part importante de jours d'alerte sans feu et au moins 25 % des feux de la saison un jour vert.
+**Confirmée si** on trouve à la fois une part importante de jours d'alerte sans feu et au moins 25 % des feux de la saison un jour de danger faible (vert dans la Météo des forêts ; IFM < 11,2 dans le pipeline).
 
 **Infirmée si** l'un des deux est presque absent (moins de 10 %).
 
@@ -40,23 +40,16 @@ Hypothèse : le seuil actuel se trompe dans les deux sens : des jours d'alerte s
 | Critère | Contenu |
 |---|---|
 | Spécifique | Les jours de danger élevé (au-dessus du seuil) dans le 77 où aucun feu ne part |
-| Mesurable | La part passe de [a %] à [b %] (Météo des forêts : `niveau_j1` ; BDIFF : `Date de première alerte`) |
+| Mesurable | La part passe de [a %] à [b %] (IFM Copernicus : `ifm_max` ≥ 21,3 dans `marts.fait_danger_jour` ; BDIFF : `Date de première alerte`) |
 | Atteignable | [b %] est fixé avec le SDIS une fois [a %] connu, pas avant |
 | Réaliste | La condition « sans augmenter la part des feux les jours de danger faible » empêche de gagner en montant le seuil au maximum |
 | Temporel | Fin de l'été 2027 |
 
 ## Situation de référence
 
+[a %] = **70,2 %** : 165 jours d'alerte sans feu sur 235, saisons 2020-2025 (juin à septembre), mesuré le 07/12/2026 sur les classes d'IFM du pipeline. Le détail par saison, le bruit et le seuil d'alerte sont dans la [fiche indicateurs](02_fiches_indicateurs.md) (section Q3).
 
-[a %] = 73 % : 16 jours jaunes ou orange sans feu sur 22 (saisons 2024 et 2025),
-calculé le 03/12/2026 sur l'export BDIFF 2020-2025 et les archives de la Météo des forêts
-(niveau du jour = niveau_j1 publié la veille). En 2024, aucun jour n'a dépassé le vert
-dans le 77 : toute la mesure repose sur 2025. À confirmer par le calcul des indicateurs du pipeline.
-
-Indications 2025 :
-
-- jours jaunes ou orange sans feu : 16 sur 22 (73 %) ;
-- part des feux partis un jour vert : 20 sur 30 (67 %).
+La première estimation (73 %, 16 jours sur 22, Météo des forêts 2025) a servi à poser l'hypothèse ; elle reposait sur une seule saison et a été remplacée par la mesure sur l'IFM.
 
 ## Test de cohérence
 
@@ -64,6 +57,6 @@ Peut-on atteindre l'objectif sans faire avancer la stratégie ? Oui, en montant 
 
 ## Limites
 
-- La Météo des forêts est en source bonus (journal D26) : sans elle, l'objectif se mesure avec les classes d'IFM.
-- Le seuil appliqué aujourd'hui par le SDIS 77 n'est pas public : on teste tous les seuils.
-- 22 jours d'alerte en deux saisons : trop peu pour juger un seuil, d'où le passage par l'IFM (journal D04).
+- La Météo des forêts est en source bonus (journal D26) : l'objectif se mesure avec les classes d'IFM.
+- Le seuil appliqué aujourd'hui par le SDIS 77 n'est pas public : la mesure retient le seuil « élevé » de l'EFFIS (21,3), fixé avant de regarder les résultats.
+- La Météo des forêts ne donnait que 22 jours d'alerte en deux saisons ; l'IFM en donne 235 sur six saisons (journal D04).
