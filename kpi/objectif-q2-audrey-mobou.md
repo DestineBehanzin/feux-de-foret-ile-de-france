@@ -1,4 +1,4 @@
-## Objectif Q2 : à partir de quel niveau renforcer le dispositif
+## Objectif Q2 : à partir de quel seuil renforcer le dispositif
 
 **Auteure :** Audrey MOBOU  
 **Question du groupe :** Q2 (spécification, section 2)
