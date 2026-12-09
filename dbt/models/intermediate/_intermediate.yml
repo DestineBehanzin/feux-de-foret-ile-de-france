@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: int_feux_ifm
+    description: "Un feu d'Île-de-France avec l'IFM du jour de l'alerte, dans la maille de sa commune."
+    columns:
+      - name: id_feu
+        data_tests:
+          - unique
+          - not_null
+      - name: latitude_maille
+        description: "Vide si la commune du feu n'a pas de maille (code INSEE inconnu d'Admin Express)."
+        data_tests:
+          - not_null
+      - name: ifm_jour
+        description: "Vide si l'IFM n'existe pas ce jour-là (feu hors de la période de l'IFM)."
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  - name: int_danger_jour_departement
+    description: "Un département d'Île-de-France × un jour : IFM maximum et moyen de ses mailles, feux du jour."
+    columns:
+      - name: id_departement_jour
+        data_tests:
+          - unique
+          - not_null
+      - name: ifm_max
+        data_tests:
+          - not_null
+
+  - name: int_commune
+    description: "Une commune d'Île-de-France : feux de la période, population, superficie, maille IFM."
+    columns:
+      - name: code_insee
+        data_tests:
+          - unique
+          - not_null
+      - name: latitude_maille
+        data_tests:
+          - not_null
