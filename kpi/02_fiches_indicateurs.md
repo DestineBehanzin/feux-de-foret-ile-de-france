@@ -192,11 +192,12 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 
 | Rôle | Indicateur | Pourquoi |
 |---|---|---|
-| **KPI principal** | **Q1-I1 · Feux par an dans les communes prioritaires** | Mesure directement l'objectif |
+| **KPI principal** | **Q1-I1 · Feux par an dans les communes prioritaires**, avec deux sous-totaux : moins de 1 ha, 1 ha ou plus | Mesure directement l'objectif. Les sous-totaux montrent les deux groupes que Q1 analyse (journal D41) |
 | **Garde-fou** (contrepoids) | **Q1-G1 · Feux par an dans les autres communes du 77** | C'est la condition « sans hausse dans les autres communes » : il monte si les feux se déplacent |
-| **Garde-fou** (contrepoids, journal D41) | **Q1-G2 · Feux de 1 ha ou plus par an dans le 77** | On pourrait faire baisser Q1-I1 en réduisant seulement les petits feux (92,8 % des feux) ; Q1-G2 montre si les feux qui comptent pour le dispositif baissent aussi |
 | **Garde-fou** (règle fixée à l'avance) | Liste des communes, date d'alerte et « tous les feux », fixés une fois sur 2020-2025 | Empêche de recalculer la liste ou le comptage pour obtenir une baisse |
 | KPI secondaire | **Q1-S1 · Part des feux du 77 dans les communes prioritaires** | Enlève l'effet de la météo (une année humide fait baisser tout le 77) et dit si la liste est encore la bonne |
+| Contexte (noté, pas piloté) | Part des feux des communes prioritaires partis l'été, de juin à septembre | Dit à quelle période la prévention compte le plus dans ces communes (journal D43) ; il ne change pas la liste des communes |
+| Contexte (noté, pas piloté) | Feux de 1 ha ou plus, dans les communes prioritaires et dans le 77, lus sur 2020-2025 | 0 à 2 par an dans les communes prioritaires : trop peu pour un suivi annuel. Le jugement du dispositif sur ces feux relève de Q2 et Q3, pas de Q1 (D41) |
 | Contexte (noté, pas piloté) | Feux de cause humaine connue dans les communes prioritaires ; part des feux à cause remplie | Montrent la cause quand elle est connue ; dépendent du remplissage de `nature` |
 | Écarté | Surface brûlée dans les communes prioritaires | L'objectif porte sur les départs de feu ; si elle doublait, la liste des communes ne changerait pas |
 
@@ -234,10 +235,10 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 
 **Décision éclairée**
 
-- Q1-I1 baisse, Q1-G1 et Q1-G2 ne montent pas : la prévention marche, la garder.
+- Q1-I1 baisse et Q1-G1 ne monte pas : la prévention marche, la garder.
 - Q1-I1 ne baisse pas : changer ou renforcer la prévention dans les communes prioritaires.
-- Q1-I1 baisse mais Q1-G1 monte, ou Q1-S1 passe sous 49 % : les feux se déplacent, élargir la liste.
-- Q1-I1 baisse mais Q1-G2 dépasse 7 : seuls les petits feux ont baissé, revoir la prévention avec le dispositif renforcé (Q2, Q3).
+- Q1-I1 baisse mais Q1-G1 monte, ou Q1-S1 varie de plus de 12 points : les feux se déplacent, revoir la liste.
+- Q1-I1 baisse, mais seul le sous-total « moins de 1 ha » baisse : la prévention agit sur les petits départs. On le note, sans conclure sur les feux de 1 ha ou plus, trop peu nombreux.
 
 **Propriétaire** : calcul par Destiné BEHANZIN (responsable sources) ; relecture par Sandrine YAO (responsable qualité).
 
@@ -249,16 +250,15 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 | Accepted | À confirmer avec le SDIS : « tous les feux » doit être accepté comme proxy des feux humains |
 | Credible | Oui : règle des communes, date d'alerte et comptage fixés dans la fiche |
 | Easy | Oui : un comptage sur `marts`, une fois par an |
-| Robust | Ne dépend plus du remplissage de `nature`. Très sensible à la météo (voir bruit) : protégé par Q1-G1, Q1-G2 et Q1-S1 |
+| Robust | Ne dépend plus du remplissage de `nature`. Très sensible à la météo (voir bruit) : protégé par Q1-G1 et Q1-S1 |
 
-### Q1-G1 et Q1-G2 · Garde-fous
+### Q1-G1 · Garde-fou
 
-| Élément | Q1-G1 · Feux dans les autres communes | Q1-G2 · Feux de 1 ha ou plus dans le 77 |
-|---|---|---|
-| Formule | Feux du 77 hors communes prioritaires, par an | Feux du 77 avec `surface_parcourue_ha` ≥ 1, par an |
-| Périmètre, source | Identiques à Q1-I1 | Tout le 77 : seuls 6 feux de 1 ha ou plus sur 15 sont dans les communes prioritaires |
-| Ce qu'il détecte | Un déplacement des feux vers les communes voisines | Une baisse qui ne porte que sur les petits feux |
-| Limite | — | 0 à 7 feux par an : il repère une dégradation, il ne peut pas prouver un progrès sur une seule année |
+| Élément | Contenu |
+|---|---|
+| Formule | Feux du 77 hors communes prioritaires, par an |
+| Périmètre, période, source | Identiques à Q1-I1 |
+| Ce qu'il détecte | Un déplacement des feux vers les communes voisines |
 
 ### Détournement et garde-fous
 
@@ -266,18 +266,18 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 |---|---|---|---|
 | Lire la météo comme un succès | Le décideur attribue à la prévention la baisse d'une année humide | Un dispositif utile est réduit | **Q1-S1**, peu sensible à la météo |
 | Déplacer le problème | Les feux baissent à Fontainebleau et montent dans les communes voisines | Q1-I1 baisse sans que les feux baissent | **Q1-G1** |
-| Ne réduire que les petits feux | La prévention vise les départs faciles à éviter | Q1-I1 baisse, les feux de 1 ha ou plus restent | **Q1-G2** |
+| Ne réduire que les petits feux | La prévention vise les départs faciles à éviter | Q1-I1 baisse, les feux de 1 ha ou plus restent | Sous-totaux de Q1-I1, lus sur plusieurs années : risque résiduel (voir ci-dessous) |
 | Recalculer la liste chaque année | Garder les communes où les feux ont baissé | Une baisse flatteuse | **Règle fixée à l'avance** |
 
-**Risque résiduel** : la BDIFF n'impose la saisie que des feux de plus de 1 ha (ordre départemental de l'Ain, section 10.4 ; celui du 77 n'a pas été trouvé). Si le SDIS saisit moins de petits feux, Q1-I1 baisse sans qu'il y ait moins de feux. La part des petits feux ne permet pas de le voir : elle varie déjà de 83,3 % à 100 % selon l'année.
+**Risque résiduel** : la BDIFF n'impose la saisie que des feux de plus de 1 ha (ordre départemental de l'Ain, section 10.4 ; celui du 77 n'a pas été trouvé). Si le SDIS saisit moins de petits feux, Q1-I1 baisse sans qu'il y ait moins de feux. La part des petits feux ne permet pas de le voir : elle varie déjà de 83,3 % à 100 % selon l'année. Avec 0 à 2 feux de 1 ha ou plus par an dans les communes prioritaires, une baisse qui ne porterait que sur les petits feux ne se voit pas sur une seule année.
 
 ### Pre-mortem
 
 | Rang | Raison | Probabilité | Gravité | Garde-fou |
 |---|---|---|---|---|
 | 1 | Une année humide fait baisser les feux, et le SDIS croit que la prévention marche | Élevée : Q1-I1 va de 5 à 31 selon l'année | Élevée | Q1-S1 |
-| 2 | Les petits feux baissent, pas les feux de 1 ha ou plus | Moyenne | Élevée : c'est sur eux que le dispositif est jugé (D41) | Q1-G2 |
-| 3 | Les feux baissent à Fontainebleau mais montent dans les communes voisines | Moyenne : jamais observé, Q1-S1 reste entre 49,1 % et 61,1 % | Élevée | Q1-G1 |
+| 2 | Les feux baissent à Fontainebleau mais montent dans les communes voisines | Moyenne : jamais observé, Q1-S1 reste entre 49,1 % et 61,1 % | Élevée | Q1-G1 |
+| 3 | Seuls les petits feux baissent, pas les feux de 1 ha ou plus | Moyenne | Moyenne | Sous-totaux de Q1-I1, lus sur plusieurs années |
 
 ### Les deux groupes de feux (journal D41)
 
@@ -290,39 +290,31 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 
 **Supposé** : les feux de 1 ha ou plus seraient plus dispersés. Avec 15 feux, un feu de plus ou de moins à Fontainebleau change la part d'environ 7 points : ce n'est pas démontré.
 
-**Conséquence** : concentrer la prévention sur Fontainebleau et Nemours couvre surtout les petits feux. C'est pourquoi Q1-G2 porte sur tout le 77.
+**Conséquence** : concentrer la prévention sur Fontainebleau et Nemours couvre surtout les petits feux : 106 des 112 feux de ces communes font moins de 1 ha. Les feux de 1 ha ou plus restent en contexte, lus sur la période.
 
 ### Mesure : référence, bruit, seuil d'alerte (S3)
 
-| Année | **Q1-I1** | **Q1-G1** | **Q1-G2** | **Q1-S1** | Feux du 77 | Cause connue (communes prioritaires) | Cause remplie (77) |
-|---|---|---|---|---|---|---|---|
-| 2020 | 31 | 31 | 7 | 50,0 % | 62 | 20 | 74,2 % |
-| 2021 | 17 | 12 | 1 | 58,6 % | 29 | 10 | 44,8 % |
-| 2022 | 21 | 14 | 3 | 60,0 % | 35 | 4 | 28,6 % |
-| 2023 | 11 | 7 | 3 | 61,1 % | 18 | 1 | 5,6 % |
-| 2024 | 5 | 5 | 0 | 50,0 % | 10 | 2 | 30,0 % |
-| 2025 | 27 | 28 | 1 | 49,1 % | 55 | 13 | 45,5 % |
-| **2020-2025** | **112** | **97** | **15** | **53,6 %** | **209** | **50** | **46,9 %** |
+| Année | **Q1-I1** | dont moins de 1 ha | dont 1 ha ou plus | **Q1-S1** | **Q1-G1** | Été (communes prioritaires) | Feux du 77 | Cause connue (communes prioritaires) | Cause remplie (77) |
+|---|---|---|---|---|---|---|---|---|---|
+| 2020 | 31 | 29 | 2 | 50,0 % | 31 | 25 | 62 | 20 | 74,2 % |
+| 2021 | 17 | 17 | 0 | 58,6 % | 12 | 5 | 29 | 10 | 44,8 % |
+| 2022 | 21 | 20 | 1 | 60,0 % | 14 | 19 | 35 | 4 | 28,6 % |
+| 2023 | 11 | 9 | 2 | 61,1 % | 7 | 6 | 18 | 1 | 5,6 % |
+| 2024 | 5 | 5 | 0 | 50,0 % | 5 | 2 | 10 | 2 | 30,0 % |
+| 2025 | 27 | 26 | 1 | 49,1 % | 28 | 16 | 55 | 13 | 45,5 % |
+| **2020-2025** | **112** | **106** | **6** | **53,6 %** | **97** | **73 (65,2 %)** | **209** | **50** | **46,9 %** |
 
-**Situation de référence** : année civile contre moyenne des années civiles. [a] = **18,7 feux par an** (112 sur 6 ans). Q1-G1 : 16,2 par an. Q1-G2 : 2,5 par an. Q1-S1 : 53,6 %.
+**Situation de référence** : année civile entière contre moyenne 2020-2025, choisie avant de lire les résultats ; comparer des années entières neutralise la saisonnalité. [a] = **18,7 feux par an** (112 sur 6 ans), dont 17,7 de moins de 1 ha et 1,0 de 1 ha ou plus. Q1-S1 : 53,6 %. Q1-G1 : 16,2 par an.
 
 **Tendance** : Q1-I1 vaut 23,0 feux par an sur 2020-2022 et 14,3 sur 2023-2025. L'écart (8,7) est plus petit que la plus forte variation d'une année à l'autre (22) : pas de tendance démontrable.
 
-**Bruit**
+**Bruit et seuils d'alerte** : le bruit est la plus forte variation d'une année à la précédente ; le seuil d'alerte est placé au-delà.
 
-| Indicateur | Écarts d'une année à la précédente | Plus forte variation |
-|---|---|---|
-| Q1-I1 | −14, +4, −10, −6, +22 feux | **22 feux** |
-| Q1-S1 | +8,6 ; +1,4 ; +1,1 ; −11,1 ; −0,9 points | **11,1 points** |
-| Q1-G2 | 0 à 7 feux par an | Non estimable sur une année : trop peu de feux |
-
-**Seuils d'alerte**
-
-| Indicateur | Seuil | Décision |
-|---|---|---|
-| Q1-I1 | Hausse de plus de **22 feux** d'une année sur l'autre | Revoir la prévention dans les communes prioritaires avant l'été suivant |
-| Q1-S1 | Part sous **49 %**, le plus bas observé sur 2020-2025 | Les feux se déplacent : revoir la liste des communes |
-| Q1-G2 | Plus de **7 feux** de 1 ha ou plus dans l'année, le plus haut observé (2020) | Une baisse de Q1-I1 la même année ne compte pas comme un succès |
+| Indicateur | Écarts d'une année à la précédente | Plus forte variation | Seuil d'alerte | Décision |
+|---|---|---|---|---|
+| Q1-I1 | −14, +4, −10, −6, +22 feux | **22 feux** | Hausse de plus de **22 feux** | Revoir la prévention dans les communes prioritaires avant l'été suivant |
+| Q1-S1 | +8,6 ; +1,4 ; +1,1 ; −11,1 ; −0,9 points | **11,1 points** | Variation de plus de **12 points** | Les feux se déplacent : revoir la liste des communes |
+| Q1-G1 | −19, +2, −7, −2, +23 feux | **23 feux** | Hausse de plus de **23 feux** | Une baisse de Q1-I1 la même année ne compte pas comme un succès |
 
 **L'écart visé dépasse-t-il le bruit ?** Non, sur une seule année : le bruit (22 feux) dépasse la référence (18,7). [b] est fixé avec le SDIS ; pour qu'il soit lisible, l'objectif se juge sur la moyenne de plusieurs années, ou sur Q1-S1, moins bruité.
 
