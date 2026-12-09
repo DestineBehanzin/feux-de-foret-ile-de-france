@@ -197,7 +197,7 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 | **Garde-fou** (règle fixée à l'avance) | Liste des communes, date d'alerte et « tous les feux », fixés une fois sur 2020-2025 | Empêche de recalculer la liste ou le comptage pour obtenir une baisse |
 | KPI secondaire | **Q1-S1 · Part des feux du 77 dans les communes prioritaires** | Enlève l'effet de la météo (une année humide fait baisser tout le 77) et dit si la liste est encore la bonne |
 | Contexte (noté, pas piloté) | Part des feux des communes prioritaires partis l'été, de juin à septembre | Dit à quelle période la prévention compte le plus dans ces communes (journal D43) ; il ne change pas la liste des communes |
-| Contexte (noté, pas piloté) | Feux de 1 ha ou plus, dans les communes prioritaires et dans le 77, lus sur 2020-2025 | 0 à 2 par an dans les communes prioritaires : trop peu pour un suivi annuel. Le jugement du dispositif sur ces feux relève de Q2 et Q3, pas de Q1 (D41) |
+| Contexte (noté, pas piloté) | Feux de 1 ha ou plus, dans les communes prioritaires et dans le 77, lus sur 2020-2025 | 0 à 3 par an dans les communes prioritaires : trop peu pour un suivi annuel. Le jugement du dispositif sur ces feux relève de Q2 et Q3, pas de Q1 (D41) |
 | Contexte (noté, pas piloté) | Feux de cause humaine connue dans les communes prioritaires ; part des feux à cause remplie | Montrent la cause quand elle est connue ; dépendent du remplissage de `nature` |
 | Écarté | Surface brûlée dans les communes prioritaires | L'objectif porte sur les départs de feu ; si elle doublait, la liste des communes ne changerait pas |
 
@@ -231,13 +231,13 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 |---|---|---|
 | Départs de feu d'origine humaine | Tous les feux, cause connue ou non | Les 98 feux de cause connue sont tous d'origine humaine (aucun « Naturelle »). Si des feux sans cause étaient naturels, Q1-I1 serait **surestimé** ; ce biais ne peut pas être chiffré |
 
-**Pourquoi tous les feux** : la part des feux à cause remplie va de 5,6 % (2023) à 74,2 % (2020). Avec les causes connues seulement, 2023 compterait 1 feu au lieu de 11 dans les communes prioritaires : l'indicateur suivrait le remplissage de `nature`, pas les feux.
+**Pourquoi tous les feux** : la part des feux à cause remplie va de 5,6 % (2023) à 74,2 % (2020). Avec les causes connues seulement, 2023 compterait 1 feu au lieu de 12 dans les communes prioritaires : l'indicateur suivrait le remplissage de `nature`, pas les feux.
 
 **Décision éclairée**
 
 - Q1-I1 baisse et Q1-G1 ne monte pas : la prévention marche, la garder.
 - Q1-I1 ne baisse pas : changer ou renforcer la prévention dans les communes prioritaires.
-- Q1-I1 baisse mais Q1-G1 monte, ou Q1-S1 varie de plus de 12 points : les feux se déplacent, revoir la liste.
+- Q1-I1 baisse mais Q1-G1 monte, ou Q1-S1 varie de plus de 16 points : les feux se déplacent, revoir la liste.
 - Q1-I1 baisse, mais seul le sous-total « moins de 1 ha » baisse : la prévention agit sur les petits départs. On le note, sans conclure sur les feux de 1 ha ou plus, trop peu nombreux.
 
 **Propriétaire** : calcul par Destiné BEHANZIN (responsable sources) ; relecture par Sandrine YAO (responsable qualité).
@@ -269,56 +269,56 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 | Ne réduire que les petits feux | La prévention vise les départs faciles à éviter | Q1-I1 baisse, les feux de 1 ha ou plus restent | Sous-totaux de Q1-I1, lus sur plusieurs années : risque résiduel (voir ci-dessous) |
 | Recalculer la liste chaque année | Garder les communes où les feux ont baissé | Une baisse flatteuse | **Règle fixée à l'avance** |
 
-**Risque résiduel** : la BDIFF n'impose la saisie que des feux de plus de 1 ha (ordre départemental de l'Ain, section 10.4 ; celui du 77 n'a pas été trouvé). Si le SDIS saisit moins de petits feux, Q1-I1 baisse sans qu'il y ait moins de feux. La part des petits feux ne permet pas de le voir : elle varie déjà de 83,3 % à 100 % selon l'année. Avec 0 à 2 feux de 1 ha ou plus par an dans les communes prioritaires, une baisse qui ne porterait que sur les petits feux ne se voit pas sur une seule année.
+**Risque résiduel** : la BDIFF n'impose la saisie que des feux de plus de 1 ha (ordre départemental de l'Ain, section 10.4 ; celui du 77 n'a pas été trouvé). Si le SDIS saisit moins de petits feux, Q1-I1 baisse sans qu'il y ait moins de feux. La part des petits feux ne permet pas de le voir : elle varie déjà de 83,3 % à 100 % selon l'année. Avec 0 à 3 feux de 1 ha ou plus par an dans les communes prioritaires, une baisse qui ne porterait que sur les petits feux ne se voit pas sur une seule année.
 
 ### Pre-mortem
 
 | Rang | Raison | Probabilité | Gravité | Garde-fou |
 |---|---|---|---|---|
-| 1 | Une année humide fait baisser les feux, et le SDIS croit que la prévention marche | Élevée : Q1-I1 va de 5 à 31 selon l'année | Élevée | Q1-S1 |
-| 2 | Les feux baissent à Fontainebleau mais montent dans les communes voisines | Moyenne : jamais observé, Q1-S1 reste entre 49,1 % et 61,1 % | Élevée | Q1-G1 |
+| 1 | Une année humide fait baisser les feux, et le SDIS croit que la prévention marche | Élevée : Q1-I1 va de 7 à 35 selon l'année | Élevée | Q1-S1 |
+| 2 | Les feux baissent à Fontainebleau mais montent dans les communes voisines | Moyenne : jamais observé, Q1-S1 reste entre 54,5 % et 70,0 % | Élevée | Q1-G1 |
 | 3 | Seuls les petits feux baissent, pas les feux de 1 ha ou plus | Moyenne | Moyenne | Sous-totaux de Q1-I1, lus sur plusieurs années |
 
 ### Les deux groupes de feux (journal D41)
 
 | Groupe | Feux 2020-2025 | Dans les communes prioritaires | Communes touchées | Cause connue | Surface |
 |---|---|---|---|---|---|
-| 1 ha ou plus | 15 | 6 (40,0 %) | 10 | 7 | 34,4 ha |
-| Moins de 1 ha | 194 | 106 (54,6 %) | 60 | 91 | 14,6 ha |
+| 1 ha ou plus | 15 | 7 (46,7 %) | 10 | 7 | 34,4 ha |
+| Moins de 1 ha | 194 | 120 (61,9 %) | 60 | 91 | 14,6 ha |
 
-**Établi** : la part des feux de 1 ha ou plus dans les communes prioritaires (40,0 %) est plus basse que celle des feux de moins de 1 ha (54,6 %). Feux de 1 ha ou plus par commune : Fontainebleau 5, Donnemarie-Dontilly 2 (non prioritaire), 8 autres communes avec 1 feu chacune.
+**Établi** : la part des feux de 1 ha ou plus dans les communes prioritaires (46,7 %) est plus basse que celle des feux de moins de 1 ha (61,9 %). Feux de 1 ha ou plus par commune : Fontainebleau 5, Donnemarie-Dontilly 2 (non prioritaire), 8 autres communes avec 1 feu chacune, dont Nemours et Le Vaudoué.
 
 **Supposé** : les feux de 1 ha ou plus seraient plus dispersés. Avec 15 feux, un feu de plus ou de moins à Fontainebleau change la part d'environ 7 points : ce n'est pas démontré.
 
-**Conséquence** : concentrer la prévention sur Fontainebleau et Nemours couvre surtout les petits feux : 106 des 112 feux de ces communes font moins de 1 ha. Les feux de 1 ha ou plus restent en contexte, lus sur la période.
+**Conséquence** : concentrer la prévention sur les communes prioritaires couvre surtout les petits feux : 120 des 127 feux de ces communes font moins de 1 ha. Les feux de 1 ha ou plus restent en contexte, lus sur la période.
 
 ### Mesure : référence, bruit, seuil d'alerte (S3)
 
 | Année | **Q1-I1** | dont moins de 1 ha | dont 1 ha ou plus | **Q1-S1** | **Q1-G1** | Été (communes prioritaires) | Feux du 77 | Cause connue (communes prioritaires) | Cause remplie (77) |
 |---|---|---|---|---|---|---|---|---|---|
-| 2020 | 31 | 29 | 2 | 50,0 % | 31 | 25 | 62 | 20 | 74,2 % |
-| 2021 | 17 | 17 | 0 | 58,6 % | 12 | 5 | 29 | 10 | 44,8 % |
-| 2022 | 21 | 20 | 1 | 60,0 % | 14 | 19 | 35 | 4 | 28,6 % |
-| 2023 | 11 | 9 | 2 | 61,1 % | 7 | 6 | 18 | 1 | 5,6 % |
-| 2024 | 5 | 5 | 0 | 50,0 % | 5 | 2 | 10 | 2 | 30,0 % |
-| 2025 | 27 | 26 | 1 | 49,1 % | 28 | 16 | 55 | 13 | 45,5 % |
-| **2020-2025** | **112** | **106** | **6** | **53,6 %** | **97** | **73 (65,2 %)** | **209** | **50** | **46,9 %** |
+| 2020 | 35 | 33 | 2 | 56,5 % | 27 | 28 | 62 | 23 | 74,2 % |
+| 2021 | 19 | 19 | 0 | 65,5 % | 10 | 5 | 29 | 11 | 44,8 % |
+| 2022 | 24 | 23 | 1 | 68,6 % | 11 | 20 | 35 | 6 | 28,6 % |
+| 2023 | 12 | 9 | 3 | 66,7 % | 6 | 7 | 18 | 1 | 5,6 % |
+| 2024 | 7 | 7 | 0 | 70,0 % | 3 | 3 | 10 | 3 | 30,0 % |
+| 2025 | 30 | 29 | 1 | 54,5 % | 25 | 17 | 55 | 15 | 45,5 % |
+| **2020-2025** | **127** | **120** | **7** | **60,8 %** | **82** | **80 (63,0 %)** | **209** | **59** | **46,9 %** |
 
-**Situation de référence** : année civile entière contre moyenne 2020-2025, choisie avant de lire les résultats ; comparer des années entières neutralise la saisonnalité. [a] = **18,7 feux par an** (112 sur 6 ans), dont 17,7 de moins de 1 ha et 1,0 de 1 ha ou plus. Q1-S1 : 53,6 %. Q1-G1 : 16,2 par an.
+**Situation de référence** : année civile entière contre moyenne 2020-2025, choisie avant de lire les résultats ; comparer des années entières neutralise la saisonnalité. [a] = **21,2 feux par an** (127 sur 6 ans), dont 20,0 de moins de 1 ha et 1,2 de 1 ha ou plus. Q1-S1 : 60,8 %. Q1-G1 : 13,7 par an.
 
-**Tendance** : Q1-I1 vaut 23,0 feux par an sur 2020-2022 et 14,3 sur 2023-2025. L'écart (8,7) est plus petit que la plus forte variation d'une année à l'autre (22) : pas de tendance démontrable.
+**Tendance** : Q1-I1 vaut 26,0 feux par an sur 2020-2022 et 16,3 sur 2023-2025. L'écart (9,7) est plus petit que la plus forte variation d'une année à l'autre (23) : pas de tendance démontrable.
 
 **Bruit et seuils d'alerte** : le bruit est la plus forte variation d'une année à la précédente ; le seuil d'alerte est placé au-delà.
 
 | Indicateur | Écarts d'une année à la précédente | Plus forte variation | Seuil d'alerte | Décision |
 |---|---|---|---|---|
-| Q1-I1 | −14, +4, −10, −6, +22 feux | **22 feux** | Hausse de plus de **22 feux** | Revoir la prévention dans les communes prioritaires avant l'été suivant |
-| Q1-S1 | +8,6 ; +1,4 ; +1,1 ; −11,1 ; −0,9 points | **11,1 points** | Variation de plus de **12 points** | Les feux se déplacent : revoir la liste des communes |
-| Q1-G1 | −19, +2, −7, −2, +23 feux | **23 feux** | Hausse de plus de **23 feux** | Une baisse de Q1-I1 la même année ne compte pas comme un succès |
+| Q1-I1 | −16, +5, −12, −5, +23 feux | **23 feux** | Hausse de plus de **23 feux** | Revoir la prévention dans les communes prioritaires avant l'été suivant |
+| Q1-S1 | +9,0 ; +3,1 ; −1,9 ; +3,3 ; −15,5 points | **15,5 points** | Variation de plus de **16 points** | Les feux se déplacent : revoir la liste des communes |
+| Q1-G1 | −17, +1, −5, −3, +22 feux | **22 feux** | Hausse de plus de **22 feux** | Une baisse de Q1-I1 la même année ne compte pas comme un succès |
 
-**L'écart visé dépasse-t-il le bruit ?** Non, sur une seule année : le bruit (22 feux) dépasse la référence (18,7). [b] est fixé avec le SDIS ; pour qu'il soit lisible, l'objectif se juge sur la moyenne de plusieurs années, ou sur Q1-S1, moins bruité.
+**L'écart visé dépasse-t-il le bruit ?** Non, sur une seule année : le bruit (23 feux) dépasse la référence (21,2). [b] est fixé avec le SDIS ; pour qu'il soit lisible, l'objectif se juge sur la moyenne de plusieurs années, ou sur Q1-S1, moins bruité.
 
-**Ce que ces chiffres disent de l'hypothèse Q1** : les 98 causes connues sont toutes humaines (au moins 80 % demandés), et 53,6 % des feux partent dans 2 communes sur 507 (au moins 50 % dans 25 communes demandés). L'hypothèse est confirmée sur 2020-2025.
+**Ce que ces chiffres disent de l'hypothèse Q1** : les 98 causes connues sont toutes humaines (au moins 80 % demandés), et 60,8 % des feux partent dans 5 communes sur 507 (au moins 50 % dans 25 communes demandés). L'hypothèse est confirmée sur 2020-2025.
 
 ### Plan de mesure
 

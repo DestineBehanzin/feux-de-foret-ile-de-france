@@ -48,7 +48,7 @@ Hypothèse : les départs de feu du 77 sont surtout d'origine humaine et se conc
 
 ## Situation de référence
 
-[a] = **18,7 feux par an** dans les communes prioritaires (112 feux sur 2020-2025), mesuré le 09/12/2026. Tous les feux sont comptés, cause connue ou non : c'est le proxy des feux d'origine humaine, expliqué dans la fiche Q1 (`02_fiches_indicateurs.md`).
+[a] = **21,2 feux par an** dans les communes prioritaires (127 feux sur 2020-2025), mesuré le 09/12/2026. Tous les feux sont comptés, cause connue ou non : c'est le proxy des feux d'origine humaine, expliqué dans la fiche Q1 (`02_fiches_indicateurs.md`).
 
 Indication 2025 : 24 feux à Fontainebleau, dont 12 de cause connue, toutes humaines.
 

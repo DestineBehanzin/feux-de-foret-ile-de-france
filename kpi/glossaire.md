@@ -67,7 +67,7 @@ Le glossaire général du projet (sources, pipeline, qualité) est dans la spéc
 
 | Terme | Définition | Valeur de référence (77, 2020-2025) |
 |---|---|---|
-| Q1-I1 · Feux par an dans les communes prioritaires | KPI principal de Q1 : tous les feux, proxy des départs de feu d'origine humaine. Donné avec deux sous-totaux : moins de 1 ha, 1 ha ou plus. | 18,7 feux par an (112 sur six ans), dont 17,7 de moins de 1 ha et 1,0 de 1 ha ou plus ; alerte au-delà d'une hausse de 22 feux |
-| Q1-G1 · Feux par an dans les autres communes | Garde-fou : il monte si les feux se déplacent hors des communes prioritaires. | 16,2 feux par an (97 sur six ans) ; alerte au-delà d'une hausse de 23 feux |
-| Q1-S1 · Part des feux du 77 dans les communes prioritaires | KPI secondaire : enlève l'effet de la météo et dit si la liste est encore la bonne. | 53,6 % ; alerte au-delà d'une variation de 12 points |
-| Part de l'été dans les communes prioritaires | Contexte : part des feux de Q1-I1 partis pendant la saison (voir « Saison »), journal D43. Noté, pas piloté. | 65,2 % (73 feux sur 112) |
+| Q1-I1 · Feux par an dans les communes prioritaires | KPI principal de Q1 : tous les feux, proxy des départs de feu d'origine humaine. Donné avec deux sous-totaux : moins de 1 ha, 1 ha ou plus. | 21,2 feux par an (127 sur six ans), dont 20,0 de moins de 1 ha et 1,2 de 1 ha ou plus ; alerte au-delà d'une hausse de 23 feux |
+| Q1-G1 · Feux par an dans les autres communes | Garde-fou : il monte si les feux se déplacent hors des communes prioritaires. | 13,7 feux par an (82 sur six ans) ; alerte au-delà d'une hausse de 22 feux |
+| Q1-S1 · Part des feux du 77 dans les communes prioritaires | KPI secondaire : enlève l'effet de la météo et dit si la liste est encore la bonne. | 60,8 % ; alerte au-delà d'une variation de 16 points |
+| Part de l'été dans les communes prioritaires | Contexte : part des feux de Q1-I1 partis pendant la saison (voir « Saison »), journal D43. Noté, pas piloté. | 63,0 % (80 feux sur 127) |
