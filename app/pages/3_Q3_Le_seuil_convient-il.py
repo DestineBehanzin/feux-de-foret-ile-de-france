@@ -20,15 +20,21 @@ DEPARTEMENTS = {"77": "77 · Seine-et-Marne", "91": "91 · Essonne", "78": "78 �
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
         "septembre", "octobre", "novembre", "décembre"]
 TAILLES = {"tous": "Tous les feux", "1ha": "Feux de 1 ha ou plus"}
+# Bornes des classes de danger de l'EFFIS (borne basse incluse, borne haute exclue).
+BORNES = ["0", "5,2", "11,2", "21,3", "38", "50"]
+INTERVALLES = {
+    classe: f"[{bas} ; {haut}[" for classe, bas, haut in zip(CLASSES_DANGER, BORNES, BORNES[1:] + ["+∞"])
+}
+DEBUTS = dict(zip(CLASSES_DANGER, BORNES))
 
 # ---------------------------------------------------------------- filtres
 col1, col2, col3 = st.columns(3)
 departement = col1.selectbox("Département", list(DEPARTEMENTS), format_func=DEPARTEMENTS.get)
 seuil = col2.selectbox(
-    "Déclencher à partir de la classe",
+    "Déclencher quand l'IFM atteint",
     CLASSES_DANGER[1:],
     index=2,
-    format_func=lambda c: c[4:],
+    format_func=lambda c: f"IFM ≥ {DEBUTS[c]}",
 )
 taille = col3.radio("Feux comptés", list(TAILLES), format_func=TAILLES.get, horizontal=True)
 
@@ -102,13 +108,13 @@ par_classe = jours.groupby("classe_danger", as_index=False).agg(jours=("jour", "
 par_classe["position"] = par_classe["classe_danger"].map(
     lambda c: "au-dessus du seuil (alerte)" if c >= seuil else "sous le seuil (pas d'alerte)"
 )
-par_classe["classe"] = par_classe["classe_danger"].str[4:]
+par_classe["classe"] = par_classe["classe_danger"].map(INTERVALLES)
 
 graphique = (
     alt.Chart(par_classe)
     .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
     .encode(
-        x=alt.X("classe:N", sort=[c[4:] for c in CLASSES_DANGER], title="Classe de danger du jour", axis=alt.Axis(labelAngle=0)),
+        x=alt.X("classe:N", sort=[INTERVALLES[c] for c in CLASSES_DANGER], title="IFM du jour (maximum des cases du département)", axis=alt.Axis(labelAngle=0)),
         y=alt.Y("feux:Q", title="Nombre de feux"),
         color=alt.condition(
             alt.datum.position == "au-dessus du seuil (alerte)",
@@ -117,7 +123,7 @@ graphique = (
             alt.value(COULEUR_AUTRES),
         ),
         tooltip=[
-            alt.Tooltip("classe:N", title="Classe"),
+            alt.Tooltip("classe:N", title="IFM du jour"),
             alt.Tooltip("feux:Q", title="Feux"),
             alt.Tooltip("jours:Q", title="Jours"),
             alt.Tooltip("position:N", title="Position"),
