@@ -26,7 +26,7 @@ from cumul
 order by feux desc, code_insee
 limit 10;
 
--- 2. KPI par année : feux dans les communes prioritaires, garde-fous et contexte
+-- 2. Par année : Q1-I1 (KPI principal), Q1-G1 et Q1-G2 (garde-fous), Q1-S1 (KPI secondaire) et contexte
 with par_commune as (
     select code_insee, count(*) as feux
     from marts.fait_feux where code_departement = '77'
@@ -43,9 +43,10 @@ prioritaires as (
 )
 select
     f.annee,
-    count(*) filter (where p.code_insee is not null)                       as feux_prioritaires,
-    count(*) filter (where p.code_insee is null)                           as feux_autres_communes,
-    round(100.0 * count(*) filter (where p.code_insee is not null) / count(*), 1) as pct_prioritaires,
+    count(*) filter (where p.code_insee is not null)                       as q1_i1,
+    count(*) filter (where p.code_insee is null)                           as q1_g1,
+    count(*) filter (where f.surface_parcourue_ha >= 1)                    as q1_g2,
+    round(100.0 * count(*) filter (where p.code_insee is not null) / count(*), 1) as q1_s1_pct,
     count(*)                                                               as feux_77,
     count(*) filter (where p.code_insee is not null and f.nature is not null) as feux_prioritaires_cause_connue,
     round(100.0 * count(f.nature) / count(*), 1)                           as pct_cause_remplie
@@ -90,3 +91,21 @@ from marts.fait_feux
 where code_departement = '77' and surface_parcourue_ha >= 1
 group by code_insee, nom_commune
 order by 3 desc, code_insee;
+
+-- 5. Changer un paramètre : communes prioritaires avec la règle des trois quarts des feux
+with par_commune as (
+    select code_insee, count(*) as feux
+    from marts.fait_feux where code_departement = '77'
+    group by code_insee
+),
+cumul as (
+    select *,
+        sum(feux) over (order by feux desc, code_insee rows unbounded preceding) as feux_cumules,
+        sum(feux) over () as feux_77
+    from par_commune
+)
+select count(*)          as communes,
+       max(feux_cumules) as feux,
+       round(100.0 * max(feux_cumules) / max(feux_77), 1) as pct
+from cumul
+where feux_cumules - feux < feux_77 * 0.75;
