@@ -32,6 +32,8 @@ Auteurs : Destiné BEHANZIN, Audrey MOBOU, Sandrine YAO
 - jours d'alerte sans feu : 16 jours jaunes ou orange sur 22 (73 %) ;
 - feux hors alerte : 20 feux sur 30 partis un jour vert (67 %).
 
+Mesure sur l'IFM 2020-2025 (saisons de juin à septembre) : 165 jours d'alerte sans feu sur 235, soit 70,2 % (fiche Q3 de `02_fiches_indicateurs.md`). Elle remplace le 73 %, qui reposait sur la seule saison 2025.
+
 **Limites** :
 
 - une seule saison : le verdict est à revoir sur 2020-2025 avec l'IFM ;
