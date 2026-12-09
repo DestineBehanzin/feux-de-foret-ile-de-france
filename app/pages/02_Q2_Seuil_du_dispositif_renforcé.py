@@ -326,7 +326,6 @@ if commune_selectionnee:
     ].copy()
 
 nombre_annees = int(jours_periode["jour"].dt.year.nunique())
-kpis = calculer_kpis(feux_filtres, jours_periode, nombre_annees)
 
 st.subheader("Analyse par classe de danger EFFIS")
 selection_cols = st.columns([1, 2])
@@ -334,11 +333,33 @@ classe_effis_selectionnee = selection_cols[0].selectbox(
     "Classe de danger EFFIS",
     options=[classe for classe in CLASSES_EFFIS if classe != "Toutes les classes"],
     help=(
-        "La classe sélectionnée limite automatiquement les seuils IFM proposés "
-        "aux valeurs appartenant à cette classe EFFIS."
+        "La classe sélectionnée filtre les feux analysés selon leur IFM et limite "
+        "la barre de seuil aux valeurs appartenant à son intervalle EFFIS."
     ),
 )
 
+minimum_classe, maximum_classe = CLASSES_EFFIS[classe_effis_selectionnee]
+if classe_effis_selectionnee == "5 - Extrême (50 à 70)":
+    masque_feux_classe = feux_filtres["ifm_jour"].between(
+        minimum_classe, maximum_classe, inclusive="both"
+    )
+elif classe_effis_selectionnee == "6 - Très extrême (> 70)":
+    masque_feux_classe = feux_filtres["ifm_jour"] > minimum_classe
+else:
+    masque_feux_classe = (
+        (feux_filtres["ifm_jour"] >= minimum_classe)
+        & (feux_filtres["ifm_jour"] < maximum_classe)
+    )
+
+feux_classe = feux_filtres.loc[masque_feux_classe].copy()
+if feux_classe.empty:
+    st.warning(
+        "Aucun feu avec un IFM appartenant à la classe EFFIS sélectionnée "
+        "ne correspond aux autres filtres."
+    )
+    st.stop()
+
+kpis = calculer_kpis(feux_classe, jours_periode, nombre_annees)
 kpis_classe = filtrer_classe_effis(kpis, classe_effis_selectionnee)
 if kpis_classe.empty:
     st.warning("Aucun seuil IFM disponible pour cette classe dans les données sélectionnées.")
@@ -381,13 +402,14 @@ kpi_cols[3].metric(
 
 st.caption(
     f"Classe sélectionnée : {classe_effis_selectionnee}. "
-    f"Les indicateurs sont calculés pour le seuil IFM {seuil_selectionne:.1f}."
+    f"Les KPI sont calculés sur les feux dont l’IFM appartient à cette classe, "
+    f"pour le seuil IFM {seuil_selectionne:.1f}."
 )
 
 st.subheader("Caractéristiques des feux survenus sous le seuil")
-feux_sous_seuil = feux_filtres.loc[
-    feux_filtres["ifm_jour"].notna()
-    & (feux_filtres["ifm_jour"] < seuil_selectionne),
+feux_sous_seuil = feux_classe.loc[
+    feux_classe["ifm_jour"].notna()
+    & (feux_classe["ifm_jour"] < seuil_selectionne),
     ["date_alerte", "nom_commune", "code_insee", "surface_parcourue_ha", "ifm_jour"],
 ].copy()
 
