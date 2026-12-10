@@ -14,7 +14,7 @@ st.caption("Aide à la décision pour le SDIS 77 · saison 2027 · données 2020
 st.markdown(
     """
 Le SDIS 77 prépare la saison des feux 2027 avec un budget qui ne permet pas de renforcer
-le dispositif partout et tout l'été. Cette application répond aux quatre questions retenues
+le dispositif partout et tout l'été. Cette application répond aux trois questions retenues
 (menu de gauche) :
 
 | N° | Question |
@@ -22,7 +22,6 @@ le dispositif partout et tout l'été. Cette application répond aux quatre ques
 | Q1 | Où faut-il concentrer nos moyens pour lutter au mieux contre les départs de feu ? |
 | Q2 | À partir de quel niveau de danger devons-nous déclencher le dispositif renforcé ? |
 | Q3 | Un seuil donné convient-il (alertes sans feu, feux partis par danger bas) ? |
-| Q4 | Comment le 77 se situe-t-il par rapport au reste du territoire ? |
 """
 )
 
