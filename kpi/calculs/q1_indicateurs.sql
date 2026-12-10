@@ -145,6 +145,16 @@ group by c.code_insee, c.nom_commune, c.population
 order by c.population desc
 limit 15;
 
+--    et feux pour 10 000 habitants sur 2020-2025, communes d'au moins 3 feux
+select c.nom_commune, c.population, count(*) as feux,
+       round(10000.0 * count(*) / c.population, 0) as feux_pour_10000_habitants
+from marts.fait_feux f
+join marts.dim_commune c on c.code_insee = f.code_insee
+where f.code_departement = '77'
+group by c.code_insee, c.nom_commune, c.population
+having count(*) >= 3
+order by 4 desc, c.nom_commune;
+
 -- 8. Q1-S4 : part des feux des communes prioritaires partis un jour sans alerte (IFM de la maille sous 21,3,
 --    journal D40), par année et sur 2020-2025
 with par_commune_annee as (

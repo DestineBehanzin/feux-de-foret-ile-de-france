@@ -270,7 +270,7 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 
 | Élément | Q1-S2 · Feux par cause | Q1-S3 · Population des communes touchées | Q1-S4 · Feux partis un jour sans alerte |
 |---|---|---|---|
-| Formule | Feux par valeur de `nature`, pour les communes prioritaires et pour les autres communes, sur 2020-2025 | Communes du 77 avec au moins un feu sur 2020-2025, classées par population ; feux et feux de cause connue à côté | Feux des communes prioritaires dont l'IFM du jour, sur la maille de la commune, est sous 21,3, divisés par les feux de ces communes ; par an et sur 2020-2025 |
+| Formule | Feux par valeur de `nature`, pour les communes prioritaires et pour les autres communes, sur 2020-2025 | Communes du 77 avec au moins un feu sur 2020-2025, classées par population ; feux et feux de cause connue à côté. Pour les communes d'au moins 3 feux : feux pour 10 000 habitants sur 2020-2025 (en dessous de 3 feux, un taux varie au hasard) | Feux des communes prioritaires dont l'IFM du jour, sur la maille de la commune, est sous 21,3, divisés par les feux de ces communes ; par an et sur 2020-2025 |
 | Source et champs | `marts.fait_feux` : `code_insee`, `nature` | `marts.dim_commune` : `population` (Admin Express, recensement au 01/01/2023, 2022 pour quelques communes) ; `marts.fait_feux` | `marts.fait_feux` : `code_insee`, `annee`, `ifm_jour` (IFM Copernicus du jour de l'alerte, maille de la commune) |
 | Lignes utilisables | 98 feux sur 209 ont une cause (46,9 %) | 507 communes sur 507 ont une population | 209 feux sur 209 ont un `ifm_jour` (test `not_null` du pipeline) |
 | Décision éclairée | Cause la plus fréquente dans les communes prioritaires : orienter la prévention vers ce public | Communes les plus peuplées parmi celles touchées : y placer les actions d'information des habitants | Une part élevée dit que l'alerte arrive trop tard pour ces communes : avancer leur déclenchement (recommandation R1) |
@@ -292,6 +292,8 @@ Calcul : requêtes 6 à 8 de [`calculs/q1_indicateurs.sql`](calculs/q1_indicateu
 **Établi** : dans les communes prioritaires, 46 des 59 causes connues sont « Involontaire (particulier) ». Dans les autres communes, les causes connues sont plus partagées : 14 « particulier » et 15 « travaux » sur 39.
 
 **Q1-S3, population** : les communes les plus peuplées parmi les 64 touchées n'ont eu qu'un ou deux feux, sans cause connue pour la plupart (Pontault-Combault, 39 096 habitants, 1 feu). Fontainebleau est 7e (15 583 habitants, 101 feux) et Nemours 10e (12 889 habitants, 11 feux). Les trois autres communes prioritaires sont petites : Arbonne-la-Forêt 37e (1 021 habitants, 4 feux), Le Vaudoué 42e (731 habitants, 7 feux), Larchant 43e (730 habitants, 4 feux).
+
+Rapporté aux habitants (communes d'au moins 3 feux), les taux les plus hauts sont dans de petites communes très boisées : Le Vaudoué 96 feux pour 10 000 habitants, Fontainebleau 65, Larchant 55, Villiers-sous-Grez 42, Arbonne-la-Forêt 39, Noisy-sur-École 39 ; Nemours est à 9. Les feux suivent la forêt et ceux qui s'y trouvent, pas le nombre d'habitants. La fréquentation de la forêt n'est pas mesurée : c'est une hypothèse.
 
 **Q1-S4, feux partis sans alerte** : 76 des 127 feux des communes prioritaires (59,8 %) partent un jour où l'IFM de leur maille est sous 21,3, soit 6 feux sur 10. Sur ces 76 feux, 16 partent pendant les vacances scolaires avec un IFM d'au moins 11,2 : ce sont ceux que la recommandation R1 couvrirait en plus (`calculs/s4_plafond_benefice.sql`).
 
