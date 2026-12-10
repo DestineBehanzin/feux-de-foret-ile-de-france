@@ -64,6 +64,12 @@ ENTONNOIR = [
 ]
 
 ORANGE, ORANGE_FONCE, CHARBON = "#e06425", "#c14e18", "#1f1a17"
+
+# La recommandation finale du groupe (décision S4-6, journal D51) : toutes les pages y mènent.
+PHRASE_FINALE = ("Pas plus de moyens, mais mieux placés : d'abord Fontainebleau et les 4 autres communes, "
+                 "l'après-midi, les jours d'alerte.")
+SOUS_PHRASE = ("L'alerte reste à 21,3. On ne l'avance que là où elle rate des feux : au printemps d'abord, "
+               "puis pendant les vacances si le budget le permet.")
 FORET, MOUSSE = "#13241a", "#4f7a52"   # univers forêt : vert de nuit et vert mousse
 
 
@@ -183,6 +189,7 @@ h2, h3, h4 {{ color: {FORET}; }}
 [data-testid="stPageLink-NavLink"] {{ border: 1.5px solid {ORANGE}; border-radius: 999px; padding: .35rem 1rem;
   width: fit-content; background: #fff; transition: all .15s ease; }}
 [data-testid="stPageLink-NavLink"] p {{ color: {ORANGE_FONCE}; font-weight: 700; }}
+[data-testid="stPageLink-NavLink"], [data-testid="stPageLink-NavLink"] * {{ text-decoration: none !important; }}
 [data-testid="stPageLink-NavLink"]:hover {{ background: {ORANGE}; }}
 [data-testid="stPageLink-NavLink"]:hover p {{ color: #fff; }}
 [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {{ border: none; background: transparent;
@@ -203,6 +210,16 @@ h2, h3, h4 {{ color: {FORET}; }}
 .st-key-navigation [data-testid="stPageLink-NavLink"]:hover p {{ color: #fff; }}
 .nav-sens {{ font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; color: #8a7d74;
   margin: 0 0 .3rem .2rem; }}
+
+/* ---------- vers la recommandation finale ---------- */
+.vers-reco {{ border-radius: 22px; padding: 1.4rem 1.8rem; color: #fff; line-height: 1.65; margin-top: 1.5rem;
+  background: radial-gradient(circle at 92% 100%, rgba(255,140,60,.6), transparent 40%),
+              linear-gradient(120deg, {FORET} 0%, #1d3a28 60%, #5b2a12 100%);
+  box-shadow: 0 22px 48px -28px rgba(19,36,26,.9); }}
+.vers-reco .etiquette {{ font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 800;
+  color: #b9d3b4; }}
+.vers-reco .phrase {{ font-size: 1.35rem; font-weight: 800; line-height: 1.3; margin: .3rem 0 .6rem; }}
+.vers-reco .apport {{ color: rgba(255,255,255,.88); }}
 
 /* ---------- menu de gauche ---------- */
 [data-testid="stSidebarNav"] a {{ border-radius: 10px; }}
@@ -274,6 +291,17 @@ def cartes(elements: list[tuple[str, str, str]]) -> None:
     for colonne, (theme, chiffre, texte) in zip(st.columns(len(elements)), elements):
         colonne.markdown(f'<div class="carte"><div class="theme">{theme}</div><div class="chiffre">{chiffre}</div>'
                          f'<div class="texte">{texte}</div></div>', unsafe_allow_html=True)
+
+
+def vers_recommandation(apport: str) -> None:
+    """Encadré de fin de page : la recommandation finale, et ce que cette page y apporte."""
+    st.markdown(
+        f'<div class="vers-reco"><div class="etiquette">Vers notre recommandation</div>'
+        f'<div class="phrase">{escape(PHRASE_FINALE)}</div><div class="apport">{apport}</div></div>',
+        unsafe_allow_html=True,
+    )
+    st.write("")
+    st.page_link(PAGES["synthese"][0], label="Voir nos recommandations")
 
 
 def titre_filtres(texte: str = "Filtres") -> None:
