@@ -1,6 +1,6 @@
 ## Q2 - Glossaire KPI
 
-Les définitions ci-dessous correspondent à la décision méthodologique actuelle de Q2. Le seuil recommandé pour le dispositif renforcé est **IFM 21,3**. Sur le périmètre étudié, il couvre **4 feux sur 7 (57,1 %)** ; **3 feux sur 7 (42,9 %)** restent sous le seuil et la **part des activations sans feu atteint 97,8 %**.
+Les définitions ci-dessous correspondent à la décision méthodologique actuelle de Q2. Le seuil recommandé pour le dispositif renforcé est **IFM 21,3**. Sur le périmètre étudié, il couvre **6 feux sur 7 (85,7 %)** ; **1 feu sur 7 (14,3 %)** reste sous le seuil et la **part des activations sans feu atteint 97,8 %**.
 
 | Terme | Définition retenue pour Q2 | Source / statut |
 |---|---|---|
@@ -19,13 +19,13 @@ Les définitions ci-dessous correspondent à la décision méthodologique actuel
 | **Feu d'au moins 1 hectare** | Feu dont `surface_parcourue_ha >= 1`. Il constitue le périmètre principal d'analyse, ajustable dans le dashboard. | BDIFF ; choix du projet |
 | **Feu sous le seuil** | Feu d'au moins 1 ha dont l'IFM exploitable est inférieur au seuil étudié. Cela ne signifie pas absence d'intervention. | Choix du projet |
 | **Faible effectif par classe** | Nombre insuffisant de feux de plus de 1 hectare dans une classe EFFIS pour caractériser de manière stable un dispositif propre à cette classe. | Limite des données Q2 |
-| **FWI / IFM** | Indice météorologique de danger d'incendie, sans unité. `ifm_jour` est associé au feu et `ifm_max` est la valeur quotidienne maximale disponible pour le département. | Copernicus/EFFIS ; tables du projet |
+| **FWI / IFM** | Indice météorologique de danger d'incendie, sans unité. `ifm_max` est la valeur quotidienne maximale des mailles du département (journal D39) : elle sert pour les feux couverts comme pour les jours d'activation. | Copernicus/EFFIS ; tables du projet |
 | **Garde-fou** | Mesure empêchant une optimisation trompeuse : feux sous le seuil, couvertures sans feu, effectif exploitable et contraintes humaines et financières. | Cours KPI ; choix du projet |
 | **IFM exploitable** | Valeur numérique et finie permettant de comparer un feu au seuil. | Choix du projet |
 | **Jour d'activation** | Jour où l'IFM atteint ou dépasse le seuil étudié. Pour la recommandation, le seuil de référence est 21,3. | Choix du projet |
 | **Couverture sans feu** | Jour où le seuil est atteint sans feu d'au moins 1 hectare observé dans le même périmètre. Ce n'est pas nécessairement une fausse alerte. | Choix du projet |
 | **Niveau de dispositif préventif renforcé** | Ensemble de moyens supplémentaires à définir avec le SDIS 77. Le projet recommande un seuil de référence de 21,3, mais ne fixe pas encore le contenu opérationnel de ce niveau. | À valider avec le SDIS 77 |
-| **Part des feux couverts** | Nombre de feux couverts divisé par le nombre de feux avec IFM exploitable, multiplié par 100. Résultat au seuil 21,3 : **4 sur 7, soit 57,1 %**. | Choix du projet ; résultat validé |
+| **Part des feux couverts** | Nombre de feux couverts divisé par le nombre de feux avec IFM exploitable, multiplié par 100. Résultat au seuil 21,3 : **6 sur 7, soit 85,7 %**. | Choix du projet ; résultat validé |
 | **Part des couvertures sans feu** | Nombre de jours où le seuil est atteint sans feu observé, divisé par tous les jours où le seuil est atteint. Résultat au seuil 21,3 : **97,8 %**. | Choix du projet ; résultat validé |
 | **Périmètre** | Ensemble des données retenues après application du territoire, des années, des mois et de la surface minimale. | Choix du projet |
 | **Proxy** | Variable utilisée lorsqu'une caractéristique n'est pas directement disponible ; son biais doit être documenté. | Cours KPI |
@@ -36,8 +36,8 @@ Les définitions ci-dessous correspondent à la décision méthodologique actuel
 | **Seuil par classe** | Approche abandonnée à ce stade, car elle conduirait à des alertes très fréquentes dans les classes basses et nécessiterait des caractéristiques territoriales non suffisamment documentées. | Décision Q2-D07 |
 | **Seuil manuel** | Valeur alternative testée dans une page de sensibilité. Il ne remplace pas la recommandation principale de 21,3. | Analyse secondaire |
 | **Surface parcourue** | Surface finale renseignée pour un feu, exprimée en hectares. | BDIFF |
-| **Part des feux de plus de 1 hectare couverts** | Nombre de feux de plus de 1 hectare couverts par le seuil, divisé par le nombre total de feux de plus de 1 hectare avec IFM exploitable. KPI principal des cas extrêmes. Résultat : **4 sur 7, soit 57,1 %**. | KPI principal Q2 ; résultat validé |
+| **Part des feux de 1 hectare ou plus couverts** | Nombre de feux de 1 hectare ou plus couverts par le seuil, divisé par le nombre total de feux de 1 hectare ou plus avec IFM exploitable. KPI principal des cas extrêmes. Résultat : **6 sur 7, soit 85,7 %**. | KPI principal Q2 ; résultat validé |
 | **Part de la surface cumulée associée aux feux couverts** | Somme des surfaces des feux couverts divisée par la surface cumulée de tous les feux analysés. Vérifie si le seuil couvre les événements les plus importants sans l'interpréter comme des hectares sauvés. | KPI principal des cas extrêmes |
 | **Surface maximale couverte** | Surface du feu couvert le plus étendu. Le seuil couvre notamment des feux proches de **3 et 5 hectares**. | KPI principal des cas extrêmes |
-| **Écart au seuil des feux non couverts** | Différence entre 21,3 et l'IFM du feu non couvert. Les trois feux concernés se situent entre **4,8 et 16 points** sous le seuil. | Garde-fou Q2 ; résultat validé |
+| **Écart au seuil des feux non couverts** | Différence entre 21,3 et l'IFM du feu non couvert. Le seul feu concerné se situe à **13,8 points** sous le seuil. | Garde-fou Q2 ; résultat validé |
 | **Taux de fausses alertes** | Terme abandonné, remplacé par « part des couvertures sans feu ». | Décision Q2-D11 |

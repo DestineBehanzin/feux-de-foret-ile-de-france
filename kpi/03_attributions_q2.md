@@ -14,7 +14,7 @@ Le seuil de 21,3 devra, lorsque les données seront suffisantes, être complét�
 
 **Part des feux d'au moins 1 hectare couverts par le seuil**, définie dans [02_fiche_indicateurs_q2.md](02_fiche_indicateurs_q2.md).
 
-Les résultats validés sont de **4 feux couverts sur 7 (57,1 %)**, **3 feux non couverts sur 7 (42,9 %)** et **97,8 % d'activations sans feu**. Les KPI principaux de cas extrêmes complètent cette mesure.
+Les résultats validés sont de **6 feux couverts sur 7 (85,7 %)**, **1 feu non couvert sur 7 (14,3 %)** et **97,8 % d'activations sans feu**. Les KPI principaux de cas extrêmes complètent cette mesure.
 
 #### Variation attendue
 
@@ -37,11 +37,11 @@ Si les données opérationnelles le permettent, les effets suivis seront :
 
 ### Résultats au seuil de 21,3 et recommandation finale
 
-Il est recommandé de retenir un seuil IFM de **21,3** pour déclencher le dispositif préventif renforcé dans les communes prioritaires identifiées en Q1, en particulier pour anticiper les feux de plus de 1 hectare.
+Il est recommandé de retenir un seuil IFM de **21,3** pour déclencher le dispositif préventif renforcé dans les communes prioritaires identifiées en Q1, en particulier pour anticiper les feux de 1 hectare ou plus.
 
-Sur les **7 feux analysés**, le seuil en couvre **4, soit 57,1 %**, dont les feux ayant parcouru les surfaces les plus importantes, notamment ceux proches de **3 et 5 hectares**. Les feux couverts représentent également la majorité de la surface cumulée parcourue dans le périmètre étudié.
+Sur les **7 feux analysés**, le seuil en couvre **6, soit 85,7 %**, dont les feux ayant parcouru les surfaces les plus importantes, notamment ceux proches de **3 et 5 hectares**. Les feux couverts représentent également la majorité de la surface cumulée parcourue dans le périmètre étudié.
 
-Cependant, **3 feux sur 7, soit 42,9 %**, ne sont pas couverts. Ils sont tous localisés à **Fontainebleau**, surviennent en **mars, juillet et septembre**, parcourent entre **1 et 1,5 hectare** et présentent un IFM compris entre **5,3 et 16,5**, soit entre **4,8 et 16 points** sous le seuil.
+Cependant, **1 feu sur 7, soit 14,3 %**, n'est pas couvert. Il est localisé à **Fontainebleau**, survient en **mars** (23 mars 2020), parcourt **1,5 hectare** et présente un IFM du département de **7,5**, soit **13,8 points** sous le seuil.
 
 Le seuil génère **97,8 % d'activations sans feu observé**. Il est donc recommandé de l'associer à des critères complémentaires dans les communes prioritaires : période de l'année, historique communal des départs de feu et conditions météorologiques disponibles.
 
@@ -49,12 +49,12 @@ Avant sa généralisation, la même évaluation doit être reproduite sur **tous
 
 #### KPI principaux pour mesurer les cas extrêmes
 
-- **Part des feux de plus de 1 hectare couverts** : **4 sur 7, soit 57,1 %** ;
-- **Part des feux de plus de 1 hectare non couverts** : **3 sur 7, soit 42,9 %** ;
+- **Part des feux de 1 hectare ou plus couverts** : **6 sur 7, soit 85,7 %** ;
+- **Part des feux de 1 hectare ou plus non couverts** : **1 sur 7, soit 14,3 %** ;
 - **Part de la surface cumulée associée aux feux couverts** : vérifie si le seuil couvre les événements les plus importants en surface ;
 - **Surface maximale couverte** : le seuil couvre notamment les feux proches de **3 et 5 hectares** ;
-- **Surface des feux non couverts** : entre **1 et 1,5 hectare** ;
-- **Écart au seuil des feux non couverts** : entre **4,8 et 16 points d'IFM** ;
+- **Surface du feu non couvert** : **1,5 hectare** ;
+- **Écart au seuil du feu non couvert** : **13,8 points d'IFM** ;
 - **Part des activations sans feu** : **97,8 %**, garde-fou de soutenabilité opérationnelle.
 
 ### 2. Explications possibles d'une variation

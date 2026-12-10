@@ -16,7 +16,7 @@
 
 > **Décision méthodologique :** les KPI ne sont plus calculés séparément après filtrage préalable des feux dans chaque classe EFFIS. Cette ancienne méthode produisait mécaniquement 100 % de couverture à la borne inférieure de la classe. Le seuil par classe est également écarté car les classes faibles conduiraient à une alerte très fréquente, coûteuse humainement et financièrement, et parce que les feux de plus de 1 hectare sont trop peu nombreux par classe pour construire des profils robustes.
 
-> **Publication des résultats :** les résultats validés au seuil 21,3 sont de **4 feux couverts sur 7 (57,1 %)**, **3 feux sous le seuil (42,9 %)** et **97,8 % de couvertures sans feu**.
+> **Publication des résultats :** les résultats validés au seuil 21,3 sont de **6 feux couverts sur 7 (85,7 %)**, **1 feu sous le seuil (14,3 %)** et **97,8 % de couvertures sans feu**.
 
 ### Indicateur 1 - Part des feux d'au moins 1 ha couverts par le seuil 21,3
 
@@ -24,7 +24,7 @@
 
 Mesurer la couverture historique théorique obtenue en appliquant un seuil IFM commun de 21,3 à tous les feux du périmètre filtré.
 
-Cet indicateur ne mesure ni l'extinction, ni la maîtrise, ni l'évitement d'un feu. **Résultat validé : 4 feux couverts sur 7, soit 57,1 %.**
+Cet indicateur ne mesure ni l'extinction, ni la maîtrise, ni l'évitement d'un feu. **Résultat validé : 6 feux couverts sur 7, soit 85,7 %.**
 
 #### 2. Formule
 
@@ -58,7 +58,7 @@ Les feux sans IFM exploitable sont exclus du dénominateur et suivis séparémen
 
 #### 5. Source exacte et champs
 
-- `marts.fait_feux` : `date_alerte`, `ifm_jour`, `surface_parcourue_ha`, `code_insee`, `nom_commune`.
+- `marts.fait_feux` : `date_alerte`, `surface_parcourue_ha`, `code_insee`, `nom_commune` ; `marts.fait_danger_jour` : `ifm_max` (IFM du département le jour de l'alerte, journal D39).
 - Seuil : 21,3, borne d'entrée dans la classe EFFIS « Élevé ».
 
 #### 6. Lignes utilisables
@@ -69,7 +69,7 @@ Lignes utilisables = feux avec date, surface et IFM exploitables
                      feux >= 1 ha du périmètre
 ```
 
-La valeur de complétude doit être suivie avec l'effectif. Sur le périmètre validé, **7 feux sont analysés**, dont **4 couverts (57,1 %) et 3 sous le seuil (42,9 %)**.
+La valeur de complétude doit être suivie avec l'effectif. Sur le périmètre validé, **7 feux sont analysés**, dont **6 couverts (85,7 %) et 1 sous le seuil (14,3 %)**.
 
 #### 7. Proxy et biais
 
@@ -110,7 +110,7 @@ Le terme « couvert » est un proxy : il signifie que l'IFM atteint 21,3 le jour
 
 #### 1. Question et objectif
 
-Donner le volume concret de feux étendus associé à la part couverte au seuil 21,3. **Résultat validé : 4 feux couverts sur 7.**
+Donner le volume concret de feux étendus associé à la part couverte au seuil 21,3. **Résultat validé : 6 feux couverts sur 7.**
 
 #### 2. Formule
 
@@ -128,7 +128,7 @@ Identiques à l'indicateur principal. Granularité : feu. Mise à jour annuelle.
 
 #### 5. Source exacte et champs
 
-`marts.fait_feux` : `date_alerte`, `ifm_jour`, `surface_parcourue_ha`, `code_insee`, `nom_commune`.
+`marts.fait_feux` : `date_alerte`, `surface_parcourue_ha`, `code_insee`, `nom_commune` ; `marts.fait_danger_jour` : `ifm_max` (IFM du département le jour de l'alerte, journal D39).
 
 #### 6. Lignes utilisables
 
@@ -170,7 +170,7 @@ Responsable data/KPI ; relecture SDIS 77.
 
 #### 1. Question et objectif
 
-Identifier les feux étendus qui ne seraient pas couverts par le déclenchement au seuil 21,3. **Résultat validé : 3 feux sur 7, soit 42,9 %.**
+Identifier les feux étendus qui ne seraient pas couverts par le déclenchement au seuil 21,3. **Résultat validé : 1 feu sur 7, soit 14,3 %.**
 
 #### 2. Formule
 
@@ -188,7 +188,7 @@ Seine-et-Marne ou commune sélectionnée ; 2020-2025 ; mois sélectionnés ; gra
 
 #### 5. Source exacte et champs
 
-`marts.fait_feux` : `date_alerte`, `ifm_jour`, `surface_parcourue_ha`, `code_insee`, `nom_commune`.
+`marts.fait_feux` : `date_alerte`, `surface_parcourue_ha`, `code_insee`, `nom_commune` ; `marts.fait_danger_jour` : `ifm_max` (IFM du département le jour de l'alerte, journal D39).
 
 Les caractéristiques futures pourront inclure population, densité, proximité des habitations, couverture forestière, accessibilité et fréquentation, sous réserve de sources et de proxys documentés.
 
