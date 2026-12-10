@@ -14,7 +14,7 @@ import streamlit as st
 
 from db import requete
 from style import (COULEUR_77, COULEUR_AUTRES, appliquer_theme, bandeau, cartes, conclusion, entonnoir,
-                   navigation, titre_filtres)
+                   navigation, titre_filtres, vers_recommandation)
 
 SEUIL_IFM = 21.3        # seuil du groupe
 SEUIL_VACANCES = 11.2   # seuil proposé pendant les vacances scolaires
@@ -541,16 +541,19 @@ with onglets[3]:
                 {virgule(sous_seuil / 10, 0)} feux sur 10 partent un jour sans alerte.</li>
             <li><b>Population</b> : les feux ne suivent pas le nombre d'habitants, mais la forêt.</li>
           </ol>
-          <h4>Recommandations au SDIS 77</h4>
+          <h4>Recommandations au SDIS 77, par ordre de priorité, avec le même budget</h4>
           <ol>
-            <li><b>Concentrer les moyens sur {liste(noms_prio)}.</b></li>
-            <li><b>Y déclencher l'alerte dès un indice de {virgule(SEUIL_VACANCES)} pendant les vacances scolaires</b>,
-                au lieu de {virgule(SEUIL_IFM)} : {feux_b} feux sur {total} auraient eu l'alerte au lieu de {feux_a} en
-                six ans, pour environ {virgule(jours_en_plus, 0)} jours d'alerte de plus par an.</li>
-            <li><b>Patrouiller l'après-midi</b>, de 13 h à 17 h.</li>
+            <li><b>Placer les patrouilles d'abord dans {liste(noms_prio)}</b>, à commencer par
+                {noms[max(codes_prio, key=lambda c: total_commune[c])]}.</li>
+            <li><b>Les y placer l'après-midi</b>, de 13 h à 17 h.</li>
+            <li><b>Les jours d'alerte (indice de {virgule(SEUIL_IFM)} ou plus), envoyer le renfort d'abord dans ces
+                communes</b> : le seuil reste celui d'aujourd'hui (voir « L'alerte actuelle » et « Le dispositif
+                renforcé »).</li>
             <li><b>Tourner la prévention vers les particuliers</b> qui fréquentent la forêt.</li>
-            <li>Partout ailleurs et le reste du temps, garder le seuil de {virgule(SEUIL_IFM)}, que Q3 vérifie et que Q2
-                détaille par niveau de danger.</li>
+            <li><b>Seulement si le budget le permet</b> : y déclencher l'alerte dès un indice de
+                {virgule(SEUIL_VACANCES)} pendant les vacances scolaires ; {feux_b} feux sur {total} auraient eu
+                l'alerte au lieu de {feux_a} en six ans, pour environ {virgule(jours_en_plus, 0)} jours d'alerte de
+                plus par an.</li>
           </ol>
         </div>
         """,
@@ -561,6 +564,10 @@ with onglets[3]:
         "n'est pas mesurée ; les grandes vacances tombent l'été, la saison la plus sèche ; les jours des trois "
         "confinements de 2020-2021 sont comptés à part. Sources : BDIFF 2020-2025, Admin Express, IFM Copernicus, BD Forêt (source bonus, D27), "
         "calendrier des vacances scolaires (zone C)."
+    )
+
+    vers_recommandation(
+        "Cette analyse dit où et à quelle heure : d'abord Fontainebleau et les 4 autres communes, l'après-midi."
     )
 
 navigation("q1")
