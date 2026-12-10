@@ -2,7 +2,7 @@
 
 Page de Destiné BEHANZIN. Suivi des feux par année et par commune, d'où se déduisent les communes prioritaires,
 puis causes, où et quand, population, et une conclusion avec des recommandations.
-Lit marts.fait_feux, marts.dim_commune, staging.stg_ifm et les sources bonus nettoyées (décision D42) :
+Lit marts.fait_feux, marts.dim_commune, marts.fait_danger_jour et les sources bonus nettoyées (décision D42) :
 staging.stg_surface_foret_communes_77 (BD Forêt) et staging.stg_vacances_scolaires (printemps 2021 corrigé).
 Trois catégories de jours (décision Q1-11) : vacances, hors vacances, confinement (les trois confinements
 de 2020-2021, vacances comprises).
@@ -142,19 +142,19 @@ jours = requete(
     LEFT JOIN staging.stg_vacances_scolaires v ON v.jour = d::date
     """
 )
-ifm_jour = requete(
+danger = requete(
     """
-    SELECT i.jour, i.latitude AS latitude_maille, i.longitude AS longitude_maille, i.ifm
-    FROM staging.stg_ifm i
-    JOIN (SELECT DISTINCT latitude_maille, longitude_maille FROM marts.dim_commune
-          WHERE code_departement = '77') m
-      ON m.latitude_maille = i.latitude AND m.longitude_maille = i.longitude
+    SELECT jour, ifm_max FROM marts.fait_danger_jour
+    WHERE code_departement = '77' AND jour BETWEEN '2020-01-01' AND '2025-12-31'
     """
 )
 jours["vacances"] = jours["periode"] == "vacances"
-for table, colonne in [(feux_tous, "date_alerte"), (jours, "jour"), (ifm_jour, "jour")]:
+for table, colonne in [(feux_tous, "date_alerte"), (jours, "jour"), (danger, "jour")]:
     table[colonne] = pd.to_datetime(table[colonne])
 feux_tous = feux_tous.merge(jours.rename(columns={"jour": "date_alerte"}), on="date_alerte", how="left")
+# Alerte du jour du feu : IFM du département, maximum de ses mailles (journal D39 ; décision Q1-12)
+feux_tous = feux_tous.merge(danger.rename(columns={"jour": "date_alerte", "ifm_max": "ifm_departement"}),
+                            on="date_alerte", how="left")
 feux_tous["heure"] = pd.to_datetime(feux_tous["heure_alerte"].astype(str), format="%H:%M:%S").dt.hour
 annees = [int(a) for a in sorted(feux_tous["annee"].unique())]
 nb_annees = len(annees)
@@ -242,7 +242,7 @@ cadre_cause_autres = pct((autres_tous["cause"] == list(CAUSES)[0]).sum(), connue
 nb_jours_vac, nb_jours_hors = int(jours["vacances"].sum()), int((jours["periode"] == "hors vacances").sum())
 cadre_vac = 100 * prio_tous["vacances"].sum() / nb_jours_vac
 cadre_hors = 100 * (prio_tous["periode"] == "hors vacances").sum() / nb_jours_hors
-cadre_sans_alerte = pct((prio_tous["ifm_jour"] < SEUIL_IFM).sum(), len(prio_tous))
+cadre_sans_alerte = pct((prio_tous["ifm_departement"] < SEUIL_IFM).sum(), len(prio_tous))
 cadres = [
     ("Où", f"{virgule(part_prio, 0)} %",
      f"des feux du 77 partent dans {len(codes_prio)} communes : {liste(noms_prio)} "
@@ -415,8 +415,8 @@ c4.altair_chart(
 ifm_groupes = pd.DataFrame([
     {"groupe": g, "niveau": n, "feux": int(m.sum()), "total": len(d)}
     for g, d in [(PRIO, prio), (AUTRE, autres)]
-    for n, m in [(f"Sous {virgule(SEUIL_IFM)} : pas d'alerte", d["ifm_jour"] < SEUIL_IFM),
-                 (f"{virgule(SEUIL_IFM)} ou plus : alerte", d["ifm_jour"] >= SEUIL_IFM)]
+    for n, m in [(f"Sous {virgule(SEUIL_IFM)} : pas d'alerte", d["ifm_departement"] < SEUIL_IFM),
+                 (f"{virgule(SEUIL_IFM)} ou plus : alerte", d["ifm_departement"] >= SEUIL_IFM)]
 ])
 ifm_groupes["sur_10"] = 10 * ifm_groupes["feux"] / ifm_groupes["total"].replace(0, np.nan)
 ifm_groupes["libelle"] = ifm_groupes["sur_10"].map(lambda v: virgule(v, 0))
@@ -439,9 +439,9 @@ st.altair_chart(
                                    "déclenchée ?")),
     width="stretch",
 )
-st.caption(f"Alerte actuelle : indice de danger météo (IFM) de {virgule(SEUIL_IFM)} ou plus. Indice du jour, mesuré "
-           "sur la maille de la commune (Copernicus).")
-sous_seuil = pct((prio["ifm_jour"] < SEUIL_IFM).sum(), len(prio))
+st.caption(f"Alerte actuelle : indice de danger météo (IFM) de {virgule(SEUIL_IFM)} ou plus. Indice du jour pour le "
+           "département : le plus élevé de ses mailles (Copernicus), celui qui déclenche le dispositif.")
+sous_seuil = pct((prio["ifm_departement"] < SEUIL_IFM).sum(), len(prio))
 vac_feux_prio = pct(prio["vacances"].sum(), len(prio))
 part_jours_vac = pct(jours_vac, len(jours_retenus))
 v = vac.set_index(["groupe", "periode"])["pour_100"]
@@ -523,18 +523,16 @@ conclusion(
 
 # =========================================================================== CONCLUSION ET RECOMMANDATIONS
 st.header("Conclusion et recommandations", divider="orange")
-mailles = communes.loc[communes["code_insee"].isin(codes_prio), ["code_insee", "latitude_maille", "longitude_maille"]]
-jours_commune = mailles.merge(ifm_jour, on=["latitude_maille", "longitude_maille"])
-jours_commune = jours_commune[jours_commune["jour"].dt.month.isin(mois_retenus)].merge(jours, on="jour", how="left")
-feux_jour = prio.groupby(["code_insee", "date_alerte"]).size().rename("feux").reset_index()
-jours_commune = jours_commune.merge(feux_jour.rename(columns={"date_alerte": "jour"}), on=["code_insee", "jour"],
-                                    how="left").fillna({"feux": 0})
-ifm_j, vac_j = jours_commune["ifm"], jours_commune["vacances"]
+# Simulation de R1 sur l'IFM du département (journal D39 ; décision Q1-12) : un jour d'alerte vaut pour les 5 communes
+jours_dep = danger[danger["jour"].dt.month.isin(mois_retenus)].merge(jours, on="jour", how="left")
+feux_jour = prio.groupby("date_alerte").size().rename("feux").reset_index()
+jours_dep = jours_dep.merge(feux_jour.rename(columns={"date_alerte": "jour"}), on="jour", how="left").fillna({"feux": 0})
+ifm_j, vac_j = jours_dep["ifm_max"], jours_dep["vacances"].fillna(False).astype(bool)
 regle_a = ifm_j >= SEUIL_IFM
 regle_b = regle_a | (vac_j & (ifm_j >= SEUIL_VACANCES))
-feux_a, feux_b = int(jours_commune.loc[regle_a, "feux"].sum()), int(jours_commune.loc[regle_b, "feux"].sum())
+feux_a, feux_b = int(jours_dep.loc[regle_a, "feux"].sum()), int(jours_dep.loc[regle_b, "feux"].sum())
 jours_en_plus = (int(regle_b.sum()) - int(regle_a.sum())) / nb_annees
-total = int(jours_commune["feux"].sum())
+total = int(jours_dep["feux"].sum())
 regle_actuelle = f"Aujourd'hui : dès {virgule(SEUIL_IFM)}"
 regle_reco = f"Proposé : dès {virgule(SEUIL_VACANCES)} en vacances"
 couverture = pd.DataFrame({"regle": [regle_actuelle, regle_reco], "feux": [feux_a, feux_b]})
@@ -566,8 +564,7 @@ st.markdown(
         <li><b>Concentrer les moyens sur {liste(noms_prio)}.</b></li>
         <li><b>Y déclencher l'alerte dès un indice de {virgule(SEUIL_VACANCES)} pendant les vacances scolaires</b>,
             au lieu de {virgule(SEUIL_IFM)} : {feux_b} feux sur {total} auraient eu l'alerte au lieu de {feux_a} en
-            six ans, pour environ {virgule(jours_en_plus, 0)} jours d'alerte de plus par an (en comptant chaque
-            commune séparément).</li>
+            six ans, pour environ {virgule(jours_en_plus, 0)} jours d'alerte de plus par an.</li>
         <li><b>Patrouiller l'après-midi</b>, de 13 h à 17 h.</li>
         <li><b>Tourner la prévention vers les particuliers</b> qui fréquentent la forêt.</li>
         <li>Partout ailleurs et le reste du temps, garder le seuil de {virgule(SEUIL_IFM)}, que Q3 vérifie et que Q2
