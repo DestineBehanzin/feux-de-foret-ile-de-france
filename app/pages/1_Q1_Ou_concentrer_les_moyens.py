@@ -4,6 +4,8 @@ Page de Destiné BEHANZIN. Suivi des feux par année et par commune, d'où se d�
 puis causes, où et quand, population, et une conclusion avec des recommandations.
 Lit marts.fait_feux, marts.dim_commune, staging.stg_ifm et les sources bonus nettoyées (décision D42) :
 staging.stg_surface_foret_communes_77 (BD Forêt) et staging.stg_vacances_scolaires (printemps 2021 corrigé).
+Trois catégories de jours (décision Q1-11) : vacances, hors vacances, confinement (les trois confinements
+de 2020-2021, vacances comprises).
 """
 import altair as alt
 import numpy as np
@@ -133,7 +135,9 @@ communes = requete(
 )
 jours = requete(
     """
-    SELECT d::date AS jour, coalesce(v.vacances_zone_c, false) AS vacances
+    SELECT d::date AS jour,
+           CASE WHEN v.confinement OR v.sorties_limitees_10_km THEN 'confinement'
+                WHEN v.vacances_zone_c THEN 'vacances' ELSE 'hors vacances' END AS periode
     FROM generate_series('2020-01-01'::date, '2025-12-31'::date, interval '1 day') AS d
     LEFT JOIN staging.stg_vacances_scolaires v ON v.jour = d::date
     """
@@ -147,6 +151,7 @@ ifm_jour = requete(
       ON m.latitude_maille = i.latitude AND m.longitude_maille = i.longitude
     """
 )
+jours["vacances"] = jours["periode"] == "vacances"
 for table, colonne in [(feux_tous, "date_alerte"), (jours, "jour"), (ifm_jour, "jour")]:
     table[colonne] = pd.to_datetime(table[colonne])
 feux_tous = feux_tous.merge(jours.rename(columns={"jour": "date_alerte"}), on="date_alerte", how="left")
@@ -234,9 +239,9 @@ connues_tous = prio_tous["cause"].isin(CAUSES)
 connues_autres_tous = autres_tous["cause"].isin(CAUSES)
 cadre_cause = pct((prio_tous["cause"] == list(CAUSES)[0]).sum(), connues_tous.sum())
 cadre_cause_autres = pct((autres_tous["cause"] == list(CAUSES)[0]).sum(), connues_autres_tous.sum())
-nb_jours_vac, nb_jours_hors = int(jours["vacances"].sum()), int((~jours["vacances"]).sum())
+nb_jours_vac, nb_jours_hors = int(jours["vacances"].sum()), int((jours["periode"] == "hors vacances").sum())
 cadre_vac = 100 * prio_tous["vacances"].sum() / nb_jours_vac
-cadre_hors = 100 * (~prio_tous["vacances"]).sum() / nb_jours_hors
+cadre_hors = 100 * (prio_tous["periode"] == "hors vacances").sum() / nb_jours_hors
 cadre_sans_alerte = pct((prio_tous["ifm_jour"] < SEUIL_IFM).sum(), len(prio_tous))
 cadres = [
     ("Où", f"{virgule(part_prio, 0)} %",
@@ -248,7 +253,7 @@ cadres = [
      f"(contre {virgule(cadre_cause_autres, 0)} % ailleurs)."),
     ("Quand", f"{virgule(cadre_vac / cadre_hors)} fois plus",
      f"de feux par jour pendant les vacances scolaires dans ces communes ({virgule(cadre_vac)} pour 100 jours, "
-     f"contre {virgule(cadre_hors)} hors vacances)."),
+     f"contre {virgule(cadre_hors)} hors vacances ; jours de confinement à part)."),
     ("L'alerte", f"{virgule(cadre_sans_alerte / 10, 0)} feux sur 10",
      f"dans ces communes partent un jour où l'alerte actuelle ({virgule(SEUIL_IFM)}) n'est pas déclenchée."),
 ]
@@ -361,16 +366,20 @@ c2.altair_chart(
 )
 
 c3, c4 = st.columns(2)
-jours_vac, jours_hors = int(jours_retenus["vacances"].sum()), int((~jours_retenus["vacances"]).sum())
+jours_vac = int(jours_retenus["vacances"].sum())
+PERIODES = {"vacances": "Pendant les vacances scolaires", "hors vacances": "Hors vacances",
+            "confinement": "Confinement (2020-2021)"}
+jours_periode = jours_retenus["periode"].value_counts()
 vac = pd.DataFrame([
-    {"groupe": g, "periode": p, "feux": int((d["vacances"] == v).sum()), "jours": j}
+    {"groupe": g, "periode": libelle, "feux": int((d["periode"] == cle).sum()), "jours": int(jours_periode.get(cle, 0))}
     for g, d in [(PRIO, prio), (AUTRE, autres)]
-    for p, v, j in [("Pendant les vacances scolaires", True, jours_vac), ("Hors vacances", False, jours_hors)]
+    for cle, libelle in PERIODES.items()
 ])
+vac = vac[vac["jours"] > 0]
 vac["pour_100"] = 100 * vac["feux"] / vac["jours"].replace(0, np.nan)
 vac["libelle"] = vac["pour_100"].map(lambda v: virgule(v, 1))
 base_v = alt.Chart(vac).encode(
-    y=alt.Y("periode:N", sort=["Pendant les vacances scolaires", "Hors vacances"], title=None,
+    y=alt.Y("periode:N", sort=list(PERIODES.values()), title=None,
             axis=alt.Axis(labelLimit=300, ticks=False, domain=False)),
     yOffset=alt.YOffset("groupe:N", sort=[PRIO, AUTRE]),
 )
@@ -383,7 +392,7 @@ c3.altair_chart(
             tooltip=[alt.Tooltip("groupe:N", title="Communes"), alt.Tooltip("periode:N", title="Période"),
                      alt.Tooltip("feux:Q", title="Feux"), alt.Tooltip("jours:Q", title="Jours")]),
         base_v.mark_text(align="left", dx=6, fontWeight=700, fontSize=13).encode(x="pour_100:Q", text="libelle:N"),
-    ).properties(height=220, title="Pendant les vacances scolaires ?")),
+    ).properties(height=300, title="Pendant les vacances scolaires ?")),
     width="stretch",
 )
 
@@ -442,7 +451,10 @@ conclusion(
     f"{virgule(aprem_prio, 0)} feux sur 100 partent entre 13 h et 17 h (contre {virgule(aprem_autres, 0)} "
     f"ailleurs). <b>Pendant les vacances scolaires</b>, ces communes ont "
     f"{virgule(v.get((PRIO, 'Pendant les vacances scolaires'), np.nan))} feux pour 100 jours, contre "
-    f"{virgule(v.get((PRIO, 'Hors vacances'), np.nan))} hors vacances. "
+    f"{virgule(v.get((PRIO, 'Hors vacances'), np.nan))} hors vacances"
+    + (f", et {virgule(v.get((PRIO, PERIODES['confinement'])))} pendant les confinements de 2020-2021"
+       if (PRIO, PERIODES["confinement"]) in v.index else "")
+    + ". "
     f"<b>Où</b> : dans des communes très boisées ({virgule(boise.get(PRIO, np.nan), 0)} % de forêt, contre "
     f"{virgule(boise.get('Autres communes avec des feux', np.nan), 0)} % pour les autres communes avec des feux). "
     f"<b>Alerte</b> : <b>{virgule(sous_seuil / 10, 0)} feux sur 10</b> des communes prioritaires partent un jour où "
@@ -567,6 +579,7 @@ st.markdown(
 )
 st.caption(
     f"Limites : {len(feux)} feux sur six ans ; cause connue pour un feu sur deux environ ; la fréquentation de la forêt "
-    "n'est pas mesurée. Sources : BDIFF 2020-2025, Admin Express, IFM Copernicus, BD Forêt (source bonus, D27), "
+    "n'est pas mesurée ; les grandes vacances tombent l'été, la saison la plus sèche ; les jours des trois "
+    "confinements de 2020-2021 sont comptés à part. Sources : BDIFF 2020-2025, Admin Express, IFM Copernicus, BD Forêt (source bonus, D27), "
     "calendrier des vacances scolaires (zone C)."
 )
