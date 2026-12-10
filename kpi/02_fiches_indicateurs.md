@@ -110,6 +110,64 @@ I1 et G1 se lisent ensemble. Les bornes de G1 sont celles qui jugent l'hypothès
 
 Situation 2020-2025 : I1 = 70,2 % (au-dessus de toute cible lisible, [b %] < 38,7 %) et G1 = 14,3 % : deuxième ligne. La lecture oriente vers un seuil complété par une zone plutôt que relevé partout.
 
+### Couplage du seuil à une autre variable : résidus et saisonnalité
+
+Consigne du 08/12 : le seuil Copernicus seul est « léger » ; il faut le coupler à une autre variable, trouvée par la décomposition STL (bibliothèque statsmodels) et l'analyse des résidus. Périmètre : Seine-et-Marne, toute l'année, 2020-2025, 209 feux. Vacances scolaires corrigées (journal D42). Scripts : `calculs/q3_residus.sql`, `calculs/q3_decomposition.py`, `calculs/q3_saisonnalite.py`.
+
+Chaque règle est jugée sur un seul chiffre, le score F1, qui combine les deux erreurs : la précision (part des jours d'alerte qui ont vu un feu) et le rappel (part des feux tombés un jour d'alerte).
+
+| Règle | Jours d'alerte | Feux couverts | Précision | Rappel | F1 |
+|---|---|---|---|---|---|
+| A. IFM ≥ 21,3 | 273 | 107 / 209 | 28,2 % | 51,2 % | **0,364** |
+| B. IFM ≥ 11,2 | 560 | 155 / 209 | 21,3 % | 74,2 % | 0,330 |
+| C. ≥ 21,3, ou ≥ 11,2 en vacances scolaires | 367 | 122 / 209 | 24,3 % | 58,4 % | 0,343 |
+| D. ≥ 21,3, ou ≥ 11,2 au printemps (mars-mai) | 378 | 131 / 209 | 25,4 % | 62,7 % | 0,361 |
+| E. IFM ≥ 38 | 42 | 33 / 209 | 52,4 % | 15,8 % | 0,243 |
+
+**Vacances : non retenues.** À IFM égal, les vacances changent peu le nombre de feux par jour (0,171 hors vacances contre 0,160 en vacances entre 11,2 et 21,3). L'écart vu sans tenir compte de l'IFM venait de la saison : les grandes vacances tombent en été.
+
+**Printemps : la variable qui explique les feux manqués.** La moitié des feux sous le seuil (50 %) et 41 % des feux de danger faible partent de mars à mai, contre 10 % des feux couverts. À IFM égal (11,2 à 21,3), un jour de printemps compte 0,229 feu, contre 0,132 le reste de l'année.
+
+**Mais l'effet n'est pas régulier.** 22 des 24 feux gagnés par la règle D viennent de 2021 (7) et 2025 (15). Les quatre autres années, la règle D ajoute 59 jours d'alerte pour 2 feux.
+
+**Saisonnalité de chaque année** (`calculs/q3_saisonnalite.png`, `calculs/q3_saisonnalite_annees.png`) :
+
+| Année | Feux | Printemps | Été | Mois du pic |
+|---|---|---|---|---|
+| 2020 | 62 | 11 % | 85 % | août (18) |
+| 2021 | 29 | 66 % | 28 % | avril (16) |
+| 2022 | 35 | 14 % | 86 % | juillet (13) |
+| 2023 | 18 | 28 % | 61 % | mai (4) |
+| 2024 | 10 | 10 % | 60 % | juillet (3) |
+| 2025 | 55 | 36 % | 58 % | juin (13) |
+
+Les années se rangent en années d'été (2020, 2022), bien suivies par l'IFM, et années de printemps (2021, 2025), où les feux partent alors que l'IFM est encore modéré : en avril 2021, 16 feux pour un IFM moyen de 10. La composante saisonnière STL avance : de 2020 à 2025, mai passe de −3,9 à +4,1 feux par rapport à la moyenne de l'année, et août de +10,4 à +1,0. Sur six ans, ce décalage est porté par quelques saisons : c'est une tendance observée, à confirmer.
+
+**Conclusion.** Le seuil 21,3 reste la règle (meilleur F1). Le printemps devient un point de vigilance plutôt qu'une règle fixe. Suivi proposé à partir de 2027 : nombre de feux de mars à mai partis un jour où l'IFM est entre 11,2 et 21,3 (7 en 2021, 15 en 2025, 0 ou 1 les autres années). La vigilance s'ouvre après 3 feux (décision Q3-13) : 15 feux couverts en plus pour 34 jours d'alerte en six ans, aucun les années calmes (ROI : `05_roi_q3.md`).
+
+### Zoom sur les communes prioritaires de Q1
+
+Dans les 5 communes où Q1 concentre les moyens, le seuil 21,3 se comporte comme sur tout le département : il couvre un feu sur deux et 6 grands feux sur 7. Q3 reste lu au niveau du département, où le seuil se déclenche (D39, D44) ; ce zoom applique la même analyse aux 5 communes prioritaires de Q1 (décision Q1-2 : Fontainebleau, Nemours, Le Vaudoué, Arbonne-la-Forêt, Larchant), sur tous leurs feux 2020-2025, quelle que soit leur surface, toute l'année. Calcul : `calculs/q3_communes_prioritaires.sql` ; page Q3 de l'application, choix « 5 communes prioritaires de Q1 ».
+
+| Indicateur | 5 communes prioritaires | Tout le 77 |
+|---|---|---|
+| Feux | 127 | 209 |
+| Feux couverts, alerte du département (≥ 21,3) | 63 (49,6 %) | 107 (51,2 %) |
+| Feux couverts, alerte de la maille de la commune (lecture de Q1-S4) | 51 (40,2 %) | 89 (42,6 %) |
+| Feux de 1 ha ou plus couverts | 6 sur 7 | 11 sur 15 |
+| Jours d'alerte sans feu dans le périmètre, toute l'année | 223 sur 273 (81,7 %) | — |
+| Jours d'alerte sans feu dans le périmètre, été | 190 sur 235 (80,9 %) | 165 sur 235 (70,2 %, I1) |
+
+Par année, la part des feux couverts va de 71 % (2020) à 21 % (2021) et 0 % (2024, 7 feux) : elle baisse les années de printemps à feux, comme sur le département.
+
+| Feux des 5 communes | Nombre | Printemps | Confinement ou sorties limitées | Vacances | 1 ha ou plus |
+|---|---|---|---|---|---|
+| Danger faible (< 11,2) | 35 | 46 % | 17 % | 49 % | 3 % |
+| Danger moyen (11,2 à 21,3) | 29 | 52 % | 17 % | 34 % | 0 % |
+| Couverts (≥ 21,3) | 63 | 13 % | 5 % | 63 % | 10 % |
+
+**Lecture.** Les feux que le seuil rate dans ces communes sont surtout de petits feux de printemps, comme sur tout le 77 ; les vacances ne les expliquent pas. Les jours d'alerte sans feu y sont plus nombreux (81,7 %) parce que l'alerte vaut pour tout le département et qu'on ne compte que les feux de 5 communes. Les 51 feux couverts en lecture « maille » sont la base de la recommandation R1 de Q1 (61 avec l'alerte dès 11,2 pendant les vacances) : Q1 et Q3 portent sur le même périmètre et les mêmes feux. Par commune, les effectifs (4 à 11 feux hors Fontainebleau) sont trop faibles pour conclure.
+
 ### Détournement et garde-fous
 
 | Détournement | Par qui, comment | Effet | Garde-fou |
