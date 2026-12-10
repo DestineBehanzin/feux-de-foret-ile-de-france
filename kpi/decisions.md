@@ -34,3 +34,12 @@ Les décisions du projet (sources, pipeline, période) sont dans le journal des 
 | Q1-5 | Bruit = plus forte variation d'une année à la précédente ; seuil d'alerte placé au-delà | Règle du cours : une variation plus petite que le bruit ne se distingue pas du hasard ; calculable sur six années | Écart-type (trop peu d'années pour l'estimer) ; plus bas observé de Q1-S1 (54,5 %), qui reste dans le bruit | Seuils d'alerte : hausse de plus de 23 feux pour Q1-I1, variation de plus de 16 points pour Q1-S1, hausse de plus de 22 feux pour Q1-G1 | — |
 | Q1-6 | Groupe de comparaison : les autres communes du 77 (Q1-G1) | Testé sur 2020-2025 : corrélation de 0,95 avec Q1-I1, 82 feux ; il suit la même météo et contient les communes voisines | Communes boisées à 30 % ou plus (0,89, seuil arbitraire) ; Essonne (−0,09) ; 78, 91 et 95 ensemble (−0,06) ; détail dans `03_attribution.md` | Effet lu sur Q1-S1, la part des communes prioritaires dans les feux du 77 | — |
 | Q1-7 | Été de juin à septembre lu en contexte | Analyse sur toute l'année avec un zoom sur juin à septembre (D43) ; 80 des 127 feux des communes prioritaires partent l'été (63,0 %) | Indicateur piloté sur l'été seul : la prévention vaut toute l'année (Q1-3) | Colonne « Été » dans la mesure de Q1, pas de seuil d'alerte | D43 |
+
+---
+
+## Décisions du classement et du ROI (S4, Destiné BEHANZIN)
+
+| N° | Décision | Raison | Option écartée | Ce que ça coûte | Journal |
+|---|---|---|---|---|---|
+| S4-1 | Q3 reporté après Q1 | Q3 juge un seuil que Q2 doit d'abord choisir ; son bénéfice (moins de jours d'alerte sans feu) reste une hypothèse | Q3 en rang 1 (effort faible) | En 2027, le département garde un seuil qui déclenche 7 jours d'alerte sur 10 sans feu | — |
+| S4-2 | Q2 reporté après Q1 | La référence de Q2 n'est pas mesurée dans le dossier ; [b %] et [N] se fixent avec le SDIS | Classer Q2 sur des valeurs non mesurées | Pas de seuil départemental argumenté pour 2027 : 21,3 est gardé par défaut (R4) | — |
