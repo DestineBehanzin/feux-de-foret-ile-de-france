@@ -56,4 +56,4 @@ Mise en commun du 03/12/2026. Chaque objectif a été écrit par un membre (comm
 
 Doublons fusionnés : aucun, chaque objectif répond à une question différente.
 
-Q4 (situer le 77) n'a pas d'objectif propre : elle éclaire une demande de renforts, pas une action du SDIS.
+Q4 (situer le 77) n'a pas d'objectif propre : elle éclaire une demande de renforts, pas une action du SDIS. Elle est abandonnée par choix du groupe (journal D45 ; décision S4-5 de [decisions.md](decisions.md)).
