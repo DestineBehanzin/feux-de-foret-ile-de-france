@@ -5,25 +5,37 @@ Lancement : streamlit run app/Accueil.py
 import streamlit as st
 
 from db import requete
+from style import PAGES, appliquer_theme, bandeau, entonnoir, navigation
 
-st.set_page_config(page_title="Feux de forêt — SDIS 77", page_icon="🔥", layout="wide")
+st.set_page_config(page_title="Feux de forêt — SDIS 77", layout="wide")
+appliquer_theme()
 
-st.title("Feux de forêt en Seine-et-Marne")
-st.caption("Aide à la décision pour le SDIS 77 · saison 2027 · données 2020-2025")
-
-st.markdown(
-    """
-Le SDIS 77 prépare la saison des feux 2027 avec un budget qui ne permet pas de renforcer
-le dispositif partout et tout l'été. Cette application répond aux trois questions retenues
-(menu de gauche) :
-
-| N° | Question |
-|---|---|
-| Q1 | Où faut-il concentrer nos moyens pour lutter au mieux contre les départs de feu ? |
-| Q2 | À partir de quel niveau de danger devons-nous déclencher le dispositif renforcé ? |
-| Q3 | Un seuil donné convient-il (alertes sans feu, feux partis par danger bas) ? |
-"""
+bandeau(
+    "Aide à la décision pour le SDIS 77 · saison 2027 · données 2020-2025",
+    "Feux de forêt en Seine-et-Marne",
+    "Le SDIS 77 prépare la saison des feux 2027 avec un budget qui ne permet pas de renforcer "
+    "le dispositif partout et tout l'été. Cette application répond aux trois questions retenues "
+    "(menu de gauche) :",
 )
+
+# Les trois questions, dans l'ordre de lecture de l'entonnoir : Q1, puis Q3, puis Q2.
+QUESTIONS = [
+    ("q1", "Q1", "Où faut-il concentrer nos moyens pour lutter au mieux contre les départs de feu ?"),
+    ("q3", "Q3", "Un seuil donné convient-il (alertes sans feu, feux partis par danger bas) ?"),
+    ("q2", "Q2", "À partir de quel niveau de danger devons-nous déclencher le dispositif renforcé ?"),
+]
+for colonne, (cle, numero, question) in zip(st.columns(3), QUESTIONS):
+    with colonne.container(border=True, height="stretch"):
+        st.markdown(f'<div class="question-num">{numero}</div><div class="question-texte">{question}</div>',
+                    unsafe_allow_html=True)
+        st.page_link(PAGES[cle][0], label=f"Ouvrir {numero}")
+st.markdown(
+    "<style>.question-num{font-size:.78rem;font-weight:800;letter-spacing:.14em;color:#c14e18}"
+    ".question-texte{font-size:1.12rem;font-weight:650;line-height:1.45;margin:.3rem 0 .4rem}</style>",
+    unsafe_allow_html=True,
+)
+st.write("")
+entonnoir("")
 
 st.subheader("Chiffres clés")
 
@@ -71,19 +83,23 @@ qualite = requete(
 col1, col2 = st.columns(2)
 col1.metric("Sources chargées", len(sources))
 col2.metric("Règles de qualité conformes", f"{(qualite['resultat'] == 'OK').sum()} / {len(qualite)}")
-st.dataframe(
-    sources,
-    hide_index=True,
-    width="stretch",
-    column_config={
-        "source": "Source",
-        "dernier_chargement": st.column_config.DatetimeColumn("Dernier chargement (UTC)", format="DD/MM/YYYY HH:mm"),
-        "lignes_chargees": "Lignes chargées",
-        "lignes_rejetees": "Lignes rejetées",
-    },
-)
+with st.expander("Voir le détail des sources chargées"):
+    st.dataframe(
+        sources,
+        hide_index=True,
+        width="stretch",
+        column_config={
+            "source": "Source",
+            "dernier_chargement": st.column_config.DatetimeColumn("Dernier chargement (UTC)",
+                                                                  format="DD/MM/YYYY HH:mm"),
+            "lignes_chargees": "Lignes chargées",
+            "lignes_rejetees": "Lignes rejetées",
+        },
+    )
 
 st.info(
     "Sources : BDIFF (feux), IFM Copernicus (indice de danger météo), Admin Express (communes et départements). "
     "Toutes publiques et gratuites."
 )
+
+navigation("accueil")
