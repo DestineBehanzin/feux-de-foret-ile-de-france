@@ -211,10 +211,68 @@ Ce que ces indicateurs de qualité ne permettent pas d'affirmer :
 - Que la **cause** renseignée est juste : elle est déclarative.
 - Que la Météo des forêts « se trompe » : un jour orange sans feu n'est pas une erreur de l'indice, qui mesure un danger.
 
+
+## 10. Architecture
+
+Schéma : `docs/architecture.md` (diagramme Mermaid)
+Le pipeline suit une architecture en couches allant des fichiers sources au dashboard Streamlit. Chaque couche a une responsabilité précise afin de séparer l’ingestion, le contrôle qualité, les transformations métier et la restitution.
+
+| Couche | Rôle | Contenu réel | Outil | Questions servies |
+|---|---|---|---|---|
+| **Sources** | Fichiers reçus ou préparés avant leur chargement | Fichiers CSV déposés dans `data/incoming/` : `Incendies.csv`, Météo des forêts 2024 à 2026, comptes SDIS de l’OFGL, jours fériés, vacances scolaires, communes d’Île-de-France, départements français, surfaces forestières des communes de Seine-et-Marne et données IFM. Le fichier `communes_mailles_ifm.csv` est généré par `scripts/extraire_communes_mailles_ifm.py` à partir des données géographiques disponibles. Les fichiers NetCDF `ifm_2020.nc` à `ifm_2025.nc` servent à préparer les données IFM consolidées. | Scripts Python de préparation et dépôt des fichiers dans `data/incoming/` | Q1 à Q4 |
+| **Orchestration** | Exécuter les différentes étapes dans le bon ordre et suivre leur état | Le job Dagster `pipeline_complet` enchaîne l’ingestion des fichiers CSV, la production du rapport de qualité et l’exécution des modèles dbt. Les principales étapes sont `ingest_csv_sources`, `rapport_qualite` et `modeles_dbt`. | Dagster | Q1 à Q4 |
+| **Données brutes** | Conserver les enregistrements sources avec un minimum de transformation | Le schéma `raw` contient `raw.csv_records`. Chaque ligne source est conservée avec son contenu en JSONB et les métadonnées nécessaires à sa traçabilité, notamment le nom de la source et les informations du chargement. Les tables `audit.load_log`, `audit.quality_results` et `audit.rejected_records` enregistrent respectivement les lots chargés, les résultats des contrôles qualité et les lignes rejetées. | PostgreSQL, assets d’ingestion Dagster | Q1 à Q4 |
+| **Contrôle qualité** | Vérifier les fichiers avant et pendant leur intégration | Le pipeline applique **26 règles de qualité** portant notamment sur la présence des colonnes attendues, les types, les formats, les valeurs obligatoires, les doublons, les plages de valeurs, la cohérence des dates et la validité des identifiants. Les anomalies sont enregistrées dans le schéma `audit`. Des tests dbt complètent ces contrôles sur les modèles transformés : unicité, absence de valeurs nulles, intégrité référentielle et cohérence métier. | Validateurs Python, PostgreSQL, tests dbt | Q1 à Q4 |
+| **Données nettoyées** | Normaliser les sources dans des modèles structurés et typés | Le schéma `staging` contient les modèles réellement utilisés : `stg_bdiff_incendies`, `stg_communes`, `stg_communes_mailles_ifm`, `stg_departements` et `stg_ifm`. Ces modèles extraient les champs du JSONB, harmonisent les noms de colonnes, convertissent les dates et les valeurs numériques, normalisent les codes géographiques et préparent les données nécessaires aux jointures. | dbt, couche `staging` | Q1 à Q4 |
+| **Données consolidées** | Croiser les sources au grain nécessaire aux analyses | Le schéma `intermediate` contient `int_commune`, `int_feux_ifm` et `int_danger_jour_departement`. `int_commune` associe chaque commune à ses caractéristiques et à sa maille IFM. `int_feux_ifm` rapproche les incendies de la valeur IFM du jour et de la maille correspondante. `int_danger_jour_departement` produit une information quotidienne de danger au niveau départemental. | dbt, couche `intermediate` | Q1 à Q4 |
+| **Données prêtes pour l’analyse** | Fournir des tables stables directement exploitables par le dashboard | Le schéma `marts` contient `dim_commune`, `dim_departement`, `fait_feux` et `fait_danger_jour`. Les dimensions fournissent les référentiels géographiques. Les tables de faits regroupent les incendies et les niveaux quotidiens de danger nécessaires au calcul des indicateurs. | dbt, couche `marts` | Q1 à Q4 |
+| **Restitution** | Mettre les résultats à disposition du commanditaire | Le dashboard est réalisé avec Streamlit: une page d’accueil présentant le contexte, les données et les règles de lecture, puis une page dédiée à chacune des questions d’analyse. Les pages proposent les KPI, filtres, tableaux, graphiques et cartes nécessaires à l’interprétation des résultats. | Streamlit | Q1 à Q4 |
+
+## Enchaînement du pipeline
+
+Le fonctionnement global peut être résumé ainsi :
+
+```text
+Fichiers sources
+    ↓
+data/incoming/
+    ↓
+Validation des fichiers par les 26 règles de qualité
+    ↓
+raw.csv_records
+    ↓
+Modèles dbt staging
+    ↓
+Modèles dbt intermediate
+    ↓
+Modèles dbt marts
+    ↓
+Dashboard Streamlit en cinq pages
+```
+
+L’ensemble est orchestré par le job Dagster :
+
+```text
+pipeline_complet
+```
+
+Ce job exécute successivement :
+
+```text
+ingest_csv_sources
+        ↓
+rapport_qualite
+        ↓
+modeles_dbt
+```
+
+Les tests dbt sont exécutés pendant `dbt build`. Un test bloquant en erreur empêche la validation complète du job et peut provoquer l’arrêt ou l’exclusion des modèles dépendants.
+
 ## 11. Contraintes
 
 | Contrainte | Comment l'architecture la respecte |
 |---|---|
+| Outils gratuits uniquement | Python, PostgreSQL, Dagster, dbt Core, Docker sont libres et gratuits ; toutes les sources sont publiques et gratuites (journal D02) ; pour la restitution, Streamlit |
 | Conserver les données brutes | Fichiers originaux archivés dans `data/archive/` ; `raw.csv_records` garde chaque ligne telle quelle (JSONB) avec son empreinte SHA-256 ; aucune transformation avant `staging` |
 | Données incomplètes | Au chargement : chaque ligne invalide est rejetée et journalisée dans `audit.rejected_records` ; au-delà d'un taux de rejet fixé par source (5 % pour la BDIFF, 0 pour les autres), le fichier entier est refusé et annulé. Après le chargement : barrière de 26 règles (bloquer, alerter) avant la couche nettoyée. Les manques connus (2026, seuil actuel, moyens) sont traités par les décisions D02, D04, D05, D15 |
 | Accès à une source limité ou interrompu | Chargement idempotent (empreinte SHA-256 du fichier et de chaque ligne : un fichier rechargé n'est pas dupliqué) ; un fichier absent est ignoré sans empêcher les autres de se charger ; le téléchargement de l'IFM attend et réessaie quand la file d'attente du service est pleine ; exemple vécu : EFFIS inaccessible (D06), remplacée par une étude de cas |
