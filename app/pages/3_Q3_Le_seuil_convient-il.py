@@ -198,6 +198,47 @@ st.info(
     "un seuil plus haut fait l'inverse : c'est l'arbitrage à faire.",
     icon=":material/lightbulb:",
 )
+# ---------------------------------------------------------------- conclusion et recommandation
+# Chiffres fixes : Seine-et-Marne, seuil 21,3, 2020-2025 (fiche indicateurs Q3, décisions Q3-11 à Q3-14, journal D47).
+# Ils ne suivent pas les filtres ci-dessus.
+st.subheader("Ce qu'on retient", divider="gray")
+st.caption("Seine-et-Marne, seuil IFM ≥ 21,3, 2020-2025. Ces chiffres ne suivent pas les filtres de la page.")
+carte_conclusion, carte_recommandation = st.columns(2, border=True)
+
+carte_conclusion.markdown("**:material/fact_check: Conclusion**")
+carte_conclusion.markdown(
+    """
+1. **Le seuil a deux limites.** L'été, 7 jours d'alerte sur 10 n'ont vu aucun feu (165 sur 235) :
+   c'est la part des couvertures sans feu. Toute l'année, 1 feu sur 2 part un jour sans alerte (102 sur 209).
+2. **L'indice reste utile.** Un jour de danger élevé compte 0,39 feu, contre 0,17 en danger moyen
+   et 0,03 en danger faible : monter le seuil ferait rater plus de feux.
+3. **Les feux non couverts partent surtout au printemps.** Près de la moitié des feux sous le seuil partent de mars à mai
+   (46 sur 102), contre 10 % des feux couverts. À danger égal, les vacances ne changent rien.
+4. **Mais pas chaque année.** Abaisser le seuil chaque printemps couvrirait 24 feux de plus, dont 22 en 2021 et 2025 ;
+   les quatre autres années, 59 jours d'alerte pour 2 feux.
+5. **Dans les 5 communes prioritaires de Q1**, le seuil se comporte comme sur tout le département :
+   63 feux couverts sur 127 (50 %), et 6 grands feux (1 ha ou plus) sur 7.
+"""
+)
+
+carte_recommandation.markdown("**:material/recommend: Recommandation au SDIS 77**")
+carte_recommandation.markdown(
+    """
+1. **Garder le seuil de 21,3 toute l'année.** C'est le meilleur compromis entre couvertures sans feu
+   et feux non couverts : aucune autre règle testée ne fait mieux (score F1 de 0,364).
+2. **Ouvrir une vigilance de printemps.** Dès que 3 feux sont partis de mars à mai un jour d'IFM entre 11,2 et 21,3,
+   déclencher l'alerte dès 11,2 jusqu'au 31 mai. Sur 2020-2025 : 15 feux couverts en plus pour 34 jours d'alerte,
+   soit 2,3 jours par feu, et aucun jour ajouté les années calmes.
+3. **Cibler les 5 communes prioritaires** (Q1) : Fontainebleau, Nemours, Le Vaudoué, Arbonne-la-Forêt, Larchant.
+4. **Mesurer chaque année** les jours d'alerte sans feu, les feux par danger faible et les feux de printemps
+   sous le seuil. Un écart de plus de 32 points d'un été à l'autre est un vrai changement ; en dessous, ce peut être le hasard.
+"""
+)
+carte_recommandation.caption(
+    "Limites : le seuil de 3 feux a été choisi sur les années qui servent à le juger, à vérifier sur les suivantes ; "
+    "le coût d'un jour d'alerte et la valeur d'un feu évité sont à demander au SDIS 77."
+)
+
 st.caption(
     "Indice de danger : IFM Copernicus, maximum des mailles du département. Classes de danger de l'EFFIS. "
     "Période 2020-2025 : les classes les plus hautes reposent sur peu de jours. "
