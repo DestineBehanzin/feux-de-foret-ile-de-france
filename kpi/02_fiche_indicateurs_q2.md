@@ -1,7 +1,7 @@
 ## Q2 - Fiches d'indicateurs
 
 **Question analytique :** quel seuil IFM retenir pour le dispositif préventif renforcé en Seine-et-Marne sans imposer une alerte quasi permanente ?  
-**Objectif associé :** retenir le seuil IFM de **21,3** comme référence commune du dispositif renforcé, analyser les feux d'au moins 1 hectare situés sous ce seuil et documenter la charge d'activation, sans publier à ce stade les résultats numériques obtenus.  
+**Objectif associé :** retenir le seuil IFM de **21,3** comme référence commune du dispositif renforcé, analyser les feux d'au moins 1 hectare situés sous ce seuil et documenter la charge d'activation, avec publication des résultats validés et des KPI principaux mesurant les cas extrêmes.  
 **Période de référence :** 2020-2025.  
 **Renvois :** les choix méthodologiques sont consignés dans [decision_q2.md](decision_q2.md), le plan causal dans [03_attributions_q2.md](03_attributions_q2.md) et les définitions dans [glossaire_q2.md](glossaire_q2.md).
 
@@ -16,7 +16,7 @@
 
 > **Décision méthodologique :** les KPI ne sont plus calculés séparément après filtrage préalable des feux dans chaque classe EFFIS. Cette ancienne méthode produisait mécaniquement 100 % de couverture à la borne inférieure de la classe. Le seuil par classe est également écarté car les classes faibles conduiraient à une alerte très fréquente, coûteuse humainement et financièrement, et parce que les feux de plus de 1 hectare sont trop peu nombreux par classe pour construire des profils robustes.
 
-> **Publication des résultats :** cette fiche définit les indicateurs au seuil 21,3, mais n'inscrit pas encore leurs valeurs numériques finales.
+> **Publication des résultats :** les résultats validés au seuil 21,3 sont de **4 feux couverts sur 7 (57,1 %)**, **3 feux sous le seuil (42,9 %)** et **97,8 % de couvertures sans feu**.
 
 ### Indicateur 1 - Part des feux d'au moins 1 ha couverts par le seuil 21,3
 
@@ -24,7 +24,7 @@
 
 Mesurer la couverture historique théorique obtenue en appliquant un seuil IFM commun de 21,3 à tous les feux du périmètre filtré.
 
-Cet indicateur ne mesure ni l'extinction, ni la maîtrise, ni l'évitement d'un feu.
+Cet indicateur ne mesure ni l'extinction, ni la maîtrise, ni l'évitement d'un feu. **Résultat validé : 4 feux couverts sur 7, soit 57,1 %.**
 
 #### 2. Formule
 
@@ -69,7 +69,7 @@ Lignes utilisables = feux avec date, surface et IFM exploitables
                      feux >= 1 ha du périmètre
 ```
 
-La valeur de complétude doit être calculée avant publication. Aucun résultat numérique final au seuil 21,3 n'est inscrit dans cette fiche.
+La valeur de complétude doit être suivie avec l'effectif. Sur le périmètre validé, **7 feux sont analysés**, dont **4 couverts (57,1 %) et 3 sous le seuil (42,9 %)**.
 
 #### 7. Proxy et biais
 
@@ -110,7 +110,7 @@ Le terme « couvert » est un proxy : il signifie que l'IFM atteint 21,3 le jour
 
 #### 1. Question et objectif
 
-Donner le volume concret de feux étendus associé à la part couverte au seuil 21,3.
+Donner le volume concret de feux étendus associé à la part couverte au seuil 21,3. **Résultat validé : 4 feux couverts sur 7.**
 
 #### 2. Formule
 
@@ -170,7 +170,7 @@ Responsable data/KPI ; relecture SDIS 77.
 
 #### 1. Question et objectif
 
-Identifier les feux étendus qui ne seraient pas couverts par le déclenchement au seuil 21,3.
+Identifier les feux étendus qui ne seraient pas couverts par le déclenchement au seuil 21,3. **Résultat validé : 3 feux sur 7, soit 42,9 %.**
 
 #### 2. Formule
 
@@ -234,7 +234,7 @@ Responsable data/KPI ; qualification métier par le SDIS 77.
 
 #### 1. Question et objectif
 
-Mesurer la charge préventive potentielle du seuil 21,3 sans qualifier ces journées de « fausses alertes ».
+Mesurer la charge préventive potentielle du seuil 21,3 sans qualifier ces journées de « fausses alertes ». **Résultat validé : 97,8 % de couvertures sans feu.**
 
 #### 2. Formule
 

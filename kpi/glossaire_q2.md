@@ -1,6 +1,6 @@
 ## Q2 - Glossaire KPI
 
-Les définitions ci-dessous correspondent à la décision méthodologique actuelle de Q2. Le seuil recommandé pour le dispositif renforcé est **IFM 21,3**. Les résultats numériques obtenus avec ce seuil ne sont pas encore inscrits dans les documents.
+Les définitions ci-dessous correspondent à la décision méthodologique actuelle de Q2. Le seuil recommandé pour le dispositif renforcé est **IFM 21,3**. Sur le périmètre étudié, il couvre **4 feux sur 7 (57,1 %)** ; **3 feux sur 7 (42,9 %)** restent sous le seuil et la **part des activations sans feu atteint 97,8 %**.
 
 | Terme | Définition retenue pour Q2 | Source / statut |
 |---|---|---|
@@ -25,8 +25,8 @@ Les définitions ci-dessous correspondent à la décision méthodologique actuel
 | **Jour d'activation** | Jour où l'IFM atteint ou dépasse le seuil étudié. Pour la recommandation, le seuil de référence est 21,3. | Choix du projet |
 | **Couverture sans feu** | Jour où le seuil est atteint sans feu d'au moins 1 hectare observé dans le même périmètre. Ce n'est pas nécessairement une fausse alerte. | Choix du projet |
 | **Niveau de dispositif préventif renforcé** | Ensemble de moyens supplémentaires à définir avec le SDIS 77. Le projet recommande un seuil de référence de 21,3, mais ne fixe pas encore le contenu opérationnel de ce niveau. | À valider avec le SDIS 77 |
-| **Part des feux couverts** | Nombre de feux couverts divisé par le nombre de feux avec IFM exploitable, multiplié par 100. Aucune valeur numérique finale au seuil 21,3 n'est encore publiée. | Choix du projet |
-| **Part des couvertures sans feu** | Nombre de jours où le seuil est atteint sans feu observé, divisé par tous les jours où le seuil est atteint. Aucune valeur numérique finale au seuil 21,3 n'est encore publiée. | Choix du projet |
+| **Part des feux couverts** | Nombre de feux couverts divisé par le nombre de feux avec IFM exploitable, multiplié par 100. Résultat au seuil 21,3 : **4 sur 7, soit 57,1 %**. | Choix du projet ; résultat validé |
+| **Part des couvertures sans feu** | Nombre de jours où le seuil est atteint sans feu observé, divisé par tous les jours où le seuil est atteint. Résultat au seuil 21,3 : **97,8 %**. | Choix du projet ; résultat validé |
 | **Périmètre** | Ensemble des données retenues après application du territoire, des années, des mois et de la surface minimale. | Choix du projet |
 | **Proxy** | Variable utilisée lorsqu'une caractéristique n'est pas directement disponible ; son biais doit être documenté. | Cours KPI |
 | **Référence** | Historique 2020-2025 utilisé pour analyser le seuil, à saison et périmètre constants. | Choix du projet |
@@ -36,4 +36,8 @@ Les définitions ci-dessous correspondent à la décision méthodologique actuel
 | **Seuil par classe** | Approche abandonnée à ce stade, car elle conduirait à des alertes très fréquentes dans les classes basses et nécessiterait des caractéristiques territoriales non suffisamment documentées. | Décision Q2-D07 |
 | **Seuil manuel** | Valeur alternative testée dans une page de sensibilité. Il ne remplace pas la recommandation principale de 21,3. | Analyse secondaire |
 | **Surface parcourue** | Surface finale renseignée pour un feu, exprimée en hectares. | BDIFF |
+| **Part des feux de plus de 1 hectare couverts** | Nombre de feux de plus de 1 hectare couverts par le seuil, divisé par le nombre total de feux de plus de 1 hectare avec IFM exploitable. KPI principal des cas extrêmes. Résultat : **4 sur 7, soit 57,1 %**. | KPI principal Q2 ; résultat validé |
+| **Part de la surface cumulée associée aux feux couverts** | Somme des surfaces des feux couverts divisée par la surface cumulée de tous les feux analysés. Vérifie si le seuil couvre les événements les plus importants sans l'interpréter comme des hectares sauvés. | KPI principal des cas extrêmes |
+| **Surface maximale couverte** | Surface du feu couvert le plus étendu. Le seuil couvre notamment des feux proches de **3 et 5 hectares**. | KPI principal des cas extrêmes |
+| **Écart au seuil des feux non couverts** | Différence entre 21,3 et l'IFM du feu non couvert. Les trois feux concernés se situent entre **4,8 et 16 points** sous le seuil. | Garde-fou Q2 ; résultat validé |
 | **Taux de fausses alertes** | Terme abandonné, remplacé par « part des couvertures sans feu ». | Décision Q2-D11 |

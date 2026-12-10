@@ -14,7 +14,7 @@ Le seuil de 21,3 devra, lorsque les données seront suffisantes, être complét�
 
 **Part des feux d'au moins 1 hectare couverts par le seuil**, définie dans [02_fiche_indicateurs_q2.md](02_fiche_indicateurs_q2.md).
 
-Le présent plan ne publie pas encore les résultats numériques obtenus avec le seuil de 21,3. Il décrit la méthode qui devra être appliquée après validation des calculs et du choix métier.
+Les résultats validés sont de **4 feux couverts sur 7 (57,1 %)**, **3 feux non couverts sur 7 (42,9 %)** et **97,8 % d'activations sans feu**. Les KPI principaux de cas extrêmes complètent cette mesure.
 
 #### Variation attendue
 
@@ -34,6 +34,28 @@ Si les données opérationnelles le permettent, les effets suivis seront :
 - **Référence :** historique 2020-2025, mêmes mois, même territoire et seuil fixe de 21,3.
 - **Bruit :** variation annuelle des KPI à calculer avant le déploiement. Si l'effectif est insuffisant, le bruit est déclaré non estimable et l'analyse est regroupée à une échelle plus large.
 - **Précaution :** le faible nombre de feux de plus de 1 hectare par classe empêche de construire des groupes d'analyse robustes propres à chaque classe EFFIS.
+
+### Résultats au seuil de 21,3 et recommandation finale
+
+Il est recommandé de retenir un seuil IFM de **21,3** pour déclencher le dispositif préventif renforcé dans les communes prioritaires identifiées en Q1, en particulier pour anticiper les feux de plus de 1 hectare.
+
+Sur les **7 feux analysés**, le seuil en couvre **4, soit 57,1 %**, dont les feux ayant parcouru les surfaces les plus importantes, notamment ceux proches de **3 et 5 hectares**. Les feux couverts représentent également la majorité de la surface cumulée parcourue dans le périmètre étudié.
+
+Cependant, **3 feux sur 7, soit 42,9 %**, ne sont pas couverts. Ils sont tous localisés à **Fontainebleau**, surviennent en **mars, juillet et septembre**, parcourent entre **1 et 1,5 hectare** et présentent un IFM compris entre **5,3 et 16,5**, soit entre **4,8 et 16 points** sous le seuil.
+
+Le seuil génère **97,8 % d'activations sans feu observé**. Il est donc recommandé de l'associer à des critères complémentaires dans les communes prioritaires : période de l'année, historique communal des départs de feu et conditions météorologiques disponibles.
+
+Avant sa généralisation, la même évaluation doit être reproduite sur **tous les feux des communes prioritaires, indépendamment de leur surface parcourue**. Le maintien du seuil pourrait être conditionné à un objectif minimal de **60 % de feux couverts**, tout en cherchant à réduire la part d'activations sans feu, actuellement proche de **98 %**.
+
+#### KPI principaux pour mesurer les cas extrêmes
+
+- **Part des feux de plus de 1 hectare couverts** : **4 sur 7, soit 57,1 %** ;
+- **Part des feux de plus de 1 hectare non couverts** : **3 sur 7, soit 42,9 %** ;
+- **Part de la surface cumulée associée aux feux couverts** : vérifie si le seuil couvre les événements les plus importants en surface ;
+- **Surface maximale couverte** : le seuil couvre notamment les feux proches de **3 et 5 hectares** ;
+- **Surface des feux non couverts** : entre **1 et 1,5 hectare** ;
+- **Écart au seuil des feux non couverts** : entre **4,8 et 16 points d'IFM** ;
+- **Part des activations sans feu** : **97,8 %**, garde-fou de soutenabilité opérationnelle.
 
 ### 2. Explications possibles d'une variation
 
@@ -136,7 +158,7 @@ La raison principale de l'abandon du dispositif par classe est précisément le 
 ### 7. Limites
 
 - Le plan ne prouve pas qu'un feu individuel a été évité.
-- Les résultats numériques au seuil 21,3 ne sont pas encore inscrits dans ce document.
+- Les résultats sont établis sur un faible effectif de **7 feux** et doivent être confirmés sur un périmètre plus large.
 - La rareté des feux d'au moins 1 hectare peut imposer plusieurs années d'observation.
 - Le faible effectif par classe ne permet pas de définir un dispositif robuste propre à chaque classe EFFIS.
 - La population exposée et les caractéristiques territoriales nécessitent encore des définitions et des sources stabilisées.
