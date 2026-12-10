@@ -5,7 +5,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 from db import requete
-from style import appliquer_theme, bandeau, conclusion, entonnoir, navigation, titre_filtres
+from style import (appliquer_theme, bandeau, conclusion, entonnoir, navigation, titre_filtres,
+                   vers_recommandation)
 
 MOIS = {
     1: "janvier",
@@ -414,6 +415,7 @@ with onglets[0]:
             les communes prioritaires, sous réserve d'une validation élargie. Il couvre
             <strong>{afficher_taux(taux_feux_plus_1ha_couverts)}</strong> des feux de 1 ha ou plus,
             et <strong>{afficher_taux(part_surface_couverte)}</strong> de la surface totale brûlée par les feux analysés.
+            Les jours d'alerte, le renfort va d'abord dans les 5 communes prioritaires, avec les moyens actuels.
             """,
             "Recommandation",
         )
@@ -1069,5 +1071,10 @@ with onglets[3]:
             "Aucun modèle Statsmodels n'est utilisé, car les effectifs de feux de 1 ha ou plus "
             "sont trop faibles pour une analyse multivariée robuste."
         )
+
+vers_recommandation(
+    "Cette analyse dit quoi faire les jours d'alerte : le renfort va d'abord dans les 5 communes, "
+    "où il aurait été en place pour 6 des 7 feux de 1 hectare ou plus."
+)
 
 navigation("q2")
