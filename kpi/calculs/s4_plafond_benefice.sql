@@ -1,6 +1,7 @@
 -- Plafond du bénéfice de la recommandation de rang 1 (kpi/04_classement_et_roi.md).
 -- Recommandation : dans les communes prioritaires de Q1, alerte dès un IFM de 11,2 pendant les vacances scolaires
 -- (zone C), en plus de l'alerte dès 21,3 toute l'année. Baseline : alerte dès 21,3 toute l'année (journal D40).
+-- Un jour de confinement ne compte pas comme un jour de vacances (décision Q1-11).
 -- Seine-et-Marne, 2020-2025 (journal D36). IFM du jour sur la maille de la commune.
 -- Couches lues : marts.fait_feux, marts.dim_commune, staging.stg_ifm, staging.stg_vacances_scolaires (printemps 2021 corrigé, journal D42).
 -- Lancement : psql -d warehouse -f kpi/calculs/s4_plafond_benefice.sql
@@ -17,7 +18,7 @@ prioritaires as (
     having count(*) filter (where feux >= 2) >= 2
 ),
 vacances as (
-    select jour, vacances_zone_c as zone_c
+    select jour, vacances_zone_c and not (confinement or sorties_limitees_10_km) as zone_c
     from staging.stg_vacances_scolaires
 ),
 jours as (
