@@ -9,8 +9,8 @@ Question du groupe : Q1 (spécification, section 2).
 | Étape | Pour Q1 |
 |---|---|
 | Hypothèse stratégique | Le SDIS 77 cherche un seuil et des zones qui concentrent le dispositif renforcé sur les jours et les lieux à risque réel, sans dépasser son budget ([diagnostic](diagnostic-et-objectifs-retenus.md)) |
-| Question analytique | Quelle part des feux du 77 part dans les communes les plus touchées, et pour quelles causes ? |
-| Décision que la réponse nourrit | Dans quelles communes placer en priorité la prévention et la surveillance |
+| Question analytique | Quelle part des feux du 77 part dans les communes les plus touchées, pour quelles causes, et à quels moments ? |
+| Décision que la réponse nourrit | Dans quelles communes et à quels moments placer en priorité la prévention et la surveillance |
 | Enjeu | Le budget ne permet pas de renforcer le dispositif sur tout le département |
 | Objectif | Réduire les départs de feu d'origine humaine là où ils sont les plus nombreux, sans déplacer le problème |
 
@@ -40,15 +40,15 @@ Hypothèse : les départs de feu du 77 sont surtout d'origine humaine et se conc
 
 | Critère | Contenu |
 |---|---|
-| Spécifique | Les départs de feu d'origine humaine, dans les communes prioritaires du 77 (celles qui concentrent la moitié des feux) |
-| Mesurable | Nombre de feux par an dans ces communes (BDIFF : `Code INSEE`, `Nature`) |
+| Spécifique | Les départs de feu d'origine humaine, dans les communes prioritaires du 77 (celles qui ont au moins 2 feux dans l'année, au moins 2 années sur 2020-2025) |
+| Mesurable | Nombre de feux par an dans ces communes, tous les feux comptés (proxy, décision Q1-1) ; BDIFF : `Code INSEE` |
 | Atteignable | [b] est fixé avec le SDIS une fois [a] connu, pas avant |
 | Réaliste | La condition « sans hausse dans les autres communes » empêche de déplacer le problème |
 | Temporel | Fin de l'été 2027 |
 
 ## Situation de référence
 
-[a] = nombre moyen de feux d'origine humaine par an dans les communes prioritaires, sur 2020-2025 : **à mesurer**.
+[a] = **21,2 feux par an** dans les communes prioritaires (127 feux sur 2020-2025), mesuré le 09/12/2026. Tous les feux sont comptés, cause connue ou non : c'est le proxy des feux d'origine humaine, expliqué dans la fiche Q1 (`02_fiches_indicateurs.md`).
 
 Indication 2025 : 24 feux à Fontainebleau, dont 12 de cause connue, toutes humaines.
 
@@ -59,4 +59,4 @@ Peut-on atteindre l'objectif sans faire avancer la stratégie ? Oui, si les feux
 ## Limites
 
 - La cause est inconnue pour 30 feux sur 55 en 2025 : la part des causes humaines est calculée sur les causes connues seulement.
-- La liste des communes prioritaires dépend du calcul sur 2020-2025. Elle n'est pas encore fixée.
+- La liste des communes prioritaires dépend du suivi sur 2020-2025. Elle est fixée : Fontainebleau, Nemours, Le Vaudoué, Arbonne-la-Forêt et Larchant (décision Q1-2).
