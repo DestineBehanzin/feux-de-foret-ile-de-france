@@ -8,7 +8,7 @@ import streamlit as st
 
 from db import requete
 from style import (CLASSES_DANGER, COULEUR_AUTRES, COULEURS_DANGER, appliquer_theme, bandeau, conclusion, entonnoir,
-                   navigation, titre_filtres)
+                   navigation, titre_filtres, vers_recommandation)
 
 st.set_page_config(page_title="Q3 · Le seuil convient-il", layout="wide")
 appliquer_theme("q3")
@@ -234,12 +234,13 @@ with onglet_retenu:
     carte_recommandation.markdown("#### Recommandation au SDIS 77")
     carte_recommandation.markdown(
         """
-    1. **Garder le seuil de 21,3 toute l'année.** C'est le meilleur compromis entre couvertures sans feu
-       et feux non couverts : aucune autre règle testée ne fait mieux (score F1 de 0,364).
-    2. **Ouvrir une vigilance de printemps.** Dès que 3 feux sont partis de mars à mai un jour d'IFM entre 11,2 et 21,3,
-       déclencher l'alerte dès 11,2 jusqu'au 31 mai. Sur 2020-2025 : 15 feux couverts en plus pour 34 jours d'alerte,
-       soit 2,3 jours par feu, et aucun jour ajouté les années calmes.
-    3. **Cibler les 5 communes prioritaires** (Q1) : Fontainebleau, Nemours, Le Vaudoué, Arbonne-la-Forêt, Larchant.
+    1. **Garder le seuil de 21,3 toute l'année, sans jour d'alerte en plus.** C'est le meilleur compromis entre
+       couvertures sans feu et feux non couverts : aucune autre règle testée ne fait mieux (score F1 de 0,364).
+    2. **Les jours d'alerte, placer les moyens d'abord dans les 5 communes prioritaires** : Fontainebleau, Nemours,
+       Le Vaudoué, Arbonne-la-Forêt, Larchant. Le seuil y couvre 6 grands feux (1 ha ou plus) sur 7.
+    3. **Seul petit ajout : une vigilance de printemps.** Dès que 3 feux sont partis de mars à mai un jour d'IFM entre
+       11,2 et 21,3, déclencher l'alerte dès 11,2 jusqu'au 31 mai. Sur 2020-2025 : 15 feux couverts en plus pour 34 jours
+       d'alerte, soit 2,3 jours par feu, et aucun jour ajouté les années calmes.
     4. **Mesurer chaque année** les jours d'alerte sans feu, les feux par danger faible et les feux de printemps
        sous le seuil. Un écart de plus de 32 points d'un été à l'autre est un vrai changement ; en dessous, ce peut être le hasard.
     """
@@ -254,6 +255,10 @@ with onglet_retenu:
         "Période 2020-2025 : les classes les plus hautes reposent sur peu de jours. "
         "Feux de 1 ha ou plus : borne proposée en D41. "
         "Communes prioritaires : au moins 2 feux dans l'année, au moins 2 années (Q1-2)."
+    )
+
+    vers_recommandation(
+        "Cette analyse dit quand : l'alerte reste à 21,3, et on ne l'avance qu'au printemps, quand elle rate des feux."
     )
 
 navigation("q3")
