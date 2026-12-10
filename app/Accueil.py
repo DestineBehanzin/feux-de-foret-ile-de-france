@@ -5,35 +5,43 @@ Lancement : streamlit run app/Accueil.py
 import streamlit as st
 
 from db import requete
-from style import PAGES, appliquer_theme, bandeau, entonnoir, navigation
+from style import PAGES, PHRASE_FINALE, SOUS_PHRASE, appliquer_theme, bandeau, entonnoir, navigation
 
 st.set_page_config(page_title="Feux de forêt — SDIS 77", layout="wide")
 appliquer_theme("accueil")
 
 bandeau(
-    "Aide à la décision pour le SDIS 77 · saison 2027 · données 2020-2025",
-    "Feux de forêt en Seine-et-Marne",
-    "Le SDIS 77 prépare la saison des feux 2027 avec un budget qui ne permet pas de renforcer "
-    "le dispositif partout et tout l'été. Cette application répond aux trois questions retenues "
-    "(menu de gauche) :",
+    "Notre recommandation au SDIS 77 · saison 2027 · données 2020-2025",
+    PHRASE_FINALE,
+    f"{SOUS_PHRASE} Le budget 2027 ne permet pas de renforcer le dispositif partout et tout l'été : "
+    "les trois analyses ci-dessous disent où, quand et comment placer les moyens actuels.",
 )
 
-# Les trois questions, dans l'ordre de lecture de l'entonnoir : Q1, puis Q3, puis Q2.
-QUESTIONS = [
-    ("q1", "Q1", "Où faut-il concentrer nos moyens pour lutter au mieux contre les départs de feu ?"),
-    ("q3", "Q3", "Un seuil donné convient-il (alertes sans feu, feux partis par danger bas) ?"),
-    ("q2", "Q2", "À partir de quel niveau de danger devons-nous déclencher le dispositif renforcé ?"),
+# Les trois analyses, dans l'ordre de lecture : chacune apporte une partie de la recommandation.
+ANALYSES = [
+    ("q1", "Où faut-il concentrer nos moyens pour lutter au mieux contre les départs de feu ?",
+     "Ce qu'elle apporte : d'abord Fontainebleau et les 4 autres communes, l'après-midi."),
+    ("q3", "Un seuil donné convient-il (alertes sans feu, feux partis par danger bas) ?",
+     "Ce qu'elle apporte : l'alerte reste à 21,3, avancée seulement au printemps."),
+    ("q2", "À partir de quel niveau de danger devons-nous déclencher le dispositif renforcé ?",
+     "Ce qu'elle apporte : les jours d'alerte, le renfort va d'abord dans ces communes."),
 ]
-for colonne, (cle, numero, question) in zip(st.columns(3), QUESTIONS):
+for colonne, (cle, question, apport) in zip(st.columns(3), ANALYSES):
     with colonne.container(border=True, height="stretch"):
-        st.markdown(f'<div class="question-num">{numero}</div><div class="question-texte">{question}</div>',
+        st.markdown(f'<div class="question-num">{PAGES[cle][1]}</div>'
+                    f'<div class="question-texte">{question}</div>'
+                    f'<div class="question-apport">{apport}</div>',
                     unsafe_allow_html=True)
-        st.page_link(PAGES[cle][0], label=f"Ouvrir {numero}")
+        st.page_link(PAGES[cle][0], label="Ouvrir l'analyse")
 st.markdown(
-    "<style>.question-num{font-size:.78rem;font-weight:800;letter-spacing:.14em;color:#c14e18}"
-    ".question-texte{font-size:1.12rem;font-weight:650;line-height:1.45;margin:.3rem 0 .4rem}</style>",
+    "<style>.question-num{font-size:.78rem;font-weight:800;letter-spacing:.14em;color:#c14e18;"
+    "text-transform:uppercase}"
+    ".question-texte{font-size:1.12rem;font-weight:650;line-height:1.45;margin:.3rem 0 .4rem}"
+    ".question-apport{color:#3d5c41;font-weight:600;line-height:1.5;margin-bottom:.4rem}</style>",
     unsafe_allow_html=True,
 )
+st.write("")
+st.page_link(PAGES["synthese"][0], label="Voir nos recommandations")
 st.write("")
 entonnoir("")
 
