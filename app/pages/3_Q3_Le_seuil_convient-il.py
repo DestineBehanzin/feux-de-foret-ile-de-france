@@ -11,7 +11,7 @@ from style import (CLASSES_DANGER, COULEUR_AUTRES, COULEURS_DANGER, appliquer_th
                    navigation, titre_filtres)
 
 st.set_page_config(page_title="Q3 · Le seuil convient-il", layout="wide")
-appliquer_theme()
+appliquer_theme("q3")
 bandeau(
     "Question 3 · Le seuil convient-il",
     "Q3 · Le seuil de déclenchement convient-il ?",

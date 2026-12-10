@@ -80,7 +80,7 @@ def barres_horizontales(donnees: pd.DataFrame, y: str, x: str, texte: str, titre
 
 # ---------------------------------------------------------------- mise en page
 st.set_page_config(page_title="Q1 · Où concentrer les moyens", layout="wide")
-appliquer_theme()
+appliquer_theme("q1")
 bandeau(
     "Question 1 · Où concentrer les moyens",
     "Où concentrer les moyens en Seine-et-Marne ?",

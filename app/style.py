@@ -185,7 +185,13 @@ h2, h3, h4 {{ color: {FORET}; }}
 [data-testid="stPageLink-NavLink"] p {{ color: {ORANGE_FONCE}; font-weight: 700; }}
 [data-testid="stPageLink-NavLink"]:hover {{ background: {ORANGE}; }}
 [data-testid="stPageLink-NavLink"]:hover p {{ color: #fff; }}
-[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {{ border: none; background: transparent; }}
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {{ border: none; background: transparent;
+  width: 100%; border-radius: 10px; padding: .35rem .7rem; }}
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] p {{ color: #e8efe6; font-weight: 500; }}
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:hover {{ background: #1d3326; }}
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:hover p {{ color: #fff; }}
+.st-key-menu-actif [data-testid="stPageLink-NavLink"] {{ background: #284232 !important; }}
+.st-key-menu-actif [data-testid="stPageLink-NavLink"] p {{ color: #fff !important; font-weight: 750 !important; }}
 
 /* ---------- boutons de navigation ---------- */
 .st-key-navigation {{ border-top: 1px solid #ece4dc; padding-top: 1.2rem; margin-top: 1.5rem; }}
@@ -213,14 +219,20 @@ h2, h3, h4 {{ color: {FORET}; }}
 """
 
 
-def appliquer_theme() -> None:
-    """Feuille de style commune et rappel du projet en haut du menu de gauche."""
+def appliquer_theme(page: str = "") -> None:
+    """Feuille de style commune, rappel du projet et menu de gauche ; `page` : clé de PAGES de la page ouverte."""
     st.markdown(_CSS, unsafe_allow_html=True)
     st.sidebar.markdown(
         '<div class="marque"><div class="nom">Feux de forêt · Seine-et-Marne</div>'
         '<div class="sous">Aide à la décision pour le SDIS 77 · données 2020-2025</div></div>',
         unsafe_allow_html=True,
     )
+    # Menu : les pages dans l'ordre de lecture, avec des noms simples (les fichiers gardent leur nom)
+    for cle in ["accueil", "q1", "q3", "q2", "synthese", "qualite"]:
+        if cle == page:
+            st.sidebar.container(key="menu-actif").page_link(PAGES[cle][0], label=PAGES[cle][1])
+        else:
+            st.sidebar.page_link(PAGES[cle][0], label=PAGES[cle][1])
 
 
 def bandeau(surtitre: str, titre: str, texte: str = "", pastilles: list[str] | None = None) -> None:

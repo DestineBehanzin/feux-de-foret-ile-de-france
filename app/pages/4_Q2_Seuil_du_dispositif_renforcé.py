@@ -156,7 +156,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-appliquer_theme()
+appliquer_theme("q2")
 bandeau(
     "Question 2 · Seuil du dispositif renforcé",
     "Q2 · Résultats du seuil IFM de 21,3 pour le dispositif renforcé",

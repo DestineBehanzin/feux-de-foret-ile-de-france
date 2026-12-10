@@ -8,7 +8,7 @@ from db import requete
 from style import PAGES, appliquer_theme, bandeau, entonnoir, navigation
 
 st.set_page_config(page_title="Feux de forêt — SDIS 77", layout="wide")
-appliquer_theme()
+appliquer_theme("accueil")
 
 bandeau(
     "Aide à la décision pour le SDIS 77 · saison 2027 · données 2020-2025",

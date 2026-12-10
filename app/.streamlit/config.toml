@@ -24,5 +24,9 @@ textColor = "#e8efe6"
 borderColor = "#284232"
 primaryColor = "#f08a4b"
 
+# Le menu de gauche est construit dans style.py (noms simples, sans renommer les fichiers)
+[client]
+showSidebarNavigation = false
+
 [browser]
 gatherUsageStats = false

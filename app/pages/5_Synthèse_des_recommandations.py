@@ -12,7 +12,7 @@ from style import (CHARBON, COULEUR_AUTRES, ORANGE, PAGES, appliquer_theme, band
                    navigation)
 
 st.set_page_config(page_title="Nos recommandations", layout="wide")
-appliquer_theme()
+appliquer_theme("synthese")
 
 st.markdown(
     """

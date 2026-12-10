@@ -5,7 +5,7 @@ from db import requete
 from style import appliquer_theme, bandeau, conclusion, navigation
 
 st.set_page_config(page_title="Qualité des données", layout="wide")
-appliquer_theme()
+appliquer_theme("qualite")
 bandeau(
     "Annexe · Contrôles du pipeline",
     "Qualité des données",
