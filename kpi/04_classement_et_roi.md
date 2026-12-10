@@ -158,3 +158,24 @@ Le plafond de R1 (1,2 feu par an) est bien plus petit que le bruit de Q1-I1 (23 
 - La baseline (21,3) n'est pas le seuil réel du SDIS 77 : les jours ajoutés sont comptés par rapport à un seuil de référence, pas au dispositif actuel.
 - Le plafond repose sur 7 feux : un feu de plus ou de moins le change de 14 %.
 - Le bénéfice porte surtout sur de petits feux : les 7 feux couverts en plus font 0,28 ha au total.
+
+---
+
+## 3. La recommandation finale : une priorisation à budget constant
+
+La commande exclut un budget en hausse : « notre budget ne nous permet pas de renforcer le dispositif sur tout le département pendant tout l'été ». La recommandation finale range donc les actions par priorité : d'abord celles qui déplacent les moyens existants, puis les ajouts, du moins cher au plus cher (décision S4-6). Le classement des objectifs (section 1) et le ROI de R1 (section 2) ne changent pas.
+
+L'alerte dit quand mobiliser ; Q1 dit où et à quelle heure. Les jours d'alerte passent surtout sans feu (165 sur 235 l'été, diagnostic ; 97,8 % sans feu de 1 ha ou plus dans les communes prioritaires, Q2) : le renfort ne s'étale pas sur tout le département, il va d'abord là où les feux partent. Le seuil de 21,3 est gardé (Q3-12) ; il n'est avancé que là où il rate des feux.
+
+| Priorité | Action | Ce qui la fonde | Moyens | Statut |
+|---|---|---|---|---|
+| 1 | Patrouilles d'abord dans les 5 communes prioritaires, d'abord à Fontainebleau, puis Nemours, Le Vaudoué, Arbonne-la-Forêt et Larchant | 60,8 % des feux du 77 ; Fontainebleau : 101 des 209 feux, Nemours 11, Le Vaudoué 7, Arbonne-la-Forêt 4, Larchant 4 (`marts.fait_feux`) | Mêmes moyens, déplacés | Établi |
+| 2 | Patrouilles l'après-midi, de 13 h à 17 h (R2) | 46 feux sur 100 de ces communes partent entre 13 h et 17 h, contre 33 ailleurs | Mêmes moyens, à d'autres heures | Établi |
+| 3 | Dès 21,3, le renfort va d'abord dans ces communes (Q2-D05, R4) | 6 des 7 feux de 1 ha ou plus couverts ; repères complémentaires de Q2 : période de l'année, historique de la commune | Mêmes moyens, mieux placés | Établi pour la couverture ; le gain de la concentration n'est pas chiffré |
+| 4 | Prévention vers les particuliers (R3) | 46 des 59 causes connues | Peu de moyens, non chiffré | Établi, sur la moitié des feux (cause connue) |
+| 5 | Vigilance de printemps (Q3-13) | 15 feux couverts en plus pour 34 jours d'alerte en six ans, soit 2,3 jours par feu ; aucun jour ajouté les années calmes ([05_roi_q3.md](05_roi_q3.md)) | Petit ajout : 5,7 jours d'alerte par an en moyenne | Établi |
+| 6 | R1, seulement si le budget le permet | 70 feux sur 127 au lieu de 63, pour 94 jours d'alerte ajoutés en six ans, soit environ 13 jours par feu gagné (94 ÷ 7) ; 88 de ces jours sans feu | Ajout le plus cher : 15,7 jours d'alerte et 62,7 jours de patrouille par an | Établi ; vaut son coût seulement si un feu évité vaut plus d'environ 54 jours de patrouille (S4-4) |
+
+**Ce qui reste à obtenir du SDIS 77** : où et quand le dispositif est déployé aujourd'hui, pour vérifier que la nouvelle répartition tient dans le budget ; puis le coût d'un jour de patrouille (S4-3), pour décider des priorités 5 et 6.
+
+**Limite** : la vigilance de printemps et R1 se recoupent pendant les vacances de printemps ; leur effet combiné n'est pas calculé.
