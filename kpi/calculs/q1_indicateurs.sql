@@ -104,7 +104,28 @@ join par_commune c on c.annees >= s.annees_demandees
 group by s.annees_demandees
 order by 1;
 
--- 6. Q1-S2 : feux par cause, communes prioritaires et autres communes, puis par commune (15 premières)
+-- 6. Q1-S2 : part de l'imprudence d'un particulier dans les causes connues, communes prioritaires et autres
+--    communes, par année et sur 2020-2025 ; puis, en contexte, le détail des causes et les 15 premières communes
+with par_commune_annee as (
+    select code_insee, annee, count(*) as feux
+    from marts.fait_feux where code_departement = '77'
+    group by code_insee, annee
+),
+prioritaires as (
+    select code_insee from par_commune_annee
+    group by code_insee
+    having count(*) filter (where feux >= 2) >= 2
+)
+select case when code_insee in (select code_insee from prioritaires) then 'communes prioritaires' else 'autres communes' end as groupe,
+       annee,
+       count(nature)                                                as cause_connue,
+       count(*) filter (where nature = 'Involontaire (particulier)') as involontaire_particulier,
+       round(100.0 * count(*) filter (where nature = 'Involontaire (particulier)') / nullif(count(nature), 0), 1) as q1_s2_pct
+from marts.fait_feux
+where code_departement = '77'
+group by 1, rollup(annee)
+order by 1 desc, 2;
+
 with par_commune_annee as (
     select code_insee, annee, count(*) as feux
     from marts.fait_feux where code_departement = '77'

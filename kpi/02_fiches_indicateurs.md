@@ -198,7 +198,7 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 | KPI secondaire | **Q1-S1 · Part des feux du 77 dans les communes prioritaires** | Enlève l'effet de la météo (une année humide fait baisser tout le 77) et dit si la liste est encore la bonne |
 | Contexte (noté, pas piloté) | Part des feux des communes prioritaires partis l'été, de juin à septembre | Dit à quelle période la prévention compte le plus dans ces communes (journal D43) ; il ne change pas la liste des communes |
 | Contexte (noté, pas piloté) | Feux de 1 ha ou plus, dans les communes prioritaires et dans le 77, lus sur 2020-2025 | 0 à 3 par an dans les communes prioritaires : trop peu pour un suivi annuel. Le jugement du dispositif sur ces feux relève de Q2 et Q3, pas de Q1 (D41) |
-| KPI secondaire | **Q1-S2 · Feux par cause, communes prioritaires et autres communes** | Dit quelle prévention mener : les causes connues sont toutes humaines, la cause la plus fréquente indique qui viser |
+| KPI secondaire | **Q1-S2 · Part de l'imprudence d'un particulier dans les causes connues des communes prioritaires** | Dit qui viser : 78 % des causes connues de ces communes, contre 36 % ailleurs. C'est le cadre « Qui » de la page Streamlit Q1 |
 | KPI secondaire | **Q1-S3 · Population des communes touchées par un feu** | Les causes étant humaines, dit où une action vers les habitants touche le plus de monde |
 | KPI secondaire | **Q1-S4 · Part des feux des communes prioritaires partis un jour sans alerte** | Dit si l'alerte actuelle (IFM d'au moins 21,3 sur la maille de la commune, journal D40) arrive les jours où les feux partent ; c'est la base de la recommandation de rang 1 (`04_classement_et_roi.md`) |
 | **Garde-fou** (volume) | Nombre de feux de cause connue, affiché à côté de Q1-S2 | Avec peu de causes connues, la répartition par cause ne se lit pas |
@@ -268,17 +268,17 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 
 ### Q1-S2, Q1-S3, Q1-S4 · Causes, population, feux partis sans alerte (KPI secondaires)
 
-| Élément | Q1-S2 · Feux par cause | Q1-S3 · Population des communes touchées | Q1-S4 · Feux partis un jour sans alerte |
+| Élément | Q1-S2 · Part de l'imprudence d'un particulier | Q1-S3 · Population des communes touchées | Q1-S4 · Feux partis un jour sans alerte |
 |---|---|---|---|
-| Formule | Feux par valeur de `nature`, pour les communes prioritaires et pour les autres communes, sur 2020-2025 | Communes du 77 avec au moins un feu sur 2020-2025, classées par population ; feux et feux de cause connue à côté. Pour les communes d'au moins 3 feux : feux pour 10 000 habitants sur 2020-2025 (en dessous de 3 feux, un taux varie au hasard) | Feux des communes prioritaires dont l'IFM du jour, sur la maille de la commune, est sous 21,3, divisés par les feux de ces communes ; par an et sur 2020-2025 |
+| Formule | Feux des communes prioritaires de cause « Involontaire (particulier) », divisés par leurs feux de cause connue ; par an et sur 2020-2025. Même calcul pour les autres communes, en comparaison | Communes du 77 avec au moins un feu sur 2020-2025, classées par population ; feux et feux de cause connue à côté. Pour les communes d'au moins 3 feux : feux pour 10 000 habitants sur 2020-2025 (en dessous de 3 feux, un taux varie au hasard) | Feux des communes prioritaires dont l'IFM du jour, sur la maille de la commune, est sous 21,3, divisés par les feux de ces communes ; par an et sur 2020-2025 |
 | Source et champs | `marts.fait_feux` : `code_insee`, `nature` | `marts.dim_commune` : `population` (Admin Express, recensement au 01/01/2023, 2022 pour quelques communes) ; `marts.fait_feux` | `marts.fait_feux` : `code_insee`, `annee`, `ifm_jour` (IFM Copernicus du jour de l'alerte, maille de la commune) |
-| Lignes utilisables | 98 feux sur 209 ont une cause (46,9 %) | 507 communes sur 507 ont une population | 209 feux sur 209 ont un `ifm_jour` (test `not_null` du pipeline) |
-| Décision éclairée | Cause la plus fréquente dans les communes prioritaires : orienter la prévention vers ce public | Communes les plus peuplées parmi celles touchées : y placer les actions d'information des habitants | Une part élevée dit que l'alerte arrive trop tard pour ces communes : avancer leur déclenchement (recommandation R1) |
+| Lignes utilisables | 59 feux sur 127 des communes prioritaires ont une cause (46,5 %) ; 98 sur 209 dans le 77 | 507 communes sur 507 ont une population | 209 feux sur 209 ont un `ifm_jour` (test `not_null` du pipeline) |
+| Décision éclairée | Une part élevée : orienter la prévention des communes prioritaires vers les particuliers | Communes les plus peuplées parmi celles touchées : y placer les actions d'information des habitants | Une part élevée dit que l'alerte arrive trop tard pour ces communes : avancer leur déclenchement (recommandation R1) |
 | Limite | Plus de la moitié des feux n'ont pas de cause. La spécification (section 7) publie la cause au niveau du département seulement : le détail se limite aux deux groupes de communes | La population résidente ne compte pas les personnes venues d'autres communes | Un feu couvert par l'alerte n'est pas un feu évité. L'alerte est lue sur la maille de la commune, pas sur l'IFM du département utilisé par Q3 (D39) |
 
 Calcul : requêtes 6 à 8 de [`calculs/q1_indicateurs.sql`](calculs/q1_indicateurs.sql).
 
-**Q1-S2, causes (2020-2025)**
+**Q1-S2, détail des causes (2020-2025, contexte)**
 
 | Cause | Communes prioritaires | Autres communes | 77 |
 |---|---|---|---|
@@ -289,7 +289,7 @@ Calcul : requêtes 6 à 8 de [`calculs/q1_indicateurs.sql`](calculs/q1_indicateu
 | Non renseignée | 68 | 43 | 111 |
 | **Cause connue** | **59 sur 127** | **39 sur 82** | **98 sur 209** |
 
-**Établi** : dans les communes prioritaires, 46 des 59 causes connues sont « Involontaire (particulier) ». Dans les autres communes, les causes connues sont plus partagées : 14 « particulier » et 15 « travaux » sur 39.
+**Établi** : dans les communes prioritaires, 46 des 59 causes connues sont « Involontaire (particulier) », soit 78 %. Dans les autres communes, les causes connues sont plus partagées : 14 « particulier » (36 %) et 15 « travaux » sur 39.
 
 **Q1-S3, population** : les communes les plus peuplées parmi les 64 touchées n'ont eu qu'un ou deux feux, sans cause connue pour la plupart (Pontault-Combault, 39 096 habitants, 1 feu). Fontainebleau est 7e (15 583 habitants, 101 feux) et Nemours 10e (12 889 habitants, 11 feux). Les trois autres communes prioritaires sont petites : Arbonne-la-Forêt 37e (1 021 habitants, 4 feux), Le Vaudoué 42e (731 habitants, 7 feux), Larchant 43e (730 habitants, 4 feux).
 
@@ -357,7 +357,7 @@ Rapporté aux habitants (communes d'au moins 3 feux), les taux les plus hauts so
 
 | Indicateur | Valeurs par année (2020 à 2025) | Référence 2020-2025 | Bruit | Seuil d'alerte | Décision |
 |---|---|---|---|---|---|
-| Q1-S2 · Causes | Causes connues dans les communes prioritaires : 23, 11, 6, 1, 3, 15 | 46 « particulier » sur 59 causes connues (78 %) | **Non estimable** : moins de 10 causes connues en 2022, 2023 et 2024 | Non fixé | Lire la répartition sur plusieurs années, avec le nombre de causes connues (garde-fou de volume) |
+| Q1-S2 · Part de l'imprudence d'un particulier | 87,0 % (23 causes connues) ; 72,7 % (11) ; 83,3 % (6) ; 100 % (1) ; 100 % (3) ; 60,0 % (15) | **78 %** (46 sur 59 causes connues) | **Non estimable** : moins de 10 causes connues en 2022, 2023 et 2024 | Non fixé | Lire la répartition sur plusieurs années, avec le nombre de causes connues (garde-fou de volume) |
 | Q1-S3 · Population | Une seule population (recensement au 01/01/2023) | Pontault-Combault 1re (39 096 habitants, 1 feu) ; Le Vaudoué 96 feux pour 10 000 habitants | **Sans objet** : la population ne varie pas d'une année à l'autre dans nos données | Sans objet | Relire au prochain recensement |
 | Q1-S4 · Feux partis sans alerte | 40,0 % ; 89,5 % ; 41,7 % ; 58,3 % ; non lu (7 feux) ; 70,0 % | **59,8 %** (76 feux sur 127) | **49,5 points** (écarts : +49,5 ; −47,8 ; +16,6 ; +11,7 entre années lisibles) | Variation de plus de **50 points** | Une hausse au-delà : l'alerte arrive moins souvent les jours de feu, revoir le déclenchement des communes prioritaires (recommandation R1) |
 
