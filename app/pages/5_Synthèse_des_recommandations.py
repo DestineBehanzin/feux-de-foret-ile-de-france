@@ -74,11 +74,11 @@ entonnoir("synthese")
 
 # ---------------------------------------------------------------------------- l'entonnoir en un coup d'œil
 TRANCHES = [
-    ("Q1 · Où agir ?", "5 communes", "font 60,8 % des feux du 77", "100%", "#7a3112"),
+    ("Q1 · Où agir ?", "5 communes", "font 60,8 % des feux du 77", "100%", "#1d3a28"),
     ("Q3 · Le seuil convient-il ?", "7 jours d'alerte sur 10 sans feu",
-     "et 44 feux sur 140 partis un jour sans alerte (saisons 2020-2025)", "84%", "#a3421a"),
+     "et 44 feux sur 140 partis un jour sans alerte (saisons 2020-2025)", "84%", "#4f7a52"),
     ("Q2 · Quel seuil pour le dispositif renforcé ?", "IFM 21,3",
-     "couvre 6 des 7 feux de 1 ha ou plus des communes prioritaires", "68%", "#c14e18"),
+     "couvre 6 des 7 feux de 1 ha ou plus des communes prioritaires", "68%", "#a3421a"),
     ("Objectif du SDIS 77", "Mettre le dispositif renforcé là et quand le risque est réel",
      "R1 à R4, vigilance de printemps, seuil de 21,3", "52%", "#e06425"),
 ]
@@ -93,11 +93,80 @@ st.markdown("".join(html), unsafe_allow_html=True)
 source("04_classement_et_roi.md (5 communes, 60,8 %) ; diagnostic-et-objectifs-retenus.md, section 1 (objectif) ; diagnostic-et-objectifs-retenus.md, section 3 (165 jours "
        "d'alerte sans feu sur 235, soit 70,2 % ; 44 feux sur 140) ; decision_q2.md (6 feux sur 7).")
 
-onglets = st.tabs(["1 · Q1 Où agir", "2 · Q3 Le seuil", "3 · Q2 Le dispositif renforcé", "4 · Plan d'action",
+onglets = st.tabs(["La recommandation globale", "1 · Q1 Où agir", "2 · Q3 Le seuil", "3 · Q2 Le dispositif renforcé", "4 · Plan d'action",
                    "5 · Classement et ROI", "6 · À obtenir du SDIS"])
 
-# ---------------------------------------------------------------------------- 1. Q1
+# ---------------------------------------------------------------------------- 0. le fil conducteur
+# Texte validé par le groupe le 10/12 : il relie les recommandations de Q1, Q3 et Q2 (chiffres repris de kpi/ et des pages).
+FIL = [
+    ("Où", ["Q1"],
+     "Les feux du 77 reviennent dans 5 communes : Fontainebleau, Nemours, Le Vaudoué, Arbonne-la-Forêt et Larchant. "
+     "Elles font <b>60,8 % des feux</b> (Q1). C'est le périmètre de tout ce qui suit : Q3 y vérifie le seuil, et Q2 y "
+     "mesure le dispositif renforcé."),
+    ("Avec quel seuil", ["R4", "Q3-12", "Q2-D05"],
+     "Q3 montre que <b>21,3</b> est le meilleur compromis testé (score F1 de 0,364) : on le garde toute l'année et "
+     "partout. Q2 retient le même seuil pour déclencher le dispositif renforcé dans les 5 communes. Il y couvre "
+     "<b>6 des 7 feux de 1 ha ou plus</b>."),
+    ("Quand ajouter une alerte", ["R1", "Q3-13", "Q2"],
+     "Le seuil rate des feux à deux moments. Pendant les vacances scolaires, 1 feu sur 2 des 5 communes part un jour "
+     "sans alerte : R1 y ajoute une alerte dès 11,2, soit <b>70 feux couverts sur 127 au lieu de 63</b>. Au printemps "
+     "partent près de la moitié des feux sous le seuil : la vigilance de printemps ajoute une alerte dès 11,2 les "
+     "années où 3 feux sont déjà partis, soit <b>15 feux couverts en plus pour 34 jours d'alerte</b>. C'est ce que "
+     "demande aussi Q2 : associer le seuil à des critères complémentaires, dont la période de l'année et "
+     "l'historique de la commune."),
+    ("À quelle heure et envers qui", ["R2", "R3"],
+     "Dans ces communes, on patrouille <b>de 13 h à 17 h</b> (R2), et on tourne la prévention vers les "
+     "<b>particuliers</b>, à l'origine de 46 des 59 causes connues (R3)."),
+    ("Le prix", ["R1", "Q3-12", "Q2-D07"],
+     "Chaque alerte ajoutée crée des jours sans feu : <b>88 des 94 jours</b> ajoutés par R1 n'ont vu aucun feu, et Q2 "
+     "compte déjà <b>97,8 % d'activations sans feu</b> à 21,3. Les ajouts restent donc ciblés sur des lieux et des "
+     "périodes, plutôt qu'un seuil abaissé partout."),
+    ("Mesurer, puis décider", ["Q1-I1", "Q3", "S4-3"],
+     "Chaque année, on suit les feux des 5 communes (Q1-I1), les jours d'alerte sans feu, les feux partis par danger "
+     "faible et les feux de printemps sous le seuil (Q3). Avant de décider, il faut obtenir du SDIS le coût d'un jour "
+     "de patrouille : R1 ne vaut son coût que si un feu évité vaut <b>plus d'environ 54 jours de patrouille</b>."),
+]
 with onglets[0]:
+    st.markdown(
+        """
+        <style>
+        .fil-titre { font-size: 1.6rem; font-weight: 800; color: #13241a; letter-spacing: -0.02em; line-height: 1.3;
+          margin: .2rem 0 1.4rem; max-width: 980px; }
+        .fil { position: relative; margin-left: .6rem; padding-left: 2.2rem; }
+        .fil::before { content: ""; position: absolute; left: .55rem; top: .6rem; bottom: .6rem; width: 3px;
+          border-radius: 3px; background: linear-gradient(180deg, #4f7a52, #e06425); }
+        .fil .pas { position: relative; background: #fff; border: 1px solid #e4dccb; border-radius: 18px;
+          padding: 1rem 1.3rem 1.05rem; margin-bottom: .9rem; box-shadow: 0 12px 28px -24px rgba(19,36,26,.7); }
+        .fil .pas::before { content: attr(data-n); position: absolute; left: -2.2rem; top: 1rem; width: 1.75rem;
+          height: 1.75rem; border-radius: 50%; background: #e06425; color: #fff; font-weight: 800; font-size: .85rem;
+          display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px #faf7f0; }
+        .fil .tete { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .35rem; }
+        .fil .quoi { font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+          color: #4f7a52; margin-right: .4rem; }
+        .fil .ref { font-size: .72rem; font-weight: 700; color: #13241a; background: #eef1e6; border: 1px solid #dfe5d4;
+          border-radius: 999px; padding: .08rem .55rem; }
+        .fil .texte { line-height: 1.65; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown('<div class="fil-titre">Agir là où les feux reviennent, au moment où le seuil les rate, '
+                "avec un seuil vérifié.</div>", unsafe_allow_html=True)
+    etapes_fil = "".join(
+        f'<div class="pas" data-n="{i}"><div class="tete"><span class="quoi">{quoi}</span>'
+        + "".join(f'<span class="ref">{ref}</span>' for ref in refs)
+        + f'</div><div class="texte">{texte}</div></div>'
+        for i, (quoi, refs, texte) in enumerate(FIL, start=1)
+    )
+    st.markdown(f'<div class="fil">{etapes_fil}</div>', unsafe_allow_html=True)
+    conclusion("R1 et la vigilance de printemps se recoupent pendant les vacances de printemps. Leur effet combiné "
+               "n'a pas été calculé.", "Limite")
+    source("04_classement_et_roi.md ; 05_roi_q3.md ; decisions.md (Q3-12, Q3-13) ; decision_q2.md (Q2-D05, Q2-D07) ; "
+           "page Q3 (score F1, feux de printemps sous le seuil). Le détail de chaque recommandation est dans les onglets "
+           "suivants.")
+
+# ---------------------------------------------------------------------------- 1. Q1
+with onglets[1]:
     st.subheader("Où concentrer les moyens ?")
     cartes([
         ("Où", "60,8 %", "des feux du 77 partent dans 5 communes prioritaires."),
@@ -132,7 +201,7 @@ with onglets[0]:
     st.page_link(PAGES["q1"][0], label="Voir la démonstration complète : page Q1")
 
 # ---------------------------------------------------------------------------- 2. Q3
-with onglets[1]:
+with onglets[2]:
     st.subheader("Le seuil de 21,3 convient-il ?")
     cartes([
         ("Alertes sans feu", "70,2 %", "des jours d'alerte des saisons 2020-2025 n'ont vu aucun feu (165 sur 235)."),
@@ -169,7 +238,7 @@ with onglets[1]:
     st.page_link(PAGES["q3"][0], label="Voir l'analyse complète : page Q3")
 
 # ---------------------------------------------------------------------------- 3. Q2
-with onglets[2]:
+with onglets[3]:
     st.subheader("À partir de quel seuil déclencher le dispositif renforcé ?")
     cartes([
         ("Feux de 1 ha ou plus couverts", "6 sur 7", "soit 85,7 %, dans les communes prioritaires, au seuil de 21,3."),
@@ -204,7 +273,7 @@ with onglets[2]:
     st.page_link(PAGES["q2"][0], label="Voir l'analyse complète : page Q2")
 
 # ---------------------------------------------------------------------------- 4. plan d'action
-with onglets[3]:
+with onglets[4]:
     st.subheader("Toutes les recommandations, et les objectifs qu'elles servent")
     plan = pd.DataFrame([
         ("R1", "Alerte dès 11,2 pendant les vacances scolaires, en plus de 21,3, dans les communes prioritaires",
@@ -234,7 +303,7 @@ with onglets[3]:
     source("04_classement_et_roi.md (étape 2) ; 05_roi_q3.md ; decisions.md ; decision_q2.md.")
 
 # ---------------------------------------------------------------------------- 5. classement et ROI
-with onglets[4]:
+with onglets[5]:
     st.subheader("Que mener en premier, et est-ce que ça vaut son coût ?")
     for colonne, (rang, objectif, pourquoi, reserve) in zip(st.columns(3), [
         ("Rang 1", "Q1", "Référence mesurée, recommandation testée sur 2020-2025, et R1 sert les trois objectifs",
@@ -266,7 +335,7 @@ with onglets[4]:
     source("04_classement_et_roi.md, sections 1 et 2 (ROI de R1) ; 05_roi_q3.md (ROI de la vigilance de printemps).")
 
 # ---------------------------------------------------------------------------- 6. à obtenir
-with onglets[5]:
+with onglets[6]:
     st.subheader("Ce qu'il faut obtenir du SDIS 77 avant de décider")
     st.dataframe(pd.DataFrame([
         ("Coût d'un jour de patrouille (agents, heures, véhicule)", "Calculer un vrai ROI de R1", "S4-3"),
