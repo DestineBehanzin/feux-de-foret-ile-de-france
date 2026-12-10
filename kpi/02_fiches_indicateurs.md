@@ -200,8 +200,9 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 | Contexte (noté, pas piloté) | Feux de 1 ha ou plus, dans les communes prioritaires et dans le 77, lus sur 2020-2025 | 0 à 3 par an dans les communes prioritaires : trop peu pour un suivi annuel. Le jugement du dispositif sur ces feux relève de Q2 et Q3, pas de Q1 (D41) |
 | KPI secondaire | **Q1-S2 · Feux par cause, communes prioritaires et autres communes** | Dit quelle prévention mener : les causes connues sont toutes humaines, la cause la plus fréquente indique qui viser |
 | KPI secondaire | **Q1-S3 · Population des communes touchées par un feu** | Les causes étant humaines, dit où une action vers les habitants touche le plus de monde |
-| KPI secondaire | **Q1-S4 · Jours par an avec un IFM d'au moins 21,3, par maille** | Dit où le danger météo est le plus souvent élevé (seuil du journal D40), donc où placer la surveillance ces jours-là |
+| KPI secondaire | **Q1-S4 · Part des feux des communes prioritaires partis un jour sans alerte** | Dit si l'alerte actuelle (IFM d'au moins 21,3 sur la maille de la commune, journal D40) arrive les jours où les feux partent ; c'est la base de la recommandation de rang 1 (`04_classement_et_roi.md`) |
 | **Garde-fou** (volume) | Nombre de feux de cause connue, affiché à côté de Q1-S2 | Avec peu de causes connues, la répartition par cause ne se lit pas |
+| Écarté | Jours par an avec un IFM d'au moins 21,3, par maille (ancien Q1-S4) | Il dit où le danger météo est fréquent, pas si l'alerte arrive les jours de feu ; de 24,2 à 32,8 jours selon la maille, des valeurs trop proches pour classer les communes (décision Q1-8) |
 | Écarté | Surface brûlée dans les communes prioritaires | L'objectif porte sur les départs de feu ; si elle doublait, la liste des communes ne changerait pas |
 
 **Filtres de lecture** : toute l'année par défaut, avec un filtre sur la saison (été de juin à septembre, hors été ; journal D43) et sur la taille du feu (moins de 1 ha, 1 ha ou plus ; journal D41). La liste des communes prioritaires et les seuils d'alerte restent fixés sur toute l'année et tous les feux.
@@ -265,15 +266,15 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 | Périmètre, période, source | Identiques à Q1-I1 |
 | Ce qu'il détecte | Un déplacement des feux vers les communes voisines |
 
-### Q1-S2, Q1-S3, Q1-S4 · Causes, population, danger météo (KPI secondaires)
+### Q1-S2, Q1-S3, Q1-S4 · Causes, population, feux partis sans alerte (KPI secondaires)
 
-| Élément | Q1-S2 · Feux par cause | Q1-S3 · Population des communes touchées | Q1-S4 · Jours d'IFM d'au moins 21,3 |
+| Élément | Q1-S2 · Feux par cause | Q1-S3 · Population des communes touchées | Q1-S4 · Feux partis un jour sans alerte |
 |---|---|---|---|
-| Formule | Feux par valeur de `nature`, pour les communes prioritaires et pour les autres communes, sur 2020-2025 | Communes du 77 avec au moins un feu sur 2020-2025, classées par population ; feux et feux de cause connue à côté | Jours où l'IFM de la maille atteint 21,3, divisés par 6 années, pour chacune des 17 mailles du 77 |
-| Source et champs | `marts.fait_feux` : `code_insee`, `nature` | `marts.dim_commune` : `population` (Admin Express, recensement au 01/01/2023, 2022 pour quelques communes) ; `marts.fait_feux` | `staging.stg_ifm` (IFM Copernicus) : `jour`, `latitude`, `longitude`, `ifm` ; maille de la commune dans `marts.dim_commune` |
-| Lignes utilisables | 98 feux sur 209 ont une cause (46,9 %) | 507 communes sur 507 ont une population | 2 192 jours sur 2 192 pour chaque maille (2020-2025 complet) |
-| Décision éclairée | Cause la plus fréquente dans les communes prioritaires : orienter la prévention vers ce public | Communes les plus peuplées parmi celles touchées : y placer les actions d'information des habitants | Mailles avec le plus de jours d'IFM élevé : y renforcer la surveillance ces jours-là |
-| Limite | Plus de la moitié des feux n'ont pas de cause. La spécification (section 7) publie la cause au niveau du département seulement : le détail se limite aux deux groupes de communes | La population résidente ne compte pas les personnes venues d'autres communes | 17 mailles pour 507 communes : les communes d'une même maille ont la même valeur |
+| Formule | Feux par valeur de `nature`, pour les communes prioritaires et pour les autres communes, sur 2020-2025 | Communes du 77 avec au moins un feu sur 2020-2025, classées par population ; feux et feux de cause connue à côté | Feux des communes prioritaires dont l'IFM du jour, sur la maille de la commune, est sous 21,3, divisés par les feux de ces communes ; par an et sur 2020-2025 |
+| Source et champs | `marts.fait_feux` : `code_insee`, `nature` | `marts.dim_commune` : `population` (Admin Express, recensement au 01/01/2023, 2022 pour quelques communes) ; `marts.fait_feux` | `marts.fait_feux` : `code_insee`, `annee`, `ifm_jour` (IFM Copernicus du jour de l'alerte, maille de la commune) |
+| Lignes utilisables | 98 feux sur 209 ont une cause (46,9 %) | 507 communes sur 507 ont une population | 209 feux sur 209 ont un `ifm_jour` (test `not_null` du pipeline) |
+| Décision éclairée | Cause la plus fréquente dans les communes prioritaires : orienter la prévention vers ce public | Communes les plus peuplées parmi celles touchées : y placer les actions d'information des habitants | Une part élevée dit que l'alerte arrive trop tard pour ces communes : avancer leur déclenchement (recommandation R1) |
+| Limite | Plus de la moitié des feux n'ont pas de cause. La spécification (section 7) publie la cause au niveau du département seulement : le détail se limite aux deux groupes de communes | La population résidente ne compte pas les personnes venues d'autres communes | Un feu couvert par l'alerte n'est pas un feu évité. L'alerte est lue sur la maille de la commune, pas sur l'IFM du département utilisé par Q3 (D39) |
 
 Calcul : requêtes 6 à 8 de [`calculs/q1_indicateurs.sql`](calculs/q1_indicateurs.sql).
 
@@ -292,7 +293,7 @@ Calcul : requêtes 6 à 8 de [`calculs/q1_indicateurs.sql`](calculs/q1_indicateu
 
 **Q1-S3, population** : les communes les plus peuplées parmi les 64 touchées n'ont eu qu'un ou deux feux, sans cause connue pour la plupart (Pontault-Combault, 39 096 habitants, 1 feu). Fontainebleau est 7e (15 583 habitants, 101 feux) et Nemours 10e (12 889 habitants, 11 feux). Les trois autres communes prioritaires sont petites : Arbonne-la-Forêt 37e (1 021 habitants, 4 feux), Le Vaudoué 42e (731 habitants, 7 feux), Larchant 43e (730 habitants, 4 feux).
 
-**Q1-S4, danger météo** : de 24,2 à 32,8 jours par an selon la maille. La maille de Nemours est 1re (32,8 jours), celle de Larchant et du Vaudoué 2e (32,3 jours), celle d'Arbonne-la-Forêt 4e (31,7 jours), celle de Fontainebleau 5e à égalité (30,8 jours). Sur l'été seul, de 21,7 à 29,0 jours : la plupart de ces jours sont en été.
+**Q1-S4, feux partis sans alerte** : 76 des 127 feux des communes prioritaires (59,8 %) partent un jour où l'IFM de leur maille est sous 21,3, soit 6 feux sur 10. Sur ces 76 feux, 16 partent pendant les vacances scolaires avec un IFM d'au moins 11,2 : ce sont ceux que la recommandation R1 couvrirait en plus (`calculs/s4_plafond_benefice.sql`).
 
 ### Détournement et garde-fous
 

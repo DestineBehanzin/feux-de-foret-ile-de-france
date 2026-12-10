@@ -145,23 +145,23 @@ group by c.code_insee, c.nom_commune, c.population
 order by c.population desc
 limit 15;
 
--- 8. Q1-S4 : jours par an avec un IFM d'au moins 21,3 (journal D40), par maille du 77, toute l'année et l'été
-with mailles_77 as (
-    select latitude_maille, longitude_maille,
-           count(*) as communes,
-           sum(nb_feux) as feux,
-           string_agg(nom_commune, ', ' order by nb_feux desc) filter (where nb_feux >= 3) as communes_3_feux_ou_plus
-    from marts.dim_commune
-    where code_departement = '77'
-    group by 1, 2
+-- 8. Q1-S4 : part des feux des communes prioritaires partis un jour sans alerte (IFM de la maille sous 21,3,
+--    journal D40), par année et sur 2020-2025
+with par_commune_annee as (
+    select code_insee, annee, count(*) as feux
+    from marts.fait_feux where code_departement = '77'
+    group by code_insee, annee
+),
+prioritaires as (
+    select code_insee from par_commune_annee
+    group by code_insee
+    having count(*) filter (where feux >= 2) >= 2
 )
-select m.latitude_maille, m.longitude_maille, m.communes, m.feux,
-       round(count(*) filter (where i.ifm >= 21.3) / 6.0, 1) as jours_par_an,
-       round(count(*) filter (where i.ifm >= 21.3 and extract(month from i.jour) between 6 and 9) / 6.0, 1)
-           as jours_par_an_ete,
-       count(*) as jours_mesures,
-       m.communes_3_feux_ou_plus
-from mailles_77 m
-join staging.stg_ifm i on i.latitude = m.latitude_maille and i.longitude = m.longitude_maille
-group by m.latitude_maille, m.longitude_maille, m.communes, m.feux, m.communes_3_feux_ou_plus
-order by jours_par_an desc;
+select f.annee,
+       count(*)                                         as feux_prioritaires,
+       count(*) filter (where f.ifm_jour < 21.3)        as feux_sans_alerte,
+       round(100.0 * count(*) filter (where f.ifm_jour < 21.3) / count(*), 1) as q1_s4_pct
+from marts.fait_feux f
+join prioritaires p on p.code_insee = f.code_insee
+group by rollup(f.annee)
+order by f.annee;
