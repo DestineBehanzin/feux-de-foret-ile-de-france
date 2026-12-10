@@ -325,7 +325,7 @@ st.header("3. Où et quand les feux partent", divider="orange")
 c1, c2 = st.columns(2)
 par_mois = feux.groupby(["mois_alerte", "groupe"]).size().rename("feux").reset_index()
 par_mois["mois"] = par_mois["mois_alerte"].map(lambda m: MOIS[m - 1])
-mois_max = MOIS_LONG[int(feux.groupby("mois_alerte").size().idxmax()) - 1]
+mois_max = MOIS_LONG[int((prio if len(prio) else feux).groupby("mois_alerte").size().idxmax()) - 1]
 c1.altair_chart(
     lisible(alt.Chart(par_mois).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
         x=alt.X("mois:N", sort=[MOIS[m - 1] for m in mois_retenus], title=None, axis=alt.Axis(labelAngle=0)),
@@ -438,7 +438,7 @@ part_jours_vac = pct(jours_vac, len(jours_retenus))
 v = vac.set_index(["groupe", "periode"])["pour_100"]
 boise = foret.set_index("groupe")["boisement"]
 conclusion(
-    f"<b>Quand</b> : surtout en {mois_max}, et <b>l'après-midi</b> : dans les communes prioritaires, "
+    f"<b>Quand</b> : dans les communes prioritaires, surtout en {mois_max}, et <b>l'après-midi</b> : "
     f"{virgule(aprem_prio, 0)} feux sur 100 partent entre 13 h et 17 h (contre {virgule(aprem_autres, 0)} "
     f"ailleurs). <b>Pendant les vacances scolaires</b>, ces communes ont "
     f"{virgule(v.get((PRIO, 'Pendant les vacances scolaires'), np.nan))} feux pour 100 jours, contre "
