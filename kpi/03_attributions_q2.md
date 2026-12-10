@@ -1,107 +1,144 @@
-# Q2 - Plan d'attribution
+## Q2 - Plan d'attribution
 
-## 1. Ce que l'on veut attribuer
+### 1. Ce que l'on veut attribuer
 
-### Action évaluée
+#### Action évaluée
 
-Associer un niveau de dispositif préventif renforcé à chaque classe EFFIS, déclenché à la borne inférieure de la classe, puis adapter certaines mesures dans les zones où l'historique montre des feux d'au moins 1 hectare sous le seuil, sous contrainte financière.
+Déclencher un dispositif préventif renforcé à partir d'un seuil IFM commun fixé à **21,3**, correspondant à l'entrée dans la classe EFFIS « Élevé ».
 
-### Indicateur principal suivi
+L'approche consistant à définir un dispositif distinct pour chaque classe EFFIS n'est pas retenue à ce stade. Les classes faibles et modérées couvrent une part importante du calendrier et pourraient imposer aux équipes du SDIS 77 une posture d'alerte très fréquente, coûteuse sur les plans humain, organisationnel et financier.
 
-**Part des feux d'au moins 1 hectare couverts par le niveau**, définie dans [`02_fiche_indicateurs.md`](02_fiche_indicateurs.md).
+Le seuil de 21,3 devra, lorsque les données seront suffisantes, être complété par des caractéristiques territoriales et opérationnelles : population exposée, proximité des habitations, couverture forestière, accessibilité, fréquentation et historique local.
 
-### Variation attendue
+#### Indicateur principal suivi
 
-Après déploiement, l'effet recherché n'est pas une hausse mécanique de la couverture théorique, puisque les bornes EFFIS sont fixes. L'effet attendu est une baisse de la part des feux d'au moins 1 hectare survenant sans que les mesures adaptées au niveau et au territoire aient été activées, puis, si les données opérationnelles le permettent, une baisse de la part des feux dépassant 1 hectare et de la surface parcourue.
+**Part des feux d'au moins 1 hectare couverts par le seuil**, définie dans [02_fiche_indicateurs_q2.md](02_fiche_indicateurs_q2.md).
 
-### Référence et bruit
+Le présent plan ne publie pas encore les résultats numériques obtenus avec le seuil de 21,3. Il décrit la méthode qui devra être appliquée après validation des calculs et du choix métier.
 
-- **Référence :** historique 2020-2025, mêmes mois et même territoire.
-- **Bruit :** variation annuelle des KPI, à calculer avant le déploiement. Si l'effectif est insuffisant, le bruit est déclaré non estimable et l'analyse est regroupée à une échelle plus large.
+#### Variation attendue
 
-## 2. Explications possibles d'une variation
+Après déploiement, l'effet recherché est une meilleure anticipation des feux d'au moins 1 hectare lors des jours où l'IFM atteint ou dépasse 21,3, sans imposer une mobilisation permanente liée aux classes de danger inférieures.
+
+Si les données opérationnelles le permettent, les effets suivis seront :
+
+- la part des feux dépassant 1 hectare ;
+- la surface parcourue ;
+- les délais d'intervention ;
+- les moyens mobilisés ;
+- le coût incrémental des jours d'activation ;
+- les caractéristiques des feux survenus sous 21,3.
+
+#### Référence et bruit
+
+- **Référence :** historique 2020-2025, mêmes mois, même territoire et seuil fixe de 21,3.
+- **Bruit :** variation annuelle des KPI à calculer avant le déploiement. Si l'effectif est insuffisant, le bruit est déclaré non estimable et l'analyse est regroupée à une échelle plus large.
+- **Précaution :** le faible nombre de feux de plus de 1 hectare par classe empêche de construire des groupes d'analyse robustes propres à chaque classe EFFIS.
+
+### 2. Explications possibles d'une variation
 
 | Explication | Ce que l'on observerait si elle était vraie | Vérification |
 |---|---|---|
-| Le dispositif ajusté a produit la variation | Amélioration après activation dans les zones traitées, supérieure à celle de zones comparables, à danger IFM et saison comparables | Comparaison avant/après et différence entre zones traitées et comparaison ; contrôle des dates et niveaux réellement activés |
+| Le dispositif déclenché à 21,3 a produit la variation | Amélioration après activation dans les zones traitées, supérieure à celle de zones comparables, à danger IFM et saison comparables | Comparaison avant/après et différence entre zones traitées et zones de comparaison ; contrôle des activations réelles |
 | La météo a été moins favorable aux feux | Baisse similaire dans les zones traitées et non traitées ; IFM, sécheresse ou vent moins élevés | Comparer les distributions IFM et les conditions météorologiques entre périodes et territoires |
 | La fréquentation ou les usages ont changé | Variation concentrée sur les week-ends, vacances, routes ou sites de loisirs, indépendamment du dispositif | Ajouter les données de fréquentation disponibles et comparer les calendriers |
 | La couverture forestière ou l'entretien a changé | Variation localisée dans les secteurs ayant connu des travaux, débroussaillements ou changements d'occupation du sol | Documenter les interventions territoriales concomitantes |
-| Les moyens ou délais d'intervention ont changé pour une autre raison | Baisse de la surface parcourue sans lien avec les niveaux EFFIS | Contrôler les moyens engagés, délais, effectifs et changements organisationnels |
-| Ce n'est pas un vrai changement | Variation inférieure au bruit, données manquantes ou changement de définition | Contrôle de complétude, recalcul selon l'ancienne définition et comparaison au bruit historique |
+| Les moyens ou délais d'intervention ont changé pour une autre raison | Baisse de la surface parcourue sans lien avec le seuil 21,3 | Contrôler les moyens engagés, délais, effectifs et changements organisationnels |
+| La fréquence des activations a imposé un coût ou une fatigue opérationnelle | Hausse des jours mobilisés, des heures-agents ou des indisponibilités sans amélioration nette des résultats | Mesurer les coûts, les heures mobilisées et les contraintes de disponibilité |
+| Ce n'est pas un vrai changement | Variation inférieure au bruit, données manquantes ou changement de définition | Contrôle de complétude, recalcul selon une définition constante et comparaison au bruit historique |
 
-## 3. Point de comparaison
+### 3. Point de comparaison
 
-### Comparaison privilégiée
+#### Comparaison privilégiée
 
-Déploiement progressif par secteurs ou communes : comparer les zones recevant l'adaptation à des zones de Seine-et-Marne ne l'ayant pas encore reçue.
+Déploiement progressif par secteurs ou communes : comparer les zones utilisant le seuil de 21,3 et le dispositif associé à des zones comparables ne l'ayant pas encore mis en œuvre.
 
-### Critères de comparabilité
+#### Critères de comparabilité
 
-- même saison et mêmes mois ;
+- mêmes saisons et mêmes mois ;
 - distribution historique de l'IFM proche ;
 - surface forestière et occupation du sol comparables ;
 - densité de population et fréquentation proches ;
 - historique de feux d'au moins 1 hectare comparable ;
-- accessibilité et distance aux centres de secours proches.
+- accessibilité et distance aux centres de secours proches ;
+- moyens opérationnels initiaux comparables.
 
-### Test de comparabilité
+#### Test de comparabilité
 
 Avant déploiement, comparer sur 2020-2025 :
 
-- niveau et tendance de la part des feux couverts ;
 - nombre annuel de feux d'au moins 1 hectare ;
 - surface médiane parcourue ;
-- distribution des classes EFFIS ;
-- complétude des données.
+- distribution annuelle et saisonnière de l'IFM ;
+- fréquence des jours avec IFM supérieur ou égal à 21,3 ;
+- complétude des données ;
+- moyens et délais d'intervention, s'ils sont disponibles.
 
-### Limites de comparaison
+#### Limites de comparaison
 
-Les communes ne sont jamais parfaitement comparables. Le nombre de feux étendus peut être faible, les moyens opérationnels peuvent différer et l'activation d'un dispositif dans une zone peut produire des effets de débordement sur les zones voisines.
+Les communes ne sont jamais parfaitement comparables. Le nombre de feux étendus est faible, les moyens opérationnels peuvent différer et l'activation dans une zone peut produire des effets de débordement sur les zones voisines.
 
-## 4. Règle de lecture fixée avant les résultats
+Les classes EFFIS ne sont pas utilisées comme groupes d'attribution distincts : les effectifs de feux de plus de 1 hectare par classe sont insuffisants pour obtenir des comparaisons robustes.
 
-### Calcul principal
+### 4. Règle de lecture fixée avant les résultats
+
+#### Calcul principal
 
 ```text
 Effet = évolution dans les zones traitées
         - évolution dans les zones de comparaison
 ```
 
-La comparaison porte sur les mêmes mois et sur des jours de danger IFM comparable.
+La comparaison porte sur les mêmes mois et sur des conditions de danger IFM comparables.
 
-### Conclusion à un effet
+#### Conclusion à un effet
 
 On conclut à un effet compatible avec la recommandation uniquement si :
 
-1. l'écart va dans le sens attendu ;
-2. il dépasse le bruit historique estimé ;
-3. la complétude et les définitions sont stables ;
-4. les zones étaient comparables avant l'action ;
-5. aucun changement concomitant majeur n'explique mieux l'écart.
+- l'écart va dans le sens attendu ;
+- il dépasse le bruit historique estimé ;
+- la complétude et les définitions sont stables ;
+- les zones étaient comparables avant l'action ;
+- les dates et les zones d'activation au seuil de 21,3 sont disponibles ;
+- aucun changement concomitant majeur n'explique mieux l'écart ;
+- le coût humain et financier reste soutenable.
 
-### Absence de conclusion
+#### Absence de conclusion
 
-On ne conclut pas si l'effectif est insuffisant, si l'écart reste dans le bruit, si le groupe de comparaison divergeait avant le déploiement, ou si les données d'activation réelles ne sont pas disponibles.
+On ne conclut pas si l'effectif est insuffisant, si l'écart reste dans le bruit, si le groupe de comparaison divergeait avant le déploiement, si les données d'activation sont absentes ou si les coûts du dispositif ne sont pas mesurés.
 
-## 5. Plan de collecte après déploiement
+### 5. Plan de collecte après déploiement
 
 | Donnée | Granularité | Fréquence | Responsable pressenti |
 |---|---|---|---|
-| Classe EFFIS, niveau et seuil appliqué | jour-zone | quotidienne | pipeline data |
+| IFM et dépassement du seuil 21,3 | jour-zone | quotidienne | pipeline data |
 | Début, fin et zone d'activation réelle | activation | à chaque activation | SDIS 77 |
 | Moyens et coût incrémental mobilisés | activation | à chaque activation | SDIS 77 / gestion |
+| Heures-agents, fatigue et indisponibilités | activation ou période | mensuelle | SDIS 77 / ressources humaines |
 | Feux, surface, localisation et IFM | feu | à chaque consolidation | BDIFF / pipeline |
 | Délai d'intervention et moyens engagés | intervention | à chaque feu | SDIS 77, si accessible |
 | Caractéristiques territoriales | zone | annuelle | projet data / sources territoriales |
+| Feux de plus de 1 hectare sous 21,3 | feu | à chaque consolidation | projet data |
 
-## 6. Lien avec les contraintes financières et le ROI
+### 6. Lien avec les contraintes financières et le ROI
 
-L'attribution doit distinguer l'effet opérationnel du coût ajouté par la recommandation. Les coûts existants hors projet ne sont pas imputés. Le ROI ne pourra être confirmé que si l'écart observé sur les indicateurs opérationnels est supérieur au bruit et si les coûts incrémentaux du dispositif ajusté sont mesurés.
+L'attribution doit distinguer l'effet opérationnel du coût ajouté par le dispositif déclenché à 21,3. Les coûts existants hors projet ne sont pas imputés.
 
-## 7. Limites
+Le ROI ne peut être confirmé que si :
+
+- les coûts incrémentaux des jours d'activation sont mesurés ;
+- les heures et moyens supplémentaires sont connus ;
+- les effets observés dépassent le bruit ;
+- les résultats sont comparés à une situation de référence crédible.
+
+La raison principale de l'abandon du dispositif par classe est précisément le risque de mobilisation trop fréquente dans les classes basses, avec un coût humain et financier disproportionné.
+
+### 7. Limites
 
 - Le plan ne prouve pas qu'un feu individuel a été évité.
+- Les résultats numériques au seuil 21,3 ne sont pas encore inscrits dans ce document.
 - La rareté des feux d'au moins 1 hectare peut imposer plusieurs années d'observation.
-- La population exposée et les caractéristiques territoriales nécessitent encore des définitions et sources stabilisées.
+- Le faible effectif par classe ne permet pas de définir un dispositif robuste propre à chaque classe EFFIS.
+- La population exposée et les caractéristiques territoriales nécessitent encore des définitions et des sources stabilisées.
 - L'IFM départemental ne permet pas une attribution communale des jours d'activation ; un IFM par zone est nécessaire.
+- Le contenu opérationnel du dispositif et son coût doivent être validés avec le SDIS 77.

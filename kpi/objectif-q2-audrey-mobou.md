@@ -1,81 +1,82 @@
-## Objectif Q2 : à partir de quel seuil renforcer le dispositif
+### Objectif Q2 : à partir de quel seuil renforcer le dispositif
 
 **Auteure :** Audrey MOBOU  
 **Question du groupe :** Q2 (spécification, section 2)
 
-### De la question à l'objectif
+#### De la question à l'objectif
 
 | Étape | Pour Q2 |
 |---|---|
-| **Hypothèse stratégique** | Le SDIS 77 cherche à graduer le dispositif préventif renforcé selon les classes de danger EFFIS et à l'adapter aux caractéristiques des feux de plus de 1 hectare historiquement non couverts, afin de mieux cibler les moyens sur les périodes et les zones à enjeux|
-| **Question analytique** | Pour chaque classe de danger EFFIS, quelle part des feux d'au moins 1 hectare aurait été couverte par un déclenchement à la borne inférieure de la classe, quels feux seraient survenus sous ce seuil ? |
-| **Décision que la réponse nourrit** | Quel niveau de dispositif préventif renforcé associer à chaque classe EFFIS et quelles mesures anticiper ou adapter dans les zones présentant des feux d'au moins 1 hectare sous le seuil ? |
-| **Enjeu** | Couvrir une part importante des feux étendus sans déclencher un niveau de renforcement disproportionné, tout en identifiant les situations territoriales qui nécessitent une adaptation du dispositif. |
-| **Objectif** | Évaluer la couverture historique de chaque niveau de dispositif associé aux classes EFFIS, puis analyser les caractéristiques des feux d'au moins 1 hectare survenus sous le seuil afin d'ajuster les mesures préventives en tenant compte des contraintes financières. |
+| **Hypothèse stratégique** | Le SDIS 77 cherche à disposer d'un seuil IFM, compréhensible et reproductible pour envisager le déclenchement d'un dispositif préventif renforcé sur les feux ayant parcouru au moins 1 hectare. |
+| **Question analytique** | Quel seuil IFM retenir comme référence commune pour le dispositif renforcé en Seine-et-Marne, sans imposer une mise en alerte quasi permanente et coûteuse ? |
+| **Décision que la réponse nourrit** | Retenir le seuil IFM de 21,3 comme référence du dispositif renforcé, puis prévoir qu'il soit complété par d'autres caractéristiques territoriales et opérationnelles lorsque les données seront suffisantes. |
+| **Enjeu** | Éviter qu'un dispositif défini séparément pour chaque classe EFFIS entraîne une alerte trop fréquente des pompiers du 77, avec un coût humain et financier élevé. |
+| **Objectif** | Formaliser le choix du seuil IFM de 21,3 pour le dispositif renforcé et documenter pourquoi l'approche par classe n'est pas retenue à ce stade. |
 
-### Ce que la question doit vérifier
+#### Ce que la question doit vérifier
 
-**Hypothèse :** les bornes inférieures des classes de danger EFFIS permettent de graduer le dispositif préventif renforcé, mais certains feux d'au moins 1 hectare surviennent sous ces seuils et nécessitent une adaptation territoriale des mesures.
+**Hypothèse :** un dispositif renforcé défini séparément pour chaque classe EFFIS conduirait à des déclenchements trop fréquents, notamment pour les classes basses, et demanderait aux pompiers du SDIS 77 de rester très souvent en alerte.
 
-**Ce qui la fonde :** l'IFM fournit une mesure harmonisée du danger météorologique et les classes EFFIS définissent des intervalles standardisés. La BDIFF permet d'identifier les feux d'au moins 1 hectare, leur date, leur commune et leur surface parcourue.
+**Ce qui la fonde :** dans une logique par classe, la borne inférieure de chaque intervalle est atteinte dès l'entrée dans la classe. Pour les classes faibles ou modérées, cela produit une couverture très large du calendrier et donc une mobilisation potentiellement quasi permanente. Cette mobilisation serait coûteuse en disponibilité humaine, en organisation et en moyens financiers.
 
-**Confirmée si :** la part des feux d'au moins 1 hectare couverts augmente de façon cohérente lorsque la borne de déclenchement est abaissée, et si l'analyse des feux sous le seuil fait apparaître des caractéristiques territoriales récurrentes permettant d'ajuster le dispositif en tenant compte des contraintes financières.
+**Confirmée si :** l'analyse montre que les seuils des classes basses couvrent une part très importante des jours, sans permettre de distinguer suffisamment les situations nécessitant réellement un dispositif renforcé.
 
-**Infirmée si :** la couverture varie peu entre les classes, si les feux sous le seuil ne présentent aucune caractéristique exploitable ou si les effectifs sont insuffisants pour interpréter les résultats.
+**Infirmée si :** le SDIS 77 démontre qu'il peut associer à chaque classe un niveau de moyens très différent, soutenable financièrement, et si des données territoriales suffisantes permettent un ciblage fiable.
 
-### Les trois formulations
+#### Les trois formulations
 
 | Formulation | Texte |
 |---|---|
-| **Action (pas un objectif)** | Associer un niveau de dispositif préventif renforcé à chaque classe EFFIS. |
-| **Objectif (pas SMART)** | Adapter le dispositif renforcé aux classes de danger et aux caractéristiques des feux non couverts. |
-| **Objectif SMART** | Sur les feux d'au moins 1 hectare enregistrés entre 2020 et 2025, évaluer, pour la période, les mois et la commune sélectionnés, la couverture obtenue en déclenchant chaque niveau du dispositif à la borne inférieure de sa classe EFFIS, puis caractériser les feux survenus sous ce seuil afin de définir les adaptations territoriales à intégrer au dispositif, en tenant compte des contraintes financières. |
+| **Action (pas un objectif)** | Retenir 21,3 comme seuil de référence du dispositif renforcé. |
+| **Objectif (pas SMART)** | Définir un seuil IFM soutenable pour renforcer le dispositif. |
+| **Objectif SMART** | Sur la période 2020-2025, documenter le choix du seuil IFM de 21,3 comme référence du dispositif renforcé en Seine-et-Marne et justifier l'abandon provisoire d'un seuil propre à chaque classe, en raison de la fréquence potentielle des alertes, des contraintes humaines et financières et du faible nombre de feux de plus de 1 hectare disponible par classe. |
 
-### Critère par critère
+#### Critère par critère
 
 | Critère | Contenu |
 |---|---|
-| **Spécifique** | Évaluer les niveaux de dispositif associés aux classes EFFIS à partir des feux d'au moins 1 hectare en Seine-et-Marne et analyser les feux situés sous la borne de déclenchement. |
-| **Mesurable** | Quatre KPI : nombre de feux d'au moins 1 hectare couverts par le niveau ; nombre de feux d'au moins 1 hectare sous le seuil ; part des feux d'au moins 1 hectare couverts parmi ceux disposant d'un IFM exploitable ; part des jours d'activation sans feu d'au moins 1 hectare observé. Sources principales : BDIFF et IFM. |
-| **Atteignable** | Les bornes de déclenchement sont fournies par les classes EFFIS et les KPI sont calculables à partir des données historiques disponibles. Les adaptations opérationnelles et les caractéristiques territoriales retenues devront être validées avec le SDIS 77. |
-| **Réaliste** | La recommandation ne prétend pas démontrer qu'un feu aurait été évité ou maîtrisé. Elle mesure une couverture théorique et utilise les feux sous le seuil comme garde-fou pour ajuster progressivement le contenu du dispositif en tenant compte des contraintes financières. |
-| **Temporel** | Période de référence 2020-2025, avec sélection des années et des mois dans le dashboard afin de tenir compte de la temporalité et de la saisonnalité. |
+| **Spécifique** | Retenir un seuil commun de 21,3 pour le dispositif renforcé et exclure, à ce stade, un dispositif distinct fondé sur chaque classe EFFIS. |
+| **Mesurable** | Les KPI disponibles permettent d'étudier la couverture des feux, les feux sous le seuil et la charge d'activation. Les valeurs obtenues avec 21,3 ne sont pas inscrites dans ce document tant que leur validation finale n'est pas terminée. |
+| **Atteignable** | Le seuil de 21,3 est défini dans la grille EFFIS et peut être appliqué de manière homogène. Le contenu opérationnel du dispositif reste à valider avec le SDIS 77. |
+| **Réaliste** | Le choix évite de demander un dispositif renforcé à chaque niveau de classe, ce qui conduirait à une mobilisation trop fréquente et potentiellement insoutenable. |
+| **Temporel** | La période de travail est 2020-2025 ; les filtres d'années et de mois permettent de tenir compte de la temporalité et de la saisonnalité. |
 
-### Situation de référence
+#### Choix du seuil
 
-La situation de référence correspond aux feux d'au moins 1 hectare enregistrés entre 2020 et 2025, pour les mêmes mois et le même périmètre territorial que ceux sélectionnés dans le dashboard.
+Le seuil retenu pour le dispositif renforcé est :
 
-Pour chaque classe EFFIS, la borne inférieure est utilisée comme seuil :
+- **IFM 21,3**, borne d'entrée dans la classe EFFIS « Élevé ».
 
-- **Faible :** IFM inférieur à 11,2, borne de référence 0 ;
-- **Modéré :** seuil 11,2 ;
-- **Élevé :** seuil 21,3 ;
-- **Très élevé :** seuil 38 ;
-- **Extrême :** seuil 50 ;
-- **Très extrême :** seuil 70.
+Ce choix est une recommandation méthodologique. Le présent document ne publie pas encore les valeurs finales des KPI calculées avec 21,3.
 
-Les résultats de référence à mesurer pour chaque classe sont :
+#### Pourquoi le seuil par classe n'est pas retenu
 
-- le nombre de feux d'au moins 1 hectare couverts par le niveau ;
-- le nombre de feux d'au moins 1 hectare survenus sous le seuil ;
-- la part des feux d'au moins 1 hectare couverts parmi les feux disposant d'un IFM exploitable ;
-- la part des jours d'activation sans feu d'au moins 1 hectare observé.
+Un dispositif différent pour chacune des classes EFFIS obligerait à envisager un état d'alerte dès les classes faibles ou modérées. Comme ces classes couvrent une grande partie du calendrier, les pompiers du SDIS 77 seraient sollicités très fréquemment, voire presque en permanence selon les périodes. Cette posture serait coûteuse :
 
-### Test de cohérence
+- mobilisation et disponibilité des personnels ;
+- fatigue et soutenabilité humaine ;
+- prépositionnement ou maintenance des moyens ;
+- coûts de coordination et de suivi ;
+- risque de banalisation de l'alerte.
 
-**Peut-on améliorer artificiellement la couverture sans faire avancer la stratégie ?**  
-Oui, en retenant systématiquement la classe la plus basse : la couverture historique augmente, mais le niveau de dispositif peut être activé trop fréquemment. La part des jours d'activation sans feu observé et l'analyse des feux sous le seuil permettent d'évaluer ce compromis.
+Un seuil par classe devrait en outre être couplé à d'autres caractéristiques, par exemple la population exposée, la proximité des habitations, la couverture forestière, l'accessibilité, la fréquentation ou l'historique local. Or, le nombre de feux de plus de 1 hectare disponible dans chaque classe est trop faible pour définir de façon robuste ces combinaisons.
+
+Il est donc préférable, à ce stade, de ne pas retenir un seuil distinct par classe et de conserver un seuil commun de 21,3.
+
+#### Test de cohérence
+
+**Le choix de 21,3 garantit-il à lui seul un bon dispositif ?**  
+Non. Il fournit une règle commune et évite une alerte quasi permanente, mais il devra être complété par des critères territoriaux lorsque les données seront suffisantes.
 
 **Peut-on conclure qu'un feu couvert aurait été maîtrisé ?**  
-Non. Un feu couvert signifie uniquement que le niveau associé à la classe aurait été déclenché lorsque l'IFM atteignait ou dépassait la borne retenue.
+Non. La notion de couverture indique seulement que le seuil aurait été atteint le jour du feu.
 
-### Limites
+#### Limites
 
-- Les KPI mesurent une couverture théorique historique et non l'efficacité causale du dispositif sur la maîtrise ou la surface finale des feux.
-- Les feux sans IFM exploitable doivent être suivis séparément et exclus du dénominateur de la part des feux couverts.
-- La part des jours d'activation sans feu observé n'est interprétable que si l'IFM et les feux sont calculés au même niveau géographique. Si l'IFM reste départemental et les feux sont filtrés par commune, cet indicateur doit rester départemental ou être masqué.
-- Les filtres d'années et de mois gèrent la temporalité et la saisonnalité, mais la stabilité des KPI doit également être vérifiée année par année afin d'estimer le bruit historique.
-- Certaines communes peuvent comporter trop peu de feux d'au moins 1 hectare pour permettre une interprétation robuste.
-- Les caractéristiques territoriales utilisées pour ajuster le dispositif en tenant compte des contraintes financières, notamment la population, la proximité des habitations, la couverture forestière ou l'accessibilité, doivent être définies à partir de sources disponibles et de proxys documentés.
-- Les niveaux du dispositif et les mesures opérationnelles associés à chaque classe doivent être validés avec le SDIS 77.
-- Le chiffrage des coûts initiaux, récurrents et cachés ainsi que des bénéfices attendus reste nécessaire pour compléter la recommandation.
+- Les valeurs finales des KPI au seuil 21,3 ne sont pas inscrites dans ce document.
+- Le seuil de 21,3 ne constitue pas une doctrine opérationnelle officielle du SDIS 77.
+- Le coût réel d'un jour de dispositif renforcé n'est pas encore disponible.
+- Les critères territoriaux complémentaires restent à définir et à sourcer.
+- Le faible nombre de feux de plus de 1 hectare par classe empêche de construire des profils de classe robustes.
+- La part des couvertures sans feu doit être interprétée à la même échelle géographique que l'IFM.
+- Le choix devra être réévalué lorsque davantage de données ou des données opérationnelles seront disponibles.
