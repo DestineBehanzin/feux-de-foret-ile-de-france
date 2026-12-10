@@ -84,9 +84,9 @@ Le glossaire général du projet (sources, pipeline, qualité) est dans la spéc
 | Baseline | Ce qui se passe si l'on ne change rien. Seul ce que la recommandation ajoute à la baseline entre dans le ROI. | Alerte dès 21,3 toute l'année (journal D40) |
 | ROI | (bénéfices − coûts) ÷ coûts, sur un horizon écrit, avec le statut de chaque chiffre. | Non chiffré pour R1 : coût et bénéfice non sourcés (`04_classement_et_roi.md`) |
 | Horizon | Nombre d'années sur lequel le ROI est calculé. | 3 ans, 2027 à 2029 |
-| Plafond du bénéfice | Bénéfice maximal possible, calculé sur nos données, si l'action produisait tout son effet. | 10 feux couverts en plus en 6 ans (1,7 par an), 1,68 ha |
+| Plafond du bénéfice | Bénéfice maximal possible, calculé sur nos données, si l'action produisait tout son effet. | 7 feux couverts en plus en 6 ans (1,2 par an), 0,28 ha |
 | Hypothèse critique | Paramètre qui fait basculer la décision pour la plus petite variation ; c'est souvent le chiffre le moins sourcé. | Valeur d'un feu évité, avec la part des feux évités |
-| Feu couvert | Feu parti un jour où l'alerte est déclenchée dans sa commune. Ce n'est pas un feu évité. | 61 feux sur 127 avec R1, 51 avec la baseline |
+| Feu couvert | Feu parti un jour où l'alerte est déclenchée dans sa commune. Ce n'est pas un feu évité. | 70 feux sur 127 avec R1, 63 avec la baseline |
 | Feu évité | Feu qui ne part pas grâce à l'action. Il ne s'observe pas : il se lit sur Q1-I1 selon le plan d'attribution. | Non mesurable avant 2027 |
-| Jour de patrouille ajouté | Jour où R1 déclenche l'alerte alors que la baseline ne le fait pas, compté une fois par maille IFM. | 60,7 par an (76,3 par commune) |
+| Jour de patrouille ajouté | Jour où R1 déclenche l'alerte alors que la baseline ne le fait pas, compté une fois par maille IFM. | 62,7 par an (78,3 par commune) |
 | Statut d'un chiffre | Établi (calculé sur nos données ou sourcé), estimé (calculé à partir d'un chiffre sourcé et d'une règle écrite) ou supposé (hypothèse). | Indiqué pour chaque chiffre du dossier |

@@ -352,7 +352,7 @@ Calcul : requêtes 6 à 8 de [`calculs/q1_indicateurs.sql`](calculs/q1_indicateu
 
 **Q1-S3, vacances scolaires** : dans les communes prioritaires, 59 feux partent sur 711 jours de vacances (8,3 pour 100 jours) et 54 sur 1 350 jours hors vacances (4,0 pour 100 jours) : 2,1 fois plus de feux par jour pendant les vacances. Les jours des trois confinements sont comptés à part : 14 feux sur 131 jours (10,7 pour 100 jours). Ils ne se ressemblent pas : 4 feux en 101 jours pendant les deux confinements de 2020, 10 feux en 30 jours pendant celui d'avril 2021, où les sorties à moins de 10 km restaient permises.
 
-**Q1-S4, feux partis sans alerte** : 64 des 127 feux des communes prioritaires (50,4 %) partent un jour où l'IFM du département est sous 21,3, soit 1 feu sur 2. Sur la maille de la commune, c'est 76 feux (59,8 %). Sur ces 76 feux, 10 partent pendant les vacances scolaires, hors confinement, avec un IFM d'au moins 11,2 : ce sont ceux que la recommandation R1 couvrirait en plus (`calculs/s4_plafond_benefice.sql`).
+**Q1-S4, feux partis sans alerte** : 64 des 127 feux des communes prioritaires (50,4 %) partent un jour où l'IFM du département est sous 21,3, soit 1 feu sur 2. Sur la maille de la commune, c'est 76 feux (59,8 %). Sur les 64 feux, 7 partent pendant les vacances scolaires, hors confinement, avec un IFM du département d'au moins 11,2 : ce sont ceux que la recommandation R1 couvrirait en plus (`calculs/s4_plafond_benefice.sql`).
 
 ### Détournement et garde-fous
 
