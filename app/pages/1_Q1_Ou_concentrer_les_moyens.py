@@ -2,8 +2,8 @@
 
 Page de Destiné BEHANZIN. Suivi des feux par année et par commune, d'où se déduisent les communes prioritaires,
 puis causes, où et quand, population, et une conclusion avec des recommandations.
-Lit marts.fait_feux, marts.dim_commune, staging.stg_ifm et, dans raw.csv_records, les sources
-surface_foret_communes_77 (BD Forêt) et vacances_scolaires.
+Lit marts.fait_feux, marts.dim_commune, staging.stg_ifm et les sources bonus nettoyées (décision D42) :
+staging.stg_surface_foret_communes_77 (BD Forêt) et staging.stg_vacances_scolaires (printemps 2021 corrigé).
 """
 import altair as alt
 import numpy as np
@@ -125,19 +125,17 @@ feux_tous = requete(
 communes = requete(
     """
     SELECT c.code_insee, c.nom_commune, c.population, c.latitude_maille, c.longitude_maille,
-           (b.payload->>'taux_boisement_pct')::numeric AS taux_boisement
+           b.taux_boisement_pct AS taux_boisement
     FROM marts.dim_commune c
-    LEFT JOIN raw.csv_records b
-      ON b.source_name = 'surface_foret_communes_77' AND b.payload->>'code_insee' = c.code_insee
+    LEFT JOIN staging.stg_surface_foret_communes_77 b ON b.code_insee = c.code_insee
     WHERE c.code_departement = '77'
     """
 )
 jours = requete(
     """
-    SELECT d::date AS jour, coalesce(v.zone_c, false) AS vacances
+    SELECT d::date AS jour, coalesce(v.vacances_zone_c, false) AS vacances
     FROM generate_series('2020-01-01'::date, '2025-12-31'::date, interval '1 day') AS d
-    LEFT JOIN (SELECT DISTINCT (payload->>'date')::date AS jour, payload->>'vacances_zone_c' = 'True' AS zone_c
-               FROM raw.csv_records WHERE source_name = 'vacances_scolaires') v ON v.jour = d::date
+    LEFT JOIN staging.stg_vacances_scolaires v ON v.jour = d::date
     """
 )
 ifm_jour = requete(
