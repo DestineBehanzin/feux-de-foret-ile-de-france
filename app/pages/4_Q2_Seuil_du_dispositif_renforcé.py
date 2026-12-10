@@ -454,8 +454,7 @@ with synthese_cols[4]:
         Retenir le seuil IFM de <strong>{seuil_ifm:.1f}</strong> comme seuil de référence dans
         les communes prioritaires, sous réserve d'une validation élargie. Il couvre
         <strong>{afficher_taux(taux_feux_plus_1ha_couverts)}</strong> des feux de plus de 1 ha,
-        et 75,5% de la surface totale brûlée par les feux analysés.
-        </div>
+        et <strong>{afficher_taux(part_surface_couverte)}</strong> de la surface totale brûlée par les feux analysés.
         """,
         unsafe_allow_html=True,
     )
