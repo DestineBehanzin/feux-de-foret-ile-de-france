@@ -4,12 +4,14 @@ La page se lit de haut en bas : les constats (où, quand), l'alerte d'aujourd'hu
 coûtent, ce qu'il faut avant de décider, puis la conclusion. Aucun calcul ici : chaque chiffre est repris du dossier
 KPI du groupe (fichiers cités dans l'encadré « D'où viennent les chiffres », en bas de page).
 """
+from html import escape
+
 import altair as alt
 import pandas as pd
 import streamlit as st
 
-from style import (CHARBON, COULEUR_AUTRES, ORANGE, PAGES, appliquer_theme, bandeau, cartes, conclusion, entonnoir,
-                   navigation)
+from style import (CHARBON, COULEUR_AUTRES, ORANGE, PAGES, PHRASE_FINALE, SOUS_PHRASE, appliquer_theme, bandeau,
+                   cartes, conclusion, entonnoir, navigation)
 
 st.set_page_config(page_title="Nos recommandations", layout="wide")
 appliquer_theme("synthese")
@@ -278,11 +280,8 @@ st.download_button("Télécharger le plan d'action (CSV)", plan.to_csv(index=Fal
 # ---------------------------------------------------------------------------- conclusion
 st.write("")
 st.markdown(
-    '<div class="resume"><div class="etiquette">En résumé</div>'
-    '<div class="phrase">Pas plus de moyens, mais mieux placés : d\'abord Fontainebleau et les 4 autres communes, '
-    "l'après-midi, les jours d'alerte.</div>"
-    "L'alerte reste à 21,3. On ne l'avance que là où elle rate des feux : au printemps d'abord, puis pendant les "
-    "vacances si le budget le permet.</div>",
+    f'<div class="resume"><div class="etiquette">En résumé</div>'
+    f'<div class="phrase">{escape(PHRASE_FINALE)}</div>{escape(SOUS_PHRASE)}</div>',
     unsafe_allow_html=True,
 )
 st.write("")
