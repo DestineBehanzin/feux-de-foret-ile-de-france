@@ -13,7 +13,8 @@ import pandas as pd
 import streamlit as st
 
 from db import requete
-from style import COULEUR_77, COULEUR_AUTRES
+from style import (COULEUR_77, COULEUR_AUTRES, appliquer_theme, bandeau, cartes, conclusion, entonnoir,
+                   navigation, titre_filtres)
 
 SEUIL_IFM = 21.3        # seuil du groupe
 SEUIL_VACANCES = 11.2   # seuil proposé pendant les vacances scolaires
@@ -57,11 +58,6 @@ def liste(noms: list[str]) -> str:
     return noms[0] if len(noms) == 1 else ", ".join(noms[:-1]) + " et " + noms[-1]
 
 
-def conclusion(texte: str) -> None:
-    st.markdown(f'<div class="q1-conclusion"><div class="etiquette">Conclusion</div>{texte}</div>',
-                unsafe_allow_html=True)
-
-
 def lisible(graphique: alt.TopLevelMixin) -> alt.TopLevelMixin:
     """Police plus grande et pas de cadre : lisible sans connaître les graphiques."""
     return (graphique.configure_axis(labelFontSize=13, titleFontSize=13, labelOverlap=False)
@@ -84,33 +80,14 @@ def barres_horizontales(donnees: pd.DataFrame, y: str, x: str, texte: str, titre
 
 # ---------------------------------------------------------------- mise en page
 st.set_page_config(page_title="Q1 · Où concentrer les moyens", layout="wide")
-st.markdown(
-    f"""
-    <style>
-    .q1-sous-titre {{ font-size: 1.1rem; opacity: .75; margin-top: -.6rem; }}
-    .q1-conclusion {{ border-left: 5px solid {COULEUR_77}; background: {COULEUR_77}14; border-radius: 0 12px 12px 0;
-                      padding: .9rem 1.2rem; margin: .6rem 0 2.4rem; line-height: 1.7; font-size: 1.08rem; }}
-    .q1-conclusion .etiquette {{ font-size: .75rem; letter-spacing: .08em; text-transform: uppercase;
-                                 font-weight: 700; color: {COULEUR_77}; margin-bottom: .3rem; }}
-    .q1-final {{ border: 2px solid {COULEUR_77}; border-radius: 16px; padding: 1.3rem 1.6rem; line-height: 1.7;
-                 font-size: 1.08rem; }}
-    .q1-final h4 {{ margin: .2rem 0 .5rem; }}
-    .q1-final li {{ margin-bottom: .45rem; }}
-    .q1-cadre {{ border: 1px solid rgba(128,128,128,.25); border-top: 5px solid {COULEUR_77}; border-radius: 12px;
-                 padding: 1rem 1.1rem; height: 100%; }}
-    .q1-cadre .theme {{ font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700;
-                        opacity: .7; }}
-    .q1-cadre .chiffre {{ font-size: 2.3rem; font-weight: 800; color: {COULEUR_77}; line-height: 1.15;
-                          margin: .2rem 0 .4rem; }}
-    .q1-cadre .texte {{ font-size: 1rem; line-height: 1.45; }}
-    </style>
-    """,
-    unsafe_allow_html=True,
+appliquer_theme()
+bandeau(
+    "Question 1 · Où concentrer les moyens",
+    "Où concentrer les moyens en Seine-et-Marne ?",
+    "Feux de forêt du 77, de 2020 à 2025 : on suit les feux année par année, "
+    "on en déduit les communes où agir, puis on regarde pourquoi, où et quand ils partent.",
 )
-st.title("Où concentrer les moyens en Seine-et-Marne ?")
-st.markdown('<p class="q1-sous-titre">Feux de forêt du 77, de 2020 à 2025 : on suit les feux année par année, '
-            "on en déduit les communes où agir, puis on regarde pourquoi, où et quand ils partent.</p>",
-            unsafe_allow_html=True)
+entonnoir("q1")
 st.subheader("L'essentiel de l'analyse")
 st.caption("Tous les feux, toute l'année, 2020-2025. Le détail et la démonstration sont plus bas, étape par étape.")
 emplacement_cadres = st.container()
@@ -258,14 +235,13 @@ cadres = [
      f"dans ces communes partent un jour où l'alerte actuelle ({virgule(SEUIL_IFM)}) n'est pas déclenchée."),
 ]
 with emplacement_cadres:
-    for colonne, (theme, chiffre, texte) in zip(st.columns(4), cadres):
-        colonne.markdown(f'<div class="q1-cadre"><div class="theme">{theme}</div><div class="chiffre">{chiffre}</div>'
-                         f'<div class="texte">{texte}</div></div>', unsafe_allow_html=True)
+    cartes(cadres)
 
 # ---------------------------------------------------------------- filtres (étapes 2 à 4)
-st.markdown("**Pour la suite, vous pouvez choisir la saison et la taille du feu.** Les communes prioritaires ne "
-            "changent pas.")
-with st.container(border=True):
+with st.container(key="filtres"):
+    titre_filtres("Filtres des étapes 2 à 4")
+    st.markdown("**Pour la suite, vous pouvez choisir la saison et la taille du feu.** Les communes prioritaires ne "
+                "changent pas.")
     f1, f2 = st.columns(2)
     saison = f1.segmented_control("Saison", list(SAISONS), default="Toute l'année") or "Toute l'année"
     taille = f2.segmented_control("Taille du feu", TAILLES, default="Tous les feux") or "Tous les feux"
@@ -285,298 +261,306 @@ if len(prio) < 20:
     st.warning(f"Avec ces filtres, les communes prioritaires ne comptent que {len(prio)} feux : "
                "les conclusions ne se lisent pas.")
 
+onglets = st.tabs(["2. Qui allume les feux ?", "3. Où et quand", "4. Et la population ?", "Conclusion et recommandations"])
+
 # =========================================================================== 2. CAUSES
-st.header("2. Qui allume les feux ?", divider="orange")
-connues = feux[feux["cause"].isin(CAUSES)]
-causes = connues.groupby(["groupe", "cause"]).size().rename("feux").reset_index()
-causes["part"] = 100 * causes["feux"] / causes.groupby("groupe")["feux"].transform("sum")
-causes["cause_lue"] = causes["cause"].map(CAUSES)
-causes["libelle"] = causes["part"].map(lambda v: f"{virgule(v, 0)} %")
-base_c = alt.Chart(causes).encode(
-    y=alt.Y("cause_lue:N", sort=list(CAUSES.values()), title=None,
-            axis=alt.Axis(labelLimit=300, ticks=False, domain=False)),
-    yOffset=alt.YOffset("groupe:N", sort=[PRIO, AUTRE]),
-)
-st.altair_chart(
-    lisible(alt.layer(
-        base_c.mark_bar(cornerRadiusEnd=4).encode(
-            x=alt.X("part:Q", title="Sur 100 feux dont la cause est connue", scale=alt.Scale(domain=[0, 100]),
-                    axis=GRILLE),
-            color=alt.Color("groupe:N", scale=GROUPES, legend=LEGENDE),
-            tooltip=[alt.Tooltip("groupe:N", title="Communes"), alt.Tooltip("cause_lue:N", title="Cause"),
-                     alt.Tooltip("feux:Q", title="Feux")]),
-        base_c.mark_text(align="left", dx=6, fontWeight=700, fontSize=13).encode(x="part:Q", text="libelle:N"),
-    ).properties(height=320, title="La cause des feux, quand elle est connue")),
-    width="stretch",
-)
-connues_prio, connues_autres = int(prio["cause"].isin(CAUSES).sum()), int(autres["cause"].isin(CAUSES).sum())
-st.caption(f"Cause connue pour {connues_prio} feux sur {len(prio)} dans les communes prioritaires, "
-           f"{connues_autres} sur {len(autres)} ailleurs. Les causes sont données par groupe de communes, pas commune "
-           "par commune (spécification, section 7). « Imprudence d'un particulier » : cause « involontaire "
-           "(particulier) » de la BDIFF.")
-cles = list(CAUSES)
-part_particulier_prio = pct((prio["cause"] == cles[0]).sum(), connues_prio)
-part_particulier_autres = pct((autres["cause"] == cles[0]).sum(), connues_autres)
-part_travaux_autres = pct((autres["cause"] == cles[1]).sum(), connues_autres)
-conclusion(
-    "Toutes les causes connues sont humaines. Dans les communes prioritaires, <b>"
-    f"{virgule(part_particulier_prio, 0)} feux sur 100 viennent de l'imprudence d'un particulier</b>, contre "
-    f"{virgule(part_particulier_autres, 0)} ailleurs, où les travaux en font {virgule(part_travaux_autres, 0)}. "
-    "Limite : la cause n'est connue que pour un feu sur deux environ."
-)
+with onglets[0]:
+    st.header("2. Qui allume les feux ?", divider="orange")
+    connues = feux[feux["cause"].isin(CAUSES)]
+    causes = connues.groupby(["groupe", "cause"]).size().rename("feux").reset_index()
+    causes["part"] = 100 * causes["feux"] / causes.groupby("groupe")["feux"].transform("sum")
+    causes["cause_lue"] = causes["cause"].map(CAUSES)
+    causes["libelle"] = causes["part"].map(lambda v: f"{virgule(v, 0)} %")
+    base_c = alt.Chart(causes).encode(
+        y=alt.Y("cause_lue:N", sort=list(CAUSES.values()), title=None,
+                axis=alt.Axis(labelLimit=300, ticks=False, domain=False)),
+        yOffset=alt.YOffset("groupe:N", sort=[PRIO, AUTRE]),
+    )
+    st.altair_chart(
+        lisible(alt.layer(
+            base_c.mark_bar(cornerRadiusEnd=4).encode(
+                x=alt.X("part:Q", title="Sur 100 feux dont la cause est connue", scale=alt.Scale(domain=[0, 100]),
+                        axis=GRILLE),
+                color=alt.Color("groupe:N", scale=GROUPES, legend=LEGENDE),
+                tooltip=[alt.Tooltip("groupe:N", title="Communes"), alt.Tooltip("cause_lue:N", title="Cause"),
+                         alt.Tooltip("feux:Q", title="Feux")]),
+            base_c.mark_text(align="left", dx=6, fontWeight=700, fontSize=13).encode(x="part:Q", text="libelle:N"),
+        ).properties(height=320, title="La cause des feux, quand elle est connue")),
+        width="stretch",
+    )
+    connues_prio, connues_autres = int(prio["cause"].isin(CAUSES).sum()), int(autres["cause"].isin(CAUSES).sum())
+    st.caption(f"Cause connue pour {connues_prio} feux sur {len(prio)} dans les communes prioritaires, "
+               f"{connues_autres} sur {len(autres)} ailleurs. Les causes sont données par groupe de communes, pas commune "
+               "par commune (spécification, section 7). « Imprudence d'un particulier » : cause « involontaire "
+               "(particulier) » de la BDIFF.")
+    cles = list(CAUSES)
+    part_particulier_prio = pct((prio["cause"] == cles[0]).sum(), connues_prio)
+    part_particulier_autres = pct((autres["cause"] == cles[0]).sum(), connues_autres)
+    part_travaux_autres = pct((autres["cause"] == cles[1]).sum(), connues_autres)
+    conclusion(
+        "Toutes les causes connues sont humaines. Dans les communes prioritaires, <b>"
+        f"{virgule(part_particulier_prio, 0)} feux sur 100 viennent de l'imprudence d'un particulier</b>, contre "
+        f"{virgule(part_particulier_autres, 0)} ailleurs, où les travaux en font {virgule(part_travaux_autres, 0)}. "
+        "Limite : la cause n'est connue que pour un feu sur deux environ."
+    )
 
 # =========================================================================== 3. OÙ ET QUAND
-st.header("3. Où et quand les feux partent", divider="orange")
-c1, c2 = st.columns(2)
-par_mois = feux.groupby(["mois_alerte", "groupe"]).size().rename("feux").reset_index()
-par_mois["mois"] = par_mois["mois_alerte"].map(lambda m: MOIS[m - 1])
-mois_max = MOIS_LONG[int((prio if len(prio) else feux).groupby("mois_alerte").size().idxmax()) - 1]
-c1.altair_chart(
-    lisible(alt.Chart(par_mois).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
-        x=alt.X("mois:N", sort=[MOIS[m - 1] for m in mois_retenus], title=None, axis=alt.Axis(labelAngle=0)),
-        y=alt.Y("feux:Q", stack=True, title="Feux, 2020-2025", axis=GRILLE),
-        color=alt.Color("groupe:N", scale=GROUPES, legend=LEGENDE), order=alt.Order("groupe:N", sort="descending"),
-        tooltip=[alt.Tooltip("mois:N", title="Mois"), alt.Tooltip("groupe:N", title="Communes"),
-                 alt.Tooltip("feux:Q", title="Feux")],
-    ).properties(height=300, title=f"Quel mois ? Le plus de feux en {mois_max}")),
-    width="stretch",
-)
+with onglets[1]:
+    st.header("3. Où et quand les feux partent", divider="orange")
+    c1, c2 = st.columns(2)
+    par_mois = feux.groupby(["mois_alerte", "groupe"]).size().rename("feux").reset_index()
+    par_mois["mois"] = par_mois["mois_alerte"].map(lambda m: MOIS[m - 1])
+    mois_max = MOIS_LONG[int((prio if len(prio) else feux).groupby("mois_alerte").size().idxmax()) - 1]
+    c1.altair_chart(
+        lisible(alt.Chart(par_mois).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
+            x=alt.X("mois:N", sort=[MOIS[m - 1] for m in mois_retenus], title=None, axis=alt.Axis(labelAngle=0)),
+            y=alt.Y("feux:Q", stack=True, title="Feux, 2020-2025", axis=GRILLE),
+            color=alt.Color("groupe:N", scale=GROUPES, legend=LEGENDE), order=alt.Order("groupe:N", sort="descending"),
+            tooltip=[alt.Tooltip("mois:N", title="Mois"), alt.Tooltip("groupe:N", title="Communes"),
+                     alt.Tooltip("feux:Q", title="Feux")],
+        ).properties(height=300, title=f"Quel mois ? Le plus de feux en {mois_max}")),
+        width="stretch",
+    )
 
-tranche = pd.cut(feux["heure"], [0, 7, 13, 17, 24], right=False, labels=TRANCHES)
-heures = (feux.assign(tranche=tranche).groupby(["groupe", "tranche"], observed=False).size().rename("feux")
-          .reset_index())
-heures["part"] = 100 * heures["feux"] / heures.groupby("groupe")["feux"].transform("sum").replace(0, np.nan)
-heures["libelle"] = heures["part"].map(lambda v: f"{virgule(v, 0)} %")
-base_h = alt.Chart(heures).encode(
-    y=alt.Y("tranche:N", sort=TRANCHES, title=None, axis=alt.Axis(labelLimit=300, ticks=False, domain=False)),
-    yOffset=alt.YOffset("groupe:N", sort=[PRIO, AUTRE]),
-)
-aprem_prio = pct(prio["heure"].between(13, 16).sum(), len(prio))
-aprem_autres = pct(autres["heure"].between(13, 16).sum(), len(autres))
-c2.altair_chart(
-    lisible(alt.layer(
-        base_h.mark_bar(cornerRadiusEnd=4).encode(
-            x=alt.X("part:Q", title="Sur 100 feux", scale=alt.Scale(domain=[0, 100]), axis=GRILLE),
-            color=alt.Color("groupe:N", scale=GROUPES, legend=LEGENDE),
-            tooltip=[alt.Tooltip("groupe:N", title="Communes"), alt.Tooltip("tranche:N", title="Moment"),
-                     alt.Tooltip("feux:Q", title="Feux")]),
-        base_h.mark_text(align="left", dx=6, fontWeight=700, fontSize=13).encode(x="part:Q", text="libelle:N"),
-    ).properties(height=300, title="À quelle heure ?")),
-    width="stretch",
-)
+    tranche = pd.cut(feux["heure"], [0, 7, 13, 17, 24], right=False, labels=TRANCHES)
+    heures = (feux.assign(tranche=tranche).groupby(["groupe", "tranche"], observed=False).size().rename("feux")
+              .reset_index())
+    heures["part"] = 100 * heures["feux"] / heures.groupby("groupe")["feux"].transform("sum").replace(0, np.nan)
+    heures["libelle"] = heures["part"].map(lambda v: f"{virgule(v, 0)} %")
+    base_h = alt.Chart(heures).encode(
+        y=alt.Y("tranche:N", sort=TRANCHES, title=None, axis=alt.Axis(labelLimit=300, ticks=False, domain=False)),
+        yOffset=alt.YOffset("groupe:N", sort=[PRIO, AUTRE]),
+    )
+    aprem_prio = pct(prio["heure"].between(13, 16).sum(), len(prio))
+    aprem_autres = pct(autres["heure"].between(13, 16).sum(), len(autres))
+    c2.altair_chart(
+        lisible(alt.layer(
+            base_h.mark_bar(cornerRadiusEnd=4).encode(
+                x=alt.X("part:Q", title="Sur 100 feux", scale=alt.Scale(domain=[0, 100]), axis=GRILLE),
+                color=alt.Color("groupe:N", scale=GROUPES, legend=LEGENDE),
+                tooltip=[alt.Tooltip("groupe:N", title="Communes"), alt.Tooltip("tranche:N", title="Moment"),
+                         alt.Tooltip("feux:Q", title="Feux")]),
+            base_h.mark_text(align="left", dx=6, fontWeight=700, fontSize=13).encode(x="part:Q", text="libelle:N"),
+        ).properties(height=300, title="À quelle heure ?")),
+        width="stretch",
+    )
 
-c3, c4 = st.columns(2)
-jours_vac = int(jours_retenus["vacances"].sum())
-PERIODES = {"vacances": "Pendant les vacances scolaires", "hors vacances": "Hors vacances",
-            "confinement": "Confinement (2020-2021)"}
-jours_periode = jours_retenus["periode"].value_counts()
-vac = pd.DataFrame([
-    {"groupe": g, "periode": libelle, "feux": int((d["periode"] == cle).sum()), "jours": int(jours_periode.get(cle, 0))}
-    for g, d in [(PRIO, prio), (AUTRE, autres)]
-    for cle, libelle in PERIODES.items()
-])
-vac = vac[vac["jours"] > 0]
-vac["pour_100"] = 100 * vac["feux"] / vac["jours"].replace(0, np.nan)
-vac["libelle"] = vac["pour_100"].map(lambda v: virgule(v, 1))
-base_v = alt.Chart(vac).encode(
-    y=alt.Y("periode:N", sort=list(PERIODES.values()), title=None,
-            axis=alt.Axis(labelLimit=300, ticks=False, domain=False)),
-    yOffset=alt.YOffset("groupe:N", sort=[PRIO, AUTRE]),
-)
-c3.altair_chart(
-    lisible(alt.layer(
-        base_v.mark_bar(cornerRadiusEnd=4).encode(
-            x=alt.X("pour_100:Q", title="Feux pour 100 jours", axis=GRILLE,
-                    scale=alt.Scale(domain=[0, float(vac["pour_100"].max(skipna=True) or 1) * 1.2])),
-            color=alt.Color("groupe:N", scale=GROUPES, legend=LEGENDE),
-            tooltip=[alt.Tooltip("groupe:N", title="Communes"), alt.Tooltip("periode:N", title="Période"),
-                     alt.Tooltip("feux:Q", title="Feux"), alt.Tooltip("jours:Q", title="Jours")]),
-        base_v.mark_text(align="left", dx=6, fontWeight=700, fontSize=13).encode(x="pour_100:Q", text="libelle:N"),
-    ).properties(height=300, title="Pendant les vacances scolaires ?")),
-    width="stretch",
-)
+    c3, c4 = st.columns(2)
+    jours_vac = int(jours_retenus["vacances"].sum())
+    PERIODES = {"vacances": "Pendant les vacances scolaires", "hors vacances": "Hors vacances",
+                "confinement": "Confinement (2020-2021)"}
+    jours_periode = jours_retenus["periode"].value_counts()
+    vac = pd.DataFrame([
+        {"groupe": g, "periode": libelle, "feux": int((d["periode"] == cle).sum()), "jours": int(jours_periode.get(cle, 0))}
+        for g, d in [(PRIO, prio), (AUTRE, autres)]
+        for cle, libelle in PERIODES.items()
+    ])
+    vac = vac[vac["jours"] > 0]
+    vac["pour_100"] = 100 * vac["feux"] / vac["jours"].replace(0, np.nan)
+    vac["libelle"] = vac["pour_100"].map(lambda v: virgule(v, 1))
+    base_v = alt.Chart(vac).encode(
+        y=alt.Y("periode:N", sort=list(PERIODES.values()), title=None,
+                axis=alt.Axis(labelLimit=300, ticks=False, domain=False)),
+        yOffset=alt.YOffset("groupe:N", sort=[PRIO, AUTRE]),
+    )
+    c3.altair_chart(
+        lisible(alt.layer(
+            base_v.mark_bar(cornerRadiusEnd=4).encode(
+                x=alt.X("pour_100:Q", title="Feux pour 100 jours", axis=GRILLE,
+                        scale=alt.Scale(domain=[0, float(vac["pour_100"].max(skipna=True) or 1) * 1.2])),
+                color=alt.Color("groupe:N", scale=GROUPES, legend=LEGENDE),
+                tooltip=[alt.Tooltip("groupe:N", title="Communes"), alt.Tooltip("periode:N", title="Période"),
+                         alt.Tooltip("feux:Q", title="Feux"), alt.Tooltip("jours:Q", title="Jours")]),
+            base_v.mark_text(align="left", dx=6, fontWeight=700, fontSize=13).encode(x="pour_100:Q", text="libelle:N"),
+        ).properties(height=300, title="Pendant les vacances scolaires ?")),
+        width="stretch",
+    )
 
-touchees = set(feux["code_insee"])
-foret = communes.assign(groupe=np.select(
-    [communes["code_insee"].isin(codes_prio), communes["code_insee"].isin(touchees)],
-    [PRIO, "Autres communes avec des feux"], default="Communes sans feu"))
-ordre_foret = [PRIO, "Autres communes avec des feux", "Communes sans feu"]
-foret = (foret.groupby("groupe")["taux_boisement"].mean().reindex(ordre_foret).rename("boisement")
-         .rename_axis("groupe").reset_index())
-foret["libelle"] = foret["boisement"].map(lambda v: f"{virgule(v, 0)} %")
-c4.altair_chart(
-    barres_horizontales(foret, "groupe", "boisement", "libelle", "Dans quelles communes ? La part de forêt",
-                        "Part de la commune couverte de forêt (%)",
-                        alt.condition(f"datum.groupe == '{PRIO}'", alt.value(COULEUR_77), alt.value(COULEUR_AUTRES)),
-                        ordre_foret, 220, 100),
-    width="stretch",
-)
+    touchees = set(feux["code_insee"])
+    foret = communes.assign(groupe=np.select(
+        [communes["code_insee"].isin(codes_prio), communes["code_insee"].isin(touchees)],
+        [PRIO, "Autres communes avec des feux"], default="Communes sans feu"))
+    ordre_foret = [PRIO, "Autres communes avec des feux", "Communes sans feu"]
+    foret = (foret.groupby("groupe")["taux_boisement"].mean().reindex(ordre_foret).rename("boisement")
+             .rename_axis("groupe").reset_index())
+    foret["libelle"] = foret["boisement"].map(lambda v: f"{virgule(v, 0)} %")
+    c4.altair_chart(
+        barres_horizontales(foret, "groupe", "boisement", "libelle", "Dans quelles communes ? La part de forêt",
+                            "Part de la commune couverte de forêt (%)",
+                            alt.condition(f"datum.groupe == '{PRIO}'", alt.value(COULEUR_77), alt.value(COULEUR_AUTRES)),
+                            ordre_foret, 220, 100),
+        width="stretch",
+    )
 
-ifm_groupes = pd.DataFrame([
-    {"groupe": g, "niveau": n, "feux": int(m.sum()), "total": len(d)}
-    for g, d in [(PRIO, prio), (AUTRE, autres)]
-    for n, m in [(f"Sous {virgule(SEUIL_IFM)} : pas d'alerte", d["ifm_departement"] < SEUIL_IFM),
-                 (f"{virgule(SEUIL_IFM)} ou plus : alerte", d["ifm_departement"] >= SEUIL_IFM)]
-])
-ifm_groupes["sur_10"] = 10 * ifm_groupes["feux"] / ifm_groupes["total"].replace(0, np.nan)
-ifm_groupes["libelle"] = ifm_groupes["sur_10"].map(lambda v: virgule(v, 0))
-niveaux = list(ifm_groupes["niveau"].unique())
-st.altair_chart(
-    lisible(alt.layer(
-        alt.Chart(ifm_groupes).mark_bar(height=30).encode(
-            y=alt.Y("groupe:N", sort=[PRIO, AUTRE], title=None,
-                    axis=alt.Axis(labelLimit=300, ticks=False, domain=False)),
-            x=alt.X("sur_10:Q", stack="zero", title="Sur 10 feux", scale=alt.Scale(domain=[0, 10]), axis=GRILLE),
-            color=alt.Color("niveau:N", sort=niveaux, legend=LEGENDE,
-                            scale=alt.Scale(domain=niveaux, range=[COULEUR_77, COULEUR_AUTRES])),
-            order=alt.Order("niveau:N", sort="descending"),
-            tooltip=[alt.Tooltip("groupe:N", title="Communes"), alt.Tooltip("niveau:N", title="Indice du jour"),
-                     alt.Tooltip("feux:Q", title="Feux")]),
-        alt.Chart(ifm_groupes).mark_text(color="white", fontWeight=700, fontSize=15).encode(
-            y=alt.Y("groupe:N", sort=[PRIO, AUTRE]), x=alt.X("sur_10:Q", stack="zero", bandPosition=0.5),
-            detail="niveau:N", order=alt.Order("niveau:N", sort="descending"), text="libelle:N"),
-    ).properties(height=alt.Step(48), title=f"Le jour du feu, l'alerte actuelle ({virgule(SEUIL_IFM)}) était-elle "
-                                   "déclenchée ?")),
-    width="stretch",
-)
-st.caption(f"Alerte actuelle : indice de danger météo (IFM) de {virgule(SEUIL_IFM)} ou plus. Indice du jour pour le "
-           "département : le plus élevé de ses mailles (Copernicus), celui qui déclenche le dispositif.")
-sous_seuil = pct((prio["ifm_departement"] < SEUIL_IFM).sum(), len(prio))
-vac_feux_prio = pct(prio["vacances"].sum(), len(prio))
-part_jours_vac = pct(jours_vac, len(jours_retenus))
-v = vac.set_index(["groupe", "periode"])["pour_100"]
-boise = foret.set_index("groupe")["boisement"]
-conclusion(
-    f"<b>Quand</b> : dans les communes prioritaires, surtout en {mois_max}, et <b>l'après-midi</b> : "
-    f"{virgule(aprem_prio, 0)} feux sur 100 partent entre 13 h et 17 h (contre {virgule(aprem_autres, 0)} "
-    f"ailleurs). <b>Pendant les vacances scolaires</b>, ces communes ont "
-    f"{virgule(v.get((PRIO, 'Pendant les vacances scolaires'), np.nan))} feux pour 100 jours, contre "
-    f"{virgule(v.get((PRIO, 'Hors vacances'), np.nan))} hors vacances"
-    + (f", et {virgule(v.get((PRIO, PERIODES['confinement'])))} pendant les confinements de 2020-2021"
-       if (PRIO, PERIODES["confinement"]) in v.index else "")
-    + ". "
-    f"<b>Où</b> : dans des communes très boisées ({virgule(boise.get(PRIO, np.nan), 0)} % de forêt, contre "
-    f"{virgule(boise.get('Autres communes avec des feux', np.nan), 0)} % pour les autres communes avec des feux). "
-    f"<b>Alerte</b> : <b>{virgule(sous_seuil / 10, 0)} feux sur 10</b> des communes prioritaires partent un jour où "
-    "l'alerte actuelle n'est pas déclenchée."
-)
+    ifm_groupes = pd.DataFrame([
+        {"groupe": g, "niveau": n, "feux": int(m.sum()), "total": len(d)}
+        for g, d in [(PRIO, prio), (AUTRE, autres)]
+        for n, m in [(f"Sous {virgule(SEUIL_IFM)} : pas d'alerte", d["ifm_departement"] < SEUIL_IFM),
+                     (f"{virgule(SEUIL_IFM)} ou plus : alerte", d["ifm_departement"] >= SEUIL_IFM)]
+    ])
+    ifm_groupes["sur_10"] = 10 * ifm_groupes["feux"] / ifm_groupes["total"].replace(0, np.nan)
+    ifm_groupes["libelle"] = ifm_groupes["sur_10"].map(lambda v: virgule(v, 0))
+    niveaux = list(ifm_groupes["niveau"].unique())
+    st.altair_chart(
+        lisible(alt.layer(
+            alt.Chart(ifm_groupes).mark_bar(height=30).encode(
+                y=alt.Y("groupe:N", sort=[PRIO, AUTRE], title=None,
+                        axis=alt.Axis(labelLimit=300, ticks=False, domain=False)),
+                x=alt.X("sur_10:Q", stack="zero", title="Sur 10 feux", scale=alt.Scale(domain=[0, 10]), axis=GRILLE),
+                color=alt.Color("niveau:N", sort=niveaux, legend=LEGENDE,
+                                scale=alt.Scale(domain=niveaux, range=[COULEUR_77, COULEUR_AUTRES])),
+                order=alt.Order("niveau:N", sort="descending"),
+                tooltip=[alt.Tooltip("groupe:N", title="Communes"), alt.Tooltip("niveau:N", title="Indice du jour"),
+                         alt.Tooltip("feux:Q", title="Feux")]),
+            alt.Chart(ifm_groupes).mark_text(color="white", fontWeight=700, fontSize=15).encode(
+                y=alt.Y("groupe:N", sort=[PRIO, AUTRE]), x=alt.X("sur_10:Q", stack="zero", bandPosition=0.5),
+                detail="niveau:N", order=alt.Order("niveau:N", sort="descending"), text="libelle:N"),
+        ).properties(height=alt.Step(48), title=f"Le jour du feu, l'alerte actuelle ({virgule(SEUIL_IFM)}) était-elle "
+                                       "déclenchée ?")),
+        width="stretch",
+    )
+    st.caption(f"Alerte actuelle : indice de danger météo (IFM) de {virgule(SEUIL_IFM)} ou plus. Indice du jour pour le "
+               "département : le plus élevé de ses mailles (Copernicus), celui qui déclenche le dispositif.")
+    sous_seuil = pct((prio["ifm_departement"] < SEUIL_IFM).sum(), len(prio))
+    vac_feux_prio = pct(prio["vacances"].sum(), len(prio))
+    part_jours_vac = pct(jours_vac, len(jours_retenus))
+    v = vac.set_index(["groupe", "periode"])["pour_100"]
+    boise = foret.set_index("groupe")["boisement"]
+    conclusion(
+        f"<b>Quand</b> : dans les communes prioritaires, surtout en {mois_max}, et <b>l'après-midi</b> : "
+        f"{virgule(aprem_prio, 0)} feux sur 100 partent entre 13 h et 17 h (contre {virgule(aprem_autres, 0)} "
+        f"ailleurs). <b>Pendant les vacances scolaires</b>, ces communes ont "
+        f"{virgule(v.get((PRIO, 'Pendant les vacances scolaires'), np.nan))} feux pour 100 jours, contre "
+        f"{virgule(v.get((PRIO, 'Hors vacances'), np.nan))} hors vacances"
+        + (f", et {virgule(v.get((PRIO, PERIODES['confinement'])))} pendant les confinements de 2020-2021"
+           if (PRIO, PERIODES["confinement"]) in v.index else "")
+        + ". "
+        f"<b>Où</b> : dans des communes très boisées ({virgule(boise.get(PRIO, np.nan), 0)} % de forêt, contre "
+        f"{virgule(boise.get('Autres communes avec des feux', np.nan), 0)} % pour les autres communes avec des feux). "
+        f"<b>Alerte</b> : <b>{virgule(sous_seuil / 10, 0)} feux sur 10</b> des communes prioritaires partent un jour où "
+        "l'alerte actuelle n'est pas déclenchée."
+    )
 
 # =========================================================================== 4. POPULATION
-st.header("4. Et la population ?", divider="orange")
-pop = (feux.groupby("code_insee").size().rename("feux").reset_index()
-       .merge(communes[["code_insee", "nom_commune", "population"]], on="code_insee"))
-pop["groupe"] = np.where(pop["code_insee"].isin(codes_prio), PRIO, AUTRE)
-peuplees = pop.sort_values("population", ascending=False).head(10)
-lues = pop[pop["feux"] >= PLANCHER_TAUX].copy()
-lues["pour_10000"] = 10000 * lues["feux"] / lues["population"]
-ordre_peuplees = list(peuplees.sort_values("population", ascending=False)["nom_commune"])
-st.altair_chart(
-    lisible(alt.layer(
-        alt.Chart(peuplees).mark_bar(cornerRadiusEnd=4).encode(
-            y=alt.Y("nom_commune:N", sort=ordre_peuplees, title=None,
-                    axis=alt.Axis(labelLimit=300, ticks=False, domain=False)),
-            x=alt.X("population:Q", title="Habitants", axis=MILLIERS,
-                    scale=alt.Scale(domain=[0, float(peuplees["population"].max()) * 1.12])),
-            color=alt.Color("groupe:N", scale=GROUPES, legend=LEGENDE),
-            tooltip=[alt.Tooltip("nom_commune:N", title="Commune"), alt.Tooltip("population:Q", title="Habitants"),
-                     alt.Tooltip("feux:Q", title="Feux")],
-        ),
-        alt.Chart(peuplees).transform_calculate(libelle="datum.feux + (datum.feux > 1 ? ' feux' : ' feu')")
-        .mark_text(align="left", dx=6, fontWeight=700, fontSize=13).encode(
-            y=alt.Y("nom_commune:N", sort=ordre_peuplees), x="population:Q", text="libelle:N"),
-    ).properties(height=alt.Step(30), title="Les communes les plus peuplées ont peu de feux")),
-    width="stretch",
-)
-ordre_lues = list(lues.sort_values("pour_10000", ascending=False)["nom_commune"])
-st.altair_chart(
-    lisible(alt.layer(
-        alt.Chart(lues).mark_bar(cornerRadiusEnd=4).encode(
-            y=alt.Y("nom_commune:N", sort=ordre_lues, title=None,
-                    axis=alt.Axis(labelLimit=300, ticks=False, domain=False)),
-            x=alt.X("pour_10000:Q", title="Feux en 6 ans pour 10 000 habitants", axis=GRILLE,
-                    scale=alt.Scale(domain=[0, float(lues["pour_10000"].max()) * 1.12 if len(lues) else 1])),
-            color=alt.Color("groupe:N", scale=GROUPES, legend=LEGENDE),
-            tooltip=[alt.Tooltip("nom_commune:N", title="Commune"), alt.Tooltip("feux:Q", title="Feux"),
-                     alt.Tooltip("population:Q", title="Habitants")],
-        ),
-        alt.Chart(lues).mark_text(align="left", dx=6, fontWeight=700, fontSize=13).encode(
-            y=alt.Y("nom_commune:N", sort=ordre_lues), x="pour_10000:Q",
-            text=alt.Text("pour_10000:Q", format=".0f")),
-    ).properties(height=alt.Step(30), title="Pour 10 000 habitants, combien de feux ?")),
-    width="stretch",
-)
-st.caption(f"Communes d'au moins {PLANCHER_TAUX} feux sur 2020-2025. Population : Admin Express, recensement au "
-           "01/01/2023.")
-grandes = peuplees.head(6)
-taux_prio = lues[lues["groupe"] == PRIO].sort_values("pour_10000", ascending=False)
-conclusion(
-    f"Les communes avec des feux les plus peuplées n'ont eu que <b>{int(grandes['feux'].min())} à "
-    f"{int(grandes['feux'].max())} feux</b> en six ans : ce n'est pas là que les feux se concentrent. Pour 10 000 "
-    "habitants, les chiffres les plus hauts sont dans des communes très boisées : "
-    + ", ".join(f"{t.nom_commune} ({virgule(t.pour_10000, 0)})" for t in lues.nlargest(3, "pour_10000").itertuples())
-    + (" ; pour les communes prioritaires : "
-       + ", ".join(f"{t.nom_commune} ({virgule(t.pour_10000, 0)})" for t in taux_prio.itertuples())
-       if len(taux_prio) else "")
-    + ". Les feux suivent la forêt et ceux qui s'y trouvent, pas le nombre d'habitants "
-    "(la fréquentation de la forêt n'est pas mesurée : c'est une hypothèse)."
-)
+with onglets[2]:
+    st.header("4. Et la population ?", divider="orange")
+    pop = (feux.groupby("code_insee").size().rename("feux").reset_index()
+           .merge(communes[["code_insee", "nom_commune", "population"]], on="code_insee"))
+    pop["groupe"] = np.where(pop["code_insee"].isin(codes_prio), PRIO, AUTRE)
+    peuplees = pop.sort_values("population", ascending=False).head(10)
+    lues = pop[pop["feux"] >= PLANCHER_TAUX].copy()
+    lues["pour_10000"] = 10000 * lues["feux"] / lues["population"]
+    ordre_peuplees = list(peuplees.sort_values("population", ascending=False)["nom_commune"])
+    st.altair_chart(
+        lisible(alt.layer(
+            alt.Chart(peuplees).mark_bar(cornerRadiusEnd=4).encode(
+                y=alt.Y("nom_commune:N", sort=ordre_peuplees, title=None,
+                        axis=alt.Axis(labelLimit=300, ticks=False, domain=False)),
+                x=alt.X("population:Q", title="Habitants", axis=MILLIERS,
+                        scale=alt.Scale(domain=[0, float(peuplees["population"].max()) * 1.12])),
+                color=alt.Color("groupe:N", scale=GROUPES, legend=LEGENDE),
+                tooltip=[alt.Tooltip("nom_commune:N", title="Commune"), alt.Tooltip("population:Q", title="Habitants"),
+                         alt.Tooltip("feux:Q", title="Feux")],
+            ),
+            alt.Chart(peuplees).transform_calculate(libelle="datum.feux + (datum.feux > 1 ? ' feux' : ' feu')")
+            .mark_text(align="left", dx=6, fontWeight=700, fontSize=13).encode(
+                y=alt.Y("nom_commune:N", sort=ordre_peuplees), x="population:Q", text="libelle:N"),
+        ).properties(height=alt.Step(30), title="Les communes les plus peuplées ont peu de feux")),
+        width="stretch",
+    )
+    ordre_lues = list(lues.sort_values("pour_10000", ascending=False)["nom_commune"])
+    st.altair_chart(
+        lisible(alt.layer(
+            alt.Chart(lues).mark_bar(cornerRadiusEnd=4).encode(
+                y=alt.Y("nom_commune:N", sort=ordre_lues, title=None,
+                        axis=alt.Axis(labelLimit=300, ticks=False, domain=False)),
+                x=alt.X("pour_10000:Q", title="Feux en 6 ans pour 10 000 habitants", axis=GRILLE,
+                        scale=alt.Scale(domain=[0, float(lues["pour_10000"].max()) * 1.12 if len(lues) else 1])),
+                color=alt.Color("groupe:N", scale=GROUPES, legend=LEGENDE),
+                tooltip=[alt.Tooltip("nom_commune:N", title="Commune"), alt.Tooltip("feux:Q", title="Feux"),
+                         alt.Tooltip("population:Q", title="Habitants")],
+            ),
+            alt.Chart(lues).mark_text(align="left", dx=6, fontWeight=700, fontSize=13).encode(
+                y=alt.Y("nom_commune:N", sort=ordre_lues), x="pour_10000:Q",
+                text=alt.Text("pour_10000:Q", format=".0f")),
+        ).properties(height=alt.Step(30), title="Pour 10 000 habitants, combien de feux ?")),
+        width="stretch",
+    )
+    st.caption(f"Communes d'au moins {PLANCHER_TAUX} feux sur 2020-2025. Population : Admin Express, recensement au "
+               "01/01/2023.")
+    grandes = peuplees.head(6)
+    taux_prio = lues[lues["groupe"] == PRIO].sort_values("pour_10000", ascending=False)
+    conclusion(
+        f"Les communes avec des feux les plus peuplées n'ont eu que <b>{int(grandes['feux'].min())} à "
+        f"{int(grandes['feux'].max())} feux</b> en six ans : ce n'est pas là que les feux se concentrent. Pour 10 000 "
+        "habitants, les chiffres les plus hauts sont dans des communes très boisées : "
+        + ", ".join(f"{t.nom_commune} ({virgule(t.pour_10000, 0)})" for t in lues.nlargest(3, "pour_10000").itertuples())
+        + (" ; pour les communes prioritaires : "
+           + ", ".join(f"{t.nom_commune} ({virgule(t.pour_10000, 0)})" for t in taux_prio.itertuples())
+           if len(taux_prio) else "")
+        + ". Les feux suivent la forêt et ceux qui s'y trouvent, pas le nombre d'habitants "
+        "(la fréquentation de la forêt n'est pas mesurée : c'est une hypothèse)."
+    )
 
 # =========================================================================== CONCLUSION ET RECOMMANDATIONS
-st.header("Conclusion et recommandations", divider="orange")
-# Simulation de R1 sur l'IFM du département (journal D39 ; décision Q1-12) : un jour d'alerte vaut pour les 5 communes
-jours_dep = danger[danger["jour"].dt.month.isin(mois_retenus)].merge(jours, on="jour", how="left")
-feux_jour = prio.groupby("date_alerte").size().rename("feux").reset_index()
-jours_dep = jours_dep.merge(feux_jour.rename(columns={"date_alerte": "jour"}), on="jour", how="left").fillna({"feux": 0})
-ifm_j, vac_j = jours_dep["ifm_max"], jours_dep["vacances"].fillna(False).astype(bool)
-regle_a = ifm_j >= SEUIL_IFM
-regle_b = regle_a | (vac_j & (ifm_j >= SEUIL_VACANCES))
-feux_a, feux_b = int(jours_dep.loc[regle_a, "feux"].sum()), int(jours_dep.loc[regle_b, "feux"].sum())
-jours_en_plus = (int(regle_b.sum()) - int(regle_a.sum())) / nb_annees
-total = int(jours_dep["feux"].sum())
-regle_actuelle = f"Aujourd'hui : dès {virgule(SEUIL_IFM)}"
-regle_reco = f"Proposé : dès {virgule(SEUIL_VACANCES)} en vacances"
-couverture = pd.DataFrame({"regle": [regle_actuelle, regle_reco], "feux": [feux_a, feux_b]})
-couverture["libelle"] = couverture["feux"].map(lambda f: f"{f} feux sur {total}")
-st.altair_chart(
-    barres_horizontales(couverture, "regle", "feux", "libelle",
-                        "Dans les communes prioritaires, combien de feux auraient eu l'alerte ? (2020-2025)",
-                        "Feux partis un jour d'alerte",
-                        alt.condition(f"datum.regle == '{regle_reco}'", alt.value(COULEUR_77),
-                                      alt.value(COULEUR_AUTRES)),
-                        [regle_actuelle, regle_reco], alt.Step(56), max(total, 1)),
-    width="stretch",
-)
-st.markdown(
-    f"""
-    <div class="q1-final">
-      <h4>Ce que disent les analyses</h4>
-      <ol>
-        <li><b>Suivi</b> : le nombre de feux change beaucoup d'une année à l'autre, mais les mêmes communes
-            reviennent : {liste(noms_prio)} ({virgule(part_prio, 0)} % des feux du 77).</li>
-        <li><b>Causes</b> : l'imprudence de particuliers, {virgule(part_particulier_prio, 0)} feux sur 100 quand la
-            cause est connue.</li>
-        <li><b>Où et quand</b> : en forêt, l'après-midi, pendant les vacances scolaires ;
-            {virgule(sous_seuil / 10, 0)} feux sur 10 partent un jour sans alerte.</li>
-        <li><b>Population</b> : les feux ne suivent pas le nombre d'habitants, mais la forêt.</li>
-      </ol>
-      <h4>Recommandations au SDIS 77</h4>
-      <ol>
-        <li><b>Concentrer les moyens sur {liste(noms_prio)}.</b></li>
-        <li><b>Y déclencher l'alerte dès un indice de {virgule(SEUIL_VACANCES)} pendant les vacances scolaires</b>,
-            au lieu de {virgule(SEUIL_IFM)} : {feux_b} feux sur {total} auraient eu l'alerte au lieu de {feux_a} en
-            six ans, pour environ {virgule(jours_en_plus, 0)} jours d'alerte de plus par an.</li>
-        <li><b>Patrouiller l'après-midi</b>, de 13 h à 17 h.</li>
-        <li><b>Tourner la prévention vers les particuliers</b> qui fréquentent la forêt.</li>
-        <li>Partout ailleurs et le reste du temps, garder le seuil de {virgule(SEUIL_IFM)}, que Q3 vérifie et que Q2
-            détaille par niveau de danger.</li>
-      </ol>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-st.caption(
-    f"Limites : {len(feux)} feux sur six ans ; cause connue pour un feu sur deux environ ; la fréquentation de la forêt "
-    "n'est pas mesurée ; les grandes vacances tombent l'été, la saison la plus sèche ; les jours des trois "
-    "confinements de 2020-2021 sont comptés à part. Sources : BDIFF 2020-2025, Admin Express, IFM Copernicus, BD Forêt (source bonus, D27), "
-    "calendrier des vacances scolaires (zone C)."
-)
+with onglets[3]:
+    st.header("Conclusion et recommandations", divider="orange")
+    # Simulation de R1 sur l'IFM du département (journal D39 ; décision Q1-12) : un jour d'alerte vaut pour les 5 communes
+    jours_dep = danger[danger["jour"].dt.month.isin(mois_retenus)].merge(jours, on="jour", how="left")
+    feux_jour = prio.groupby("date_alerte").size().rename("feux").reset_index()
+    jours_dep = jours_dep.merge(feux_jour.rename(columns={"date_alerte": "jour"}), on="jour", how="left").fillna({"feux": 0})
+    ifm_j, vac_j = jours_dep["ifm_max"], jours_dep["vacances"].fillna(False).astype(bool)
+    regle_a = ifm_j >= SEUIL_IFM
+    regle_b = regle_a | (vac_j & (ifm_j >= SEUIL_VACANCES))
+    feux_a, feux_b = int(jours_dep.loc[regle_a, "feux"].sum()), int(jours_dep.loc[regle_b, "feux"].sum())
+    jours_en_plus = (int(regle_b.sum()) - int(regle_a.sum())) / nb_annees
+    total = int(jours_dep["feux"].sum())
+    regle_actuelle = f"Aujourd'hui : dès {virgule(SEUIL_IFM)}"
+    regle_reco = f"Proposé : dès {virgule(SEUIL_VACANCES)} en vacances"
+    couverture = pd.DataFrame({"regle": [regle_actuelle, regle_reco], "feux": [feux_a, feux_b]})
+    couverture["libelle"] = couverture["feux"].map(lambda f: f"{f} feux sur {total}")
+    st.altair_chart(
+        barres_horizontales(couverture, "regle", "feux", "libelle",
+                            "Dans les communes prioritaires, combien de feux auraient eu l'alerte ? (2020-2025)",
+                            "Feux partis un jour d'alerte",
+                            alt.condition(f"datum.regle == '{regle_reco}'", alt.value(COULEUR_77),
+                                          alt.value(COULEUR_AUTRES)),
+                            [regle_actuelle, regle_reco], alt.Step(56), max(total, 1)),
+        width="stretch",
+    )
+    st.markdown(
+        f"""
+        <div class="encadre">
+          <h4>Ce que disent les analyses</h4>
+          <ol>
+            <li><b>Suivi</b> : le nombre de feux change beaucoup d'une année à l'autre, mais les mêmes communes
+                reviennent : {liste(noms_prio)} ({virgule(part_prio, 0)} % des feux du 77).</li>
+            <li><b>Causes</b> : l'imprudence de particuliers, {virgule(part_particulier_prio, 0)} feux sur 100 quand la
+                cause est connue.</li>
+            <li><b>Où et quand</b> : en forêt, l'après-midi, pendant les vacances scolaires ;
+                {virgule(sous_seuil / 10, 0)} feux sur 10 partent un jour sans alerte.</li>
+            <li><b>Population</b> : les feux ne suivent pas le nombre d'habitants, mais la forêt.</li>
+          </ol>
+          <h4>Recommandations au SDIS 77</h4>
+          <ol>
+            <li><b>Concentrer les moyens sur {liste(noms_prio)}.</b></li>
+            <li><b>Y déclencher l'alerte dès un indice de {virgule(SEUIL_VACANCES)} pendant les vacances scolaires</b>,
+                au lieu de {virgule(SEUIL_IFM)} : {feux_b} feux sur {total} auraient eu l'alerte au lieu de {feux_a} en
+                six ans, pour environ {virgule(jours_en_plus, 0)} jours d'alerte de plus par an.</li>
+            <li><b>Patrouiller l'après-midi</b>, de 13 h à 17 h.</li>
+            <li><b>Tourner la prévention vers les particuliers</b> qui fréquentent la forêt.</li>
+            <li>Partout ailleurs et le reste du temps, garder le seuil de {virgule(SEUIL_IFM)}, que Q3 vérifie et que Q2
+                détaille par niveau de danger.</li>
+          </ol>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.caption(
+        f"Limites : {len(feux)} feux sur six ans ; cause connue pour un feu sur deux environ ; la fréquentation de la forêt "
+        "n'est pas mesurée ; les grandes vacances tombent l'été, la saison la plus sèche ; les jours des trois "
+        "confinements de 2020-2021 sont comptés à part. Sources : BDIFF 2020-2025, Admin Express, IFM Copernicus, BD Forêt (source bonus, D27), "
+        "calendrier des vacances scolaires (zone C)."
+    )
+
+navigation("q1")
