@@ -36,7 +36,7 @@
 | Critère | Contenu |
 |---|---|
 | **Spécifique** | Retenir un seuil commun de 21,3 pour le dispositif renforcé et exclure, à ce stade, un dispositif distinct fondé sur chaque classe EFFIS. |
-| **Mesurable** | Les KPI mesurent la couverture des feux, les cas extrêmes en surface, les feux sous le seuil et la charge d'activation. Les résultats validés sont de **4 feux couverts sur 7 (57,1 %)**, **3 feux sous le seuil (42,9 %)** et **97,8 % d'activations sans feu**. |
+| **Mesurable** | Les KPI mesurent la couverture des feux, les cas extrêmes en surface, les feux sous le seuil et la charge d'activation. Les résultats validés sont de **6 feux couverts sur 7 (85,7 %)**, **1 feu sous le seuil (14,3 %)** et **97,8 % d'activations sans feu**. |
 | **Atteignable** | Le seuil de 21,3 est défini dans la grille EFFIS et peut être appliqué de manière homogène. Le contenu opérationnel du dispositif reste à valider avec le SDIS 77. |
 | **Réaliste** | Le choix évite de demander un dispositif renforcé à chaque niveau de classe, ce qui conduirait à une mobilisation trop fréquente et potentiellement insoutenable. |
 | **Temporel** | La période de travail est 2020-2025 ; les filtres d'années et de mois permettent de tenir compte de la temporalité et de la saisonnalité. |
@@ -47,7 +47,7 @@ Le seuil retenu pour le dispositif renforcé est :
 
 - **IFM 21,3**, borne d'entrée dans la classe EFFIS « Élevé ».
 
-Ce choix est désormais associé aux résultats validés : **4 feux couverts sur 7 (57,1 %)**, dont les événements proches de **3 et 5 hectares**, et **3 feux non couverts (42,9 %)**, tous situés à Fontainebleau. La part des activations sans feu atteint **97,8 %**.
+Ce choix est désormais associé aux résultats validés : **6 feux couverts sur 7 (85,7 %)**, dont les événements proches de **3 et 5 hectares**, et **1 feu non couvert (14,3 %)**, situé à Fontainebleau. La part des activations sans feu atteint **97,8 %**.
 
 #### Pourquoi le seuil par classe n'est pas retenu
 
