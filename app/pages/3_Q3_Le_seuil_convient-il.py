@@ -1,6 +1,7 @@
 """Q3 : un seuil donné convient-il ? Alertes sans feu et feux partis par danger bas.
 
-Page de Sandrine YAO. Lit marts.fait_danger_jour (un département × un jour, 2020-2025).
+Page de Sandrine YAO. Lit marts.fait_danger_jour (un département × un jour, 2020-2025), et marts.fait_feux
+avec marts.dim_commune pour le zoom sur les communes prioritaires de Q1 (décision Q1-2).
 """
 import altair as alt
 import streamlit as st
@@ -20,6 +21,7 @@ DEPARTEMENTS = {"77": "77 · Seine-et-Marne", "91": "91 · Essonne", "78": "78 �
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
         "septembre", "octobre", "novembre", "décembre"]
 TAILLES = {"tous": "Tous les feux", "1ha": "Feux de 1 ha ou plus"}
+PERIMETRES = {"departement": "Tout le département", "prioritaires": "5 communes prioritaires de Q1"}
 # Intervalles d'IFM affichés (borne basse incluse, borne haute exclue), d'après les classes de l'EFFIS.
 # Les deux classes sous 11,2 sont réunies : c'est le « danger faible » du garde-fou G1.
 CLASSES_AFFICHEES = CLASSES_DANGER[1:]
@@ -42,7 +44,7 @@ seuil = col2.selectbox(
 )
 taille = col3.radio("Feux comptés", list(TAILLES), format_func=TAILLES.get, horizontal=True)
 
-col1, col2 = filtres.columns(2)
+col1, col2, col3 = filtres.columns(3)
 debut, fin = col1.select_slider(
     "Mois pris en compte",
     options=list(range(1, 13)),
@@ -60,19 +62,36 @@ jours = requete(
 )
 toutes_annees = sorted(jours["annee"].unique().tolist())
 annees = col2.multiselect("Années", toutes_annees, default=toutes_annees)
+# Communes prioritaires de Q1 : définies pour le 77 seulement (décision Q1-2).
+perimetre = col3.radio(
+    "Feux de",
+    list(PERIMETRES),
+    format_func=PERIMETRES.get,
+    disabled=departement != "77",
+    help="Les 5 communes où les feux reviennent (Q1) : Fontainebleau, Nemours, Le Vaudoué, "
+         "Arbonne-la-Forêt, Larchant. L'alerte reste celle du département.",
+)
+if departement != "77":
+    perimetre = "departement"
 
-# Feux de 1 ha ou plus : comptés depuis fait_feux, par jour d'alerte.
-if taille == "1ha":
-    gros_feux = requete(
-        """
-        SELECT date_alerte AS jour, count(*) AS nb_feux
-        FROM marts.fait_feux
-        WHERE code_departement = :departement AND surface_parcourue_ha >= 1
-        GROUP BY date_alerte
+# Feux de 1 ha ou plus, ou feux des communes prioritaires : comptés depuis fait_feux, par jour d'alerte.
+if taille == "1ha" or perimetre == "prioritaires":
+    conditions = ["f.code_departement = :departement"]
+    if taille == "1ha":
+        conditions.append("f.surface_parcourue_ha >= 1")
+    if perimetre == "prioritaires":
+        conditions.append("c.commune_prioritaire")
+    feux_retenus = requete(
+        f"""
+        SELECT f.date_alerte AS jour, count(*) AS nb_feux
+        FROM marts.fait_feux AS f
+        JOIN marts.dim_commune AS c ON c.code_insee = f.code_insee
+        WHERE {" AND ".join(conditions)}
+        GROUP BY f.date_alerte
         """,
         departement=departement,
     )
-    jours = jours.drop(columns="nb_feux").merge(gros_feux, on="jour", how="left")
+    jours = jours.drop(columns="nb_feux").merge(feux_retenus, on="jour", how="left")
     jours["nb_feux"] = jours["nb_feux"].fillna(0).astype(int)
 
 jours = jours[jours["mois"].between(debut, fin) & jours["annee"].isin(annees)].copy()
@@ -82,8 +101,10 @@ if jours.empty:
 
 periode = f"{MOIS[debut - 1]} à {MOIS[fin - 1]}" if (debut, fin) != (1, 12) else "toute l'année"
 filtres.caption(
-    f"Période : {periode}, {len(annees)} année(s). {TAILLES[taille]}."
+    f"Période : {periode}, {len(annees)} année(s). {TAILLES[taille]}, {PERIMETRES[perimetre].lower()}."
     + (" Ces feux sont peu nombreux : lire les taux sur toutes les années réunies." if taille == "1ha" else "")
+    + (" Alerte : IFM du département ; une alerte sans feu est un jour d'alerte sans feu dans ces 5 communes."
+       if perimetre == "prioritaires" else "")
 )
 
 jours["jour_avec_feu"] = jours["nb_feux"] > 0
@@ -180,5 +201,6 @@ st.info(
 st.caption(
     "Indice de danger : IFM Copernicus, maximum des mailles du département. Classes de danger de l'EFFIS. "
     "Période 2020-2025 : les classes les plus hautes reposent sur peu de jours. "
-    "Feux de 1 ha ou plus : borne proposée en D41."
+    "Feux de 1 ha ou plus : borne proposée en D41. "
+    "Communes prioritaires : au moins 2 feux dans l'année, au moins 2 années (Q1-2)."
 )
