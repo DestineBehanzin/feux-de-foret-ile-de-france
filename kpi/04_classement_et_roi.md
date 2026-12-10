@@ -26,7 +26,7 @@ Les recommandations de Q1 sortent de l'analyse de la page Streamlit Q1 et de la 
 
 | Recommandation | Q1 | Q2 | Q3 | Ce qui la fonde | Statut |
 |---|---|---|---|---|---|
-| **R1** · Dans les communes prioritaires, déclencher l'alerte dès un IFM de 11,2 pendant les vacances scolaires, en plus de l'alerte dès 21,3 | oui | oui (seuil, feux couverts) | oui (jours d'alerte) | 6 feux sur 10 de ces communes partent un jour sans alerte ; R1 couvre 61 feux sur 127 au lieu de 51 | Établi (2020-2025) |
+| **R1** · Dans les communes prioritaires, déclencher l'alerte dès un IFM de 11,2 pendant les vacances scolaires, en plus de l'alerte dès 21,3 | oui | oui (seuil, feux couverts) | oui (jours d'alerte) | 1 feu sur 2 de ces communes part un jour sans alerte du département (Q1-S4) ; R1 couvre 70 feux sur 127 au lieu de 63 | Établi (2020-2025) |
 | **R2** · Patrouiller l'après-midi, de 13 h à 17 h, dans ces communes | oui | | | 46 feux sur 100 de ces communes partent entre 13 h et 17 h, contre 33 ailleurs | Établi |
 | **R3** · Tourner la prévention vers les particuliers | oui | | | 46 des 59 causes connues dans ces communes sont l'imprudence d'un particulier | Établi, sur la moitié des feux (cause connue) |
 | **R4** · Ailleurs, garder le seuil de 21,3, que Q3 vérifie et que Q2 détaille | | oui | oui | Seuil de référence du groupe (journal D40) | Établi pour le seuil ; son effet reste à mesurer |
@@ -39,7 +39,7 @@ L'impact et l'effort sont lus côte à côte, sans diviser l'un par l'autre.
 
 | Objectif | Impact attendu | Effort et coût | Risque | Dépendances |
 |---|---|---|---|---|
-| **Q1** | **Fort sur le lieu** : les 5 communes font 60,8 % des feux du 77 (établi). R1 met une alerte sur 10 feux de plus en 6 ans (établi). Le nombre de feux évités n'est pas mesurable (supposé) | **Moyen** : 60,7 jours de patrouille de plus par an (établi) ; coût d'un jour inconnu (section 2) | Moyen : 449 des 458 jours ajoutés n'ont vu aucun feu (établi) | Coût d'un jour de patrouille, à demander au SDIS |
+| **Q1** | **Fort sur le lieu** : les 5 communes font 60,8 % des feux du 77 (établi). R1 met une alerte sur 7 feux de plus en 6 ans (établi). Le nombre de feux évités n'est pas mesurable (supposé) | **Moyen** : 62,7 jours de patrouille de plus par an (établi) ; coût d'un jour inconnu (section 2) | Moyen : 449 des 458 jours ajoutés n'ont vu aucun feu (établi) | Coût d'un jour de patrouille, à demander au SDIS |
 | **Q3** | **Moyen** : 7 jours d'alerte sur 10 sans feu (établi) ; réduire ces jours économiserait des moyens (supposé) | **Faible** : changer une règle de déclenchement | Élevé : relever le seuil peut laisser partir des feux sans alerte (garde-fou G1 de Q3) | Le seuil à tester vient de Q2 |
 | **Q2** | **À mesurer** : dépend de la couverture des feux par seuil, non mesurée dans le dossier | **Faible** pour changer la règle ; le coût dépend du nombre de jours d'activation [N] | Non estimable tant que la référence manque | Référence de Q2 ; [b %] et [N] à fixer avec le SDIS |
 
@@ -87,12 +87,12 @@ Avec ces deux chiffres supposés, le ROI serait le résultat de nos hypothèses,
 | Famille | Coût | Valeur | Statut | Source |
 |---|---|---|---|---|
 | Initial | Adapter la consigne de déclenchement (calendrier des vacances de la zone C) et informer les équipes | Non chiffré | Supposé | — |
-| Récurrent | Jours de patrouille en plus, une patrouille par maille IFM (4 mailles couvrent les 5 communes) | **60,7 jours par an** | Établi | `s4_plafond_benefice.sql` |
-| Récurrent | Les mêmes, si une patrouille par commune | 76,3 jours par an | Établi | `s4_plafond_benefice.sql` |
+| Récurrent | Jours de patrouille en plus : 15,7 jours d'alerte de plus par an, une patrouille par maille IFM (4 mailles couvrent les 5 communes) | **62,7 jours par an** | Établi | `s4_plafond_benefice.sql` |
+| Récurrent | Les mêmes, si une patrouille par commune | 78,3 jours par an | Établi | `s4_plafond_benefice.sql` |
 | Récurrent | Coût d'un jour de patrouille | Inconnu | — | Donnée interne du SDIS 77 (D02) |
 | Récurrent | Élément connu de ce coût : indemnité horaire d'un sapeur-pompier volontaire, au 1er novembre 2026 | Officier 13,21 € ; sous-officier 10,63 € ; caporal 9,42 € ; sapeur 8,77 € | Établi | Arrêté du 29/09/2026, JO du 02/10/2026, cité par la [Banque des Territoires](https://www.banquedesterritoires.fr/sapeurs-pompiers-volontaires-de-nouveaux-montants-dindemnites-horaires) |
 | Récurrent | Mesurer l'indicateur : lancer `q1_indicateurs.sql` une fois par an et lire Q1-I1, Q1-G1, Q1-S1 | Non chiffré (le pipeline existe déjà) | Supposé | — |
-| Caché | Jours d'alerte sans feu en plus : 449 des 458 jours ajoutés (98 %) n'ont vu aucun feu sur 2020-2025 | 449 jours en 6 ans | Établi | `s4_plafond_benefice.sql` |
+| Caché | Jours d'alerte sans feu en plus : 88 des 94 jours ajoutés (94 %) n'ont vu aucun feu dans les communes prioritaires sur 2020-2025 | 88 jours en 6 ans | Établi | `s4_plafond_benefice.sql` |
 | Caché | Carburant et usure des véhicules, disponibilité des volontaires pendant les vacances | Non chiffré | Supposé | — |
 
 Le coût caché des jours sans feu va contre l'objectif de Q3 (moins de jours d'alerte sans feu). R1 ne se limite donc pas à Q1 : son coût se lit aussi sur l'indicateur I1 de Q3.
@@ -101,48 +101,48 @@ Le coût caché des jours sans feu va contre l'objectif de Q3 (moins de jours d'
 
 | Famille | Bénéfice | Valeur | Statut | Indicateur qui le mesurera |
 |---|---|---|---|---|
-| Direct | Feux partis un jour d'alerte, dans les communes prioritaires | 61 feux sur 127 au lieu de 51, sur 2020-2025 | Établi | Part des feux des communes prioritaires partis un jour d'alerte (calcul `s4_plafond_benefice.sql`, à relancer chaque année) |
+| Direct | Feux partis un jour d'alerte, dans les communes prioritaires | 70 feux sur 127 au lieu de 63, sur 2020-2025 | Établi | Part des feux des communes prioritaires partis un jour d'alerte (calcul `s4_plafond_benefice.sql`, à relancer chaque année) |
 | Évité | Feux évités grâce aux patrouilles | Non mesurable : un feu couvert par l'alerte n'est pas un feu évité | Supposé | Q1-I1, lu avec Q1-G1 et Q1-S1 selon le plan d'attribution |
 | Évité | Coût des interventions évitées | Non chiffré : aucune source pour le coût d'une intervention feu de forêt dans le 77 | — | Q1-I1 × coût d'une intervention, si le SDIS le fournit |
-| Non monétaire | Surface de forêt protégée | Au plus 1,68 ha en 6 ans | Établi (plafond) | Surface des feux des communes prioritaires (`surface_parcourue_ha`) |
+| Non monétaire | Surface de forêt protégée | Au plus 0,28 ha en 6 ans | Établi (plafond) | Surface des feux des communes prioritaires (`surface_parcourue_ha`) |
 | Non monétaire | Sécurité du public en forêt pendant les vacances | Non chiffré | Supposé | — |
 
 ### Le plafond du bénéfice (établi)
 
-Calculé sur la couche que lisent nos indicateurs (`marts`, `staging.stg_ifm`), sur 2020-2025 :
+Calculé sur la couche que lisent nos indicateurs (`marts`, alerte lue sur l'IFM du département, D39 et décision Q1-12), sur 2020-2025 :
 
 | Mesure | Valeur |
 |---|---|
-| Feux couverts en plus par R1 | **10 feux en 6 ans, soit 1,7 par an** |
-| Surface de ces 10 feux | **1,68 ha en 6 ans, soit 0,28 ha par an** |
-| Jours de patrouille ajoutés | 60,7 par an (par maille) ou 76,3 par an (par commune) |
+| Feux couverts en plus par R1 | **7 feux en 6 ans, soit 1,2 par an** |
+| Surface de ces 7 feux | **0,28 ha en 6 ans, soit 0,05 ha par an** |
+| Jours de patrouille ajoutés | 62,7 par an (par maille) ou 78,3 par an (par commune), pour 15,7 jours d'alerte de plus |
 
-Même si chaque feu couvert en plus était évité, R1 éviterait au plus 1,7 feu et 0,28 ha par an.
+Même si chaque feu couvert en plus était évité, R1 éviterait au plus 1,2 feu et 0,05 ha par an.
 
 ### Ce qui doit être vrai pour que R1 vaille son coût
 
 Sur une année, R1 vaut son coût si :
 
-> feux évités par an × valeur d'un feu évité ≥ 60,7 jours × coût d'un jour de patrouille
+> feux évités par an × valeur d'un feu évité ≥ 62,7 jours × coût d'un jour de patrouille
 
-Avec le plafond (1,67 feu évité par an au plus : 10 ÷ 6), un feu évité doit valoir **plus d'environ 36 jours de patrouille** (60,7 ÷ 1,67 = 36,4). Si un feu sur deux seulement est évité, plus d'environ 73 jours.
+Avec le plafond (1,17 feu évité par an au plus : 7 ÷ 6), un feu évité doit valoir **plus d'environ 54 jours de patrouille** (62,7 ÷ 1,17 = 53,7). Si un feu sur deux seulement est évité, plus d'environ 107 jours.
 
-Phrase de synthèse : **à trois ans, R1 ne vaut son coût que si un feu évité dans le massif vaut plus de 36 jours de patrouille environ. Aucune source publique ne permet de le vérifier : c'est le chiffre à obtenir du SDIS avant de décider.**
+Phrase de synthèse : **à trois ans, R1 ne vaut son coût que si un feu évité dans le massif vaut plus de 54 jours de patrouille environ. Aucune source publique ne permet de le vérifier : c'est le chiffre à obtenir du SDIS avant de décider.**
 
 ### Échéancier, scénarios et hypothèse critique
 
 | Élément | Ce qu'on peut dire |
 |---|---|
-| Échéancier | Non chiffré en euros. Ce qui est établi : 60,7 jours de patrouille de plus chaque année, dès 2027. Le bénéfice ne peut pas être plein en 2027 : les patrouilles commencent aux vacances de printemps, et l'effet sur les départs de feu demande du temps |
+| Échéancier | Non chiffré en euros. Ce qui est établi : 62,7 jours de patrouille de plus chaque année, dès 2027. Le bénéfice ne peut pas être plein en 2027 : les patrouilles commencent aux vacances de printemps, et l'effet sur les départs de feu demande du temps |
 | Délai de retour | Non calculable sans coût ni bénéfice en euros |
-| Scénarios | Les trois scénarios feraient varier : le nombre de jours (60,7 par maille ou 76,3 par commune, établis), la part des feux couverts réellement évités (supposée) et le coût d'un jour (inconnu). Deux paramètres sur trois ne sont pas sourcés : les scénarios ne montreraient que nos hypothèses |
-| Hypothèse critique | **La valeur d'un feu évité**, avec la part des feux évités. Le plafond le montre : même avec tous les feux couverts évités, le bénéfice porte sur 1,7 feu par an, contre 60,7 jours de coût. C'est le terme le moins sourcé et celui qui décide |
+| Scénarios | Les trois scénarios feraient varier : le nombre de jours (62,7 par maille ou 78,3 par commune, établis), la part des feux couverts réellement évités (supposée) et le coût d'un jour (inconnu). Deux paramètres sur trois ne sont pas sourcés : les scénarios ne montreraient que nos hypothèses |
+| Hypothèse critique | **La valeur d'un feu évité**, avec la part des feux évités. Le plafond le montre : même avec tous les feux couverts évités, le bénéfice porte sur 1,2 feu par an, contre 62,7 jours de coût. C'est le terme le moins sourcé et celui qui décide |
 
 ### Lien avec l'attribution
 
 Le [plan d'attribution de Q1](03_attribution.md) fixe la règle : une baisse est attribuée à l'action si Q1-S1 baisse de plus de 16 points sur une année, ou reste sous 60,8 % plusieurs années, sans hausse de Q1-G1 de plus de 22 feux.
 
-Le plafond de R1 (1,7 feu par an) est bien plus petit que le bruit de Q1-I1 (23 feux d'une année à l'autre). Un effet de R1 ne se verra donc **pas sur une seule année** : il faudra lire Q1-I1 et Q1-S1 sur plusieurs années (2027 à 2029) avant de confirmer un bénéfice. C'est une raison de plus pour ne pas annoncer de ROI.
+Le plafond de R1 (1,2 feu par an) est bien plus petit que le bruit de Q1-I1 (23 feux d'une année à l'autre). Un effet de R1 ne se verra donc **pas sur une seule année** : il faudra lire Q1-I1 et Q1-S1 sur plusieurs années (2027 à 2029) avant de confirmer un bénéfice. C'est une raison de plus pour ne pas annoncer de ROI.
 
 ### Ce qu'il faut obtenir pour calculer un vrai ROI
 
@@ -156,5 +156,5 @@ Le plafond de R1 (1,7 feu par an) est bien plus petit que le bruit de Q1-I1 (23 
 ### Limites
 
 - La baseline (21,3) n'est pas le seuil réel du SDIS 77 : les jours ajoutés sont comptés par rapport à un seuil de référence, pas au dispositif actuel.
-- Le plafond repose sur 10 feux : un feu de plus ou de moins le change de 6 %.
-- Le bénéfice porte surtout sur de petits feux : les 10 feux couverts en plus font 1,68 ha au total.
+- Le plafond repose sur 7 feux : un feu de plus ou de moins le change de 14 %.
+- Le bénéfice porte surtout sur de petits feux : les 7 feux couverts en plus font 0,28 ha au total.
