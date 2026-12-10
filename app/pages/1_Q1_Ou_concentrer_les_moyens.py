@@ -94,6 +94,13 @@ st.markdown(
                  font-size: 1.08rem; }}
     .q1-final h4 {{ margin: .2rem 0 .5rem; }}
     .q1-final li {{ margin-bottom: .45rem; }}
+    .q1-cadre {{ border: 1px solid rgba(128,128,128,.25); border-top: 5px solid {COULEUR_77}; border-radius: 12px;
+                 padding: 1rem 1.1rem; height: 100%; }}
+    .q1-cadre .theme {{ font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700;
+                        opacity: .7; }}
+    .q1-cadre .chiffre {{ font-size: 2.3rem; font-weight: 800; color: {COULEUR_77}; line-height: 1.15;
+                          margin: .2rem 0 .4rem; }}
+    .q1-cadre .texte {{ font-size: 1rem; line-height: 1.45; }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -102,6 +109,9 @@ st.title("Où concentrer les moyens en Seine-et-Marne ?")
 st.markdown('<p class="q1-sous-titre">Feux de forêt du 77, de 2020 à 2025 : on suit les feux année par année, '
             "on en déduit les communes où agir, puis on regarde pourquoi, où et quand ils partent.</p>",
             unsafe_allow_html=True)
+st.subheader("L'essentiel de l'analyse")
+st.caption("Tous les feux, toute l'année, 2020-2025. Le détail et la démonstration sont plus bas, étape par étape.")
+emplacement_cadres = st.container()
 
 # ---------------------------------------------------------------- données
 feux_tous = requete(
@@ -218,6 +228,36 @@ conclusion(
     + f".</b> Ce sont les <b>communes prioritaires</b>. Elles font {virgule(part_prio, 0)} % des feux du 77 sur "
     f"2020-2025. Les {une_seule} autres communes ne passent la ligne qu'une seule année."
 )
+
+# ---------------------------------------------------------------- l'essentiel (calculé sur tous les feux)
+prio_tous = feux_tous[feux_tous["code_insee"].isin(codes_prio)]
+autres_tous = feux_tous[~feux_tous["code_insee"].isin(codes_prio)]
+connues_tous = prio_tous["cause"].isin(CAUSES)
+connues_autres_tous = autres_tous["cause"].isin(CAUSES)
+cadre_cause = pct((prio_tous["cause"] == list(CAUSES)[0]).sum(), connues_tous.sum())
+cadre_cause_autres = pct((autres_tous["cause"] == list(CAUSES)[0]).sum(), connues_autres_tous.sum())
+nb_jours_vac, nb_jours_hors = int(jours["vacances"].sum()), int((~jours["vacances"]).sum())
+cadre_vac = 100 * prio_tous["vacances"].sum() / nb_jours_vac
+cadre_hors = 100 * (~prio_tous["vacances"]).sum() / nb_jours_hors
+cadre_sans_alerte = pct((prio_tous["ifm_jour"] < SEUIL_IFM).sum(), len(prio_tous))
+cadres = [
+    ("Où", f"{virgule(part_prio, 0)} %",
+     f"des feux du 77 partent dans {len(codes_prio)} communes : {liste(noms_prio)} "
+     f"({int(total_commune[codes_prio].sum())} feux sur {len(feux_tous)}, soit "
+     f"{virgule(total_commune[codes_prio].sum() / nb_annees)} par an)."),
+    ("Qui", f"{virgule(cadre_cause, 0)} %",
+     "des feux de ces communes dont la cause est connue viennent de l'imprudence d'un particulier "
+     f"(contre {virgule(cadre_cause_autres, 0)} % ailleurs)."),
+    ("Quand", f"{virgule(cadre_vac / cadre_hors)} fois plus",
+     f"de feux par jour pendant les vacances scolaires dans ces communes ({virgule(cadre_vac)} pour 100 jours, "
+     f"contre {virgule(cadre_hors)} hors vacances)."),
+    ("L'alerte", f"{virgule(cadre_sans_alerte / 10, 0)} feux sur 10",
+     f"dans ces communes partent un jour où l'alerte actuelle ({virgule(SEUIL_IFM)}) n'est pas déclenchée."),
+]
+with emplacement_cadres:
+    for colonne, (theme, chiffre, texte) in zip(st.columns(4), cadres):
+        colonne.markdown(f'<div class="q1-cadre"><div class="theme">{theme}</div><div class="chiffre">{chiffre}</div>'
+                         f'<div class="texte">{texte}</div></div>', unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- filtres (étapes 2 à 4)
 st.markdown("**Pour la suite, vous pouvez choisir la saison et la taille du feu.** Les communes prioritaires ne "
