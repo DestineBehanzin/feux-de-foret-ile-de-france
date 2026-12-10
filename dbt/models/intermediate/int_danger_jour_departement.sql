@@ -35,6 +35,20 @@ feux as (
     from {{ ref('stg_bdiff_incendies') }}
     where est_ile_de_france
     group by code_departement, date_alerte
+),
+
+-- Calendrier du jour (sources bonus nettoyées, D42) : vacances de la zone C (toute l'Île-de-France),
+-- jours fériés, confinement et sorties limitées à 10 km.
+calendrier as (
+    select
+        vacances.jour,
+        vacances.vacances_zone_c,
+        vacances.confinement,
+        vacances.sorties_limitees_10_km,
+        feries.jour is not null                 as jour_ferie
+    from {{ ref('stg_vacances_scolaires') }} as vacances
+    left join {{ ref('stg_jours_feries') }} as feries
+        on feries.jour = vacances.jour
 )
 
 select
@@ -47,9 +61,15 @@ select
     coalesce(feux.nb_feux, 0)                          as nb_feux,
     coalesce(feux.surface_parcourue_ha, 0)             as surface_parcourue_ha,
     coalesce(feux.surface_foret_ha, 0)                 as surface_foret_ha,
+    coalesce(calendrier.vacances_zone_c, false)        as vacances_zone_c,
+    coalesce(calendrier.jour_ferie, false)             as jour_ferie,
+    coalesce(calendrier.confinement, false)            as confinement,
+    coalesce(calendrier.sorties_limitees_10_km, false) as sorties_limitees_10_km,
     -- Paris et la petite couronne dépendent de la BSPP : pas de feux dans la BDIFF.
     danger.code_departement not in ('75', '92', '93', '94') as couvert_par_bdiff
 from danger
 left join feux
     on  feux.code_departement = danger.code_departement
     and feux.jour             = danger.jour
+left join calendrier
+    on calendrier.jour = danger.jour
