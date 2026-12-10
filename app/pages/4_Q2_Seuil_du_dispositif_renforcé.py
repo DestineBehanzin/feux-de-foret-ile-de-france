@@ -55,7 +55,7 @@ def calculer_kpis(
     jours: pd.DataFrame,
     seuil: float,
 ) -> dict[str, float | int]:
-    valeurs_feux = feux["ifm_jour"].to_numpy(dtype=float)
+    valeurs_feux = feux["ifm_departement"].to_numpy(dtype=float)
     valeurs_exploitables = valeurs_feux[np.isfinite(valeurs_feux)]
 
     nombre_feux = len(feux)
@@ -70,7 +70,7 @@ def calculer_kpis(
 
     jours_valides = jours.dropna(subset=["ifm_max"]).copy()
     jours_activation = jours_valides.loc[jours_valides["ifm_max"] >= seuil, "jour"]
-    dates_avec_feu = set(feux.loc[feux["ifm_jour"].notna(), "date_alerte"])
+    dates_avec_feu = set(feux.loc[feux["ifm_departement"].notna(), "date_alerte"])
     couvertures_sans_feu = int((~jours_activation.isin(dates_avec_feu)).sum())
     part_couvertures_sans_feu = (
         couvertures_sans_feu / len(jours_activation)
@@ -211,9 +211,12 @@ st.markdown(
 
 feux = requete(
     """
-    SELECT date_alerte, ifm_jour, surface_parcourue_ha, code_insee, nom_commune
-    FROM marts.fait_feux
-    WHERE code_departement = '77'
+    SELECT f.date_alerte, d.ifm_max AS ifm_departement, f.surface_parcourue_ha,
+           f.code_insee, f.nom_commune
+    FROM marts.fait_feux f
+    LEFT JOIN marts.fait_danger_jour d
+      ON d.code_departement = '77' AND d.jour = f.date_alerte
+    WHERE f.code_departement = '77'
     """
 )
 jours = requete(
@@ -226,7 +229,7 @@ jours = requete(
 
 verifier_colonnes(
     feux,
-    {"date_alerte", "ifm_jour", "surface_parcourue_ha", "code_insee", "nom_commune"},
+    {"date_alerte", "ifm_departement", "surface_parcourue_ha", "code_insee", "nom_commune"},
     "des feux",
 )
 verifier_colonnes(jours, {"jour", "ifm_max"}, "du calendrier IFM")
@@ -238,7 +241,7 @@ if feux.empty or jours.empty:
 feux = feux.copy()
 jours = jours.copy()
 feux["date_alerte"] = pd.to_datetime(feux["date_alerte"], errors="coerce").dt.normalize()
-feux["ifm_jour"] = pd.to_numeric(feux["ifm_jour"], errors="coerce")
+feux["ifm_departement"] = pd.to_numeric(feux["ifm_departement"], errors="coerce")
 feux["surface_parcourue_ha"] = pd.to_numeric(
     feux["surface_parcourue_ha"], errors="coerce"
 )
@@ -247,7 +250,7 @@ feux["nom_commune"] = feux["nom_commune"].astype("string").str.strip()
 jours["jour"] = pd.to_datetime(jours["jour"], errors="coerce").dt.normalize()
 jours["ifm_max"] = pd.to_numeric(jours["ifm_max"], errors="coerce")
 
-for colonne in ("ifm_jour", "surface_parcourue_ha"):
+for colonne in ("ifm_departement", "surface_parcourue_ha"):
     feux[colonne] = feux[colonne].replace([np.inf, -np.inf], np.nan)
 jours["ifm_max"] = jours["ifm_max"].replace([np.inf, -np.inf], np.nan)
 feux = feux.dropna(subset=["date_alerte"])
@@ -368,24 +371,24 @@ resultats = calculer_kpis(feux_filtres, jours_periode, float(seuil_ifm))
 
 # ------------------------------------------------------------------ synthèse générale
 feux_exploitables_synthese = feux_filtres.loc[
-    feux_filtres["ifm_jour"].notna()
+    feux_filtres["ifm_departement"].notna()
     & feux_filtres["surface_parcourue_ha"].notna()
 ].copy()
 feux_exploitables_synthese["Statut_seuil"] = np.where(
-    feux_exploitables_synthese["ifm_jour"] >= seuil_ifm,
+    feux_exploitables_synthese["ifm_departement"] >= seuil_ifm,
     "Couvert",
     "Sous le seuil",
 )
 
-# Le périmètre métier demandé concerne les feux strictement supérieurs à 1 hectare.
+# Le périmètre métier concerne les feux de 1 ha ou plus (journal D41).
 feux_plus_1ha = feux_exploitables_synthese.loc[
-    feux_exploitables_synthese["surface_parcourue_ha"] > 1
+    feux_exploitables_synthese["surface_parcourue_ha"] >= 1
 ].copy()
 feux_plus_1ha_couverts = feux_plus_1ha.loc[
-    feux_plus_1ha["ifm_jour"] >= seuil_ifm
+    feux_plus_1ha["ifm_departement"] >= seuil_ifm
 ].copy()
 feux_plus_1ha_non_couverts = feux_plus_1ha.loc[
-    feux_plus_1ha["ifm_jour"] < seuil_ifm
+    feux_plus_1ha["ifm_departement"] < seuil_ifm
 ].copy()
 
 nombre_plus_1ha = len(feux_plus_1ha)
@@ -398,7 +401,7 @@ taux_feux_plus_1ha_couverts = (
 
 surface_totale_exploitable = feux_exploitables_synthese["surface_parcourue_ha"].sum()
 surface_feux_couverts = feux_exploitables_synthese.loc[
-    feux_exploitables_synthese["ifm_jour"] >= seuil_ifm,
+    feux_exploitables_synthese["ifm_departement"] >= seuil_ifm,
     "surface_parcourue_ha",
 ].sum()
 part_surface_couverte = (
@@ -416,17 +419,17 @@ st.caption(
 
 synthese_cols = st.columns([1, 1, 1, 1, 1.45])
 synthese_cols[0].metric(
-    "Feux > 1 ha couverts",
+    "Feux de 1 ha ou plus couverts",
     f"{nombre_plus_1ha_couverts} / {nombre_plus_1ha}" if nombre_plus_1ha else "—",
     help=(
-        "Nombre de feux strictement supérieurs à 1 hectare dont l'IFM du jour est "
-        "supérieur ou égal au seuil, rapporté au nombre total de feux > 1 ha avec IFM exploitable."
+        "Nombre de feux de 1 ha ou plus dont l'IFM du département est "
+        "supérieur ou égal au seuil, rapporté au nombre total de feux de 1 ha ou plus avec IFM exploitable."
     ),
 )
 synthese_cols[1].metric(
-    "Taux de couverture des feux > 1 ha",
+    "Taux de couverture des feux de 1 ha ou plus",
     afficher_taux(taux_feux_plus_1ha_couverts),
-    help="Part des feux strictement supérieurs à 1 hectare couverts par le seuil testé.",
+    help="Part des feux de 1 ha ou plus couverts par le seuil testé.",
 )
 synthese_cols[2].metric(
     "Surface des feux couverts",
@@ -453,7 +456,7 @@ with synthese_cols[4]:
         <strong>Recommandation</strong><br>
         Retenir le seuil IFM de <strong>{seuil_ifm:.1f}</strong> comme seuil de référence dans
         les communes prioritaires, sous réserve d'une validation élargie. Il couvre
-        <strong>{afficher_taux(taux_feux_plus_1ha_couverts)}</strong> des feux de plus de 1 ha,
+        <strong>{afficher_taux(taux_feux_plus_1ha_couverts)}</strong> des feux de 1 ha ou plus,
         et <strong>{afficher_taux(part_surface_couverte)}</strong> de la surface totale brûlée par les feux analysés.
         </div>
         """,
@@ -461,7 +464,7 @@ with synthese_cols[4]:
     )
 
 feux_non_couverts_synthese = feux_exploitables_synthese.loc[
-    feux_exploitables_synthese["ifm_jour"] < seuil_ifm
+    feux_exploitables_synthese["ifm_departement"] < seuil_ifm
 ].copy()
 
 if feux_non_couverts_synthese.empty:
@@ -487,8 +490,8 @@ else:
 
     surface_min_non_couverte = feux_non_couverts_synthese["surface_parcourue_ha"].min()
     surface_max_non_couverte = feux_non_couverts_synthese["surface_parcourue_ha"].max()
-    ifm_min_non_couvert = feux_non_couverts_synthese["ifm_jour"].min()
-    ifm_max_non_couvert = feux_non_couverts_synthese["ifm_jour"].max()
+    ifm_min_non_couvert = feux_non_couverts_synthese["ifm_departement"].min()
+    ifm_max_non_couvert = feux_non_couverts_synthese["ifm_departement"].max()
     nombre_non_couverts = len(feux_non_couverts_synthese)
     nombre_non_couverts_plus_1ha = len(feux_plus_1ha_non_couverts)
 
@@ -499,19 +502,19 @@ else:
         f"Leurs surfaces sont comprises entre {surface_min_non_couverte:.2f} et "
         f"{surface_max_non_couverte:.2f} ha et leurs IFM entre {ifm_min_non_couvert:.1f} "
         f"et {ifm_max_non_couvert:.1f}. Parmi eux, {nombre_non_couverts_plus_1ha} "
-        f"feu{'x' if nombre_non_couverts_plus_1ha > 1 else ''} dépasse"
-        f"{'nt' if nombre_non_couverts_plus_1ha > 1 else ''} strictement 1 hectare."
+        f"feu{'x' if nombre_non_couverts_plus_1ha > 1 else ''} "
+        f"{'atteignent' if nombre_non_couverts_plus_1ha > 1 else 'atteint'} 1 hectare ou plus."
     )
 
 if nombre_plus_1ha:
     conclusion_couverture = (
         f"Au seuil IFM de {seuil_ifm:.1f}, {nombre_plus_1ha_couverts} des "
-        f"{nombre_plus_1ha} feux strictement supérieurs à 1 hectare sont couverts "
+        f"{nombre_plus_1ha} feux de 1 ha ou plus sont couverts "
         f"({afficher_taux(taux_feux_plus_1ha_couverts)})."
     )
 else:
     conclusion_couverture = (
-        "Aucun feu strictement supérieur à 1 hectare avec un IFM exploitable ne correspond "
+        "Aucun feu de 1 ha ou plus avec un IFM exploitable ne correspond "
         "aux filtres sélectionnés."
     )
 
@@ -773,11 +776,11 @@ st.info(
 # ------------------------------------------------------------------ position des feux par rapport au seuil
 st.subheader("Position des feux par rapport au seuil")
 feux_position = feux_filtres.loc[
-    feux_filtres["ifm_jour"].notna()
+    feux_filtres["ifm_departement"].notna()
     & feux_filtres["surface_parcourue_ha"].notna()
 ].copy()
 feux_position["Statut"] = np.where(
-    feux_position["ifm_jour"] >= seuil_ifm,
+    feux_position["ifm_departement"] >= seuil_ifm,
     "Feu couvert",
     "Feu sous le seuil",
 )
@@ -790,7 +793,7 @@ nuage = alt.Chart(feux_position).mark_circle(
     strokeWidth=1,
 ).encode(
     x=alt.X(
-        "ifm_jour:Q",
+        "ifm_departement:Q",
         title="IFM le jour du feu",
         scale=alt.Scale(zero=False),
         axis=alt.Axis(gridOpacity=0.25),
@@ -812,7 +815,7 @@ nuage = alt.Chart(feux_position).mark_circle(
     tooltip=[
         alt.Tooltip("Date:N", title="Date"),
         alt.Tooltip("nom_commune:N", title="Commune"),
-        alt.Tooltip("ifm_jour:Q", title="IFM", format=".1f"),
+        alt.Tooltip("ifm_departement:Q", title="IFM", format=".1f"),
         alt.Tooltip("surface_parcourue_ha:Q", title="Surface (ha)", format=".2f"),
         alt.Tooltip("Statut:N", title="Statut"),
     ],
@@ -862,15 +865,15 @@ st.info(
 # ------------------------------------------------------------------ détail des feux sous le seuil
 st.subheader("Feux situés sous le seuil")
 feux_sous_seuil = feux_filtres.loc[
-    feux_filtres["ifm_jour"].notna()
-    & (feux_filtres["ifm_jour"] < seuil_ifm),
-    ["date_alerte", "nom_commune", "code_insee", "surface_parcourue_ha", "ifm_jour"],
+    feux_filtres["ifm_departement"].notna()
+    & (feux_filtres["ifm_departement"] < seuil_ifm),
+    ["date_alerte", "nom_commune", "code_insee", "surface_parcourue_ha", "ifm_departement"],
 ].copy()
 
 if feux_sous_seuil.empty:
     st.success("Aucun feu avec un IFM exploitable n’est situé sous le seuil renseigné.")
 else:
-    feux_sous_seuil["Écart au seuil"] = seuil_ifm - feux_sous_seuil["ifm_jour"]
+    feux_sous_seuil["Écart au seuil"] = seuil_ifm - feux_sous_seuil["ifm_departement"]
     feux_sous_seuil["Feu"] = (
         feux_sous_seuil["date_alerte"].dt.strftime("%d/%m/%Y")
         + " · "
@@ -900,7 +903,7 @@ else:
             ),
             tooltip=[
                 alt.Tooltip("Feu:N", title="Feu"),
-                alt.Tooltip("ifm_jour:Q", title="IFM du jour", format=".1f"),
+                alt.Tooltip("ifm_departement:Q", title="IFM du département", format=".1f"),
                 alt.Tooltip("Écart au seuil:Q", title="Écart", format=".1f"),
                 alt.Tooltip("surface_parcourue_ha:Q", title="Surface (ha)", format=".2f"),
             ],
@@ -924,20 +927,19 @@ else:
     st.info(
         f"Conclusion : les feux non couverts se situent entre {ecart_min:.1f} et "
         f"{ecart_max:.1f} points d'IFM sous le seuil. Les événements les plus proches "
-        "restent à près de cinq points du seuil, tandis que le plus éloigné nécessiterait "
-        "un abaissement beaucoup plus important. Une légère réduction du seuil ne suffirait "
-        "donc pas à couvrir l'ensemble de ces feux."
+        f"sont à {ecart_min:.1f} points du seuil : il faudrait abaisser le seuil "
+        "d'au moins autant pour les couvrir."
     )
 
     tableau = feux_sous_seuil.sort_values(
-        ["ifm_jour", "date_alerte"], ascending=[True, False]
+        ["ifm_departement", "date_alerte"], ascending=[True, False]
     ).rename(
         columns={
             "date_alerte": "Date du feu",
             "nom_commune": "Commune",
             "code_insee": "Code INSEE",
             "surface_parcourue_ha": "Surface parcourue (ha)",
-            "ifm_jour": "IFM du jour",
+            "ifm_departement": "IFM du département",
         }
     )
     with st.expander("Voir le détail des feux situés sous le seuil"):
@@ -947,13 +949,13 @@ else:
                 "Commune",
                 "Code INSEE",
                 "Surface parcourue (ha)",
-                "IFM du jour",
+                "IFM du département",
                 "Écart au seuil",
             ]].style.format(
                 {
                     "Date du feu": lambda valeur: valeur.strftime("%d/%m/%Y"),
                     "Surface parcourue (ha)": "{:.2f}",
-                    "IFM du jour": "{:.1f}",
+                    "IFM du département": "{:.1f}",
                     "Écart au seuil": "{:.1f}",
                 },
                 na_rep="Non renseigné",
@@ -969,15 +971,15 @@ st.caption(
     "mois, année, commune, surface parcourue et niveau d’IFM."
 )
 
-feux_modeles = feux_filtres.loc[feux_filtres["ifm_jour"].notna()].copy()
-feux_modeles["sous_seuil"] = (feux_modeles["ifm_jour"] < seuil_ifm).astype(int)
+feux_modeles = feux_filtres.loc[feux_filtres["ifm_departement"].notna()].copy()
+feux_modeles["sous_seuil"] = (feux_modeles["ifm_departement"] < seuil_ifm).astype(int)
 feux_modeles["mois_numero"] = feux_modeles["date_alerte"].dt.month
 feux_modeles["mois"] = feux_modeles["mois_numero"].map(
     {mois: nom.capitalize() for mois, nom in MOIS.items()}
 )
 feux_modeles["annee"] = feux_modeles["date_alerte"].dt.year
 feux_modeles["surface_log"] = np.log1p(feux_modeles["surface_parcourue_ha"])
-feux_modeles["ecart_au_seuil"] = seuil_ifm - feux_modeles["ifm_jour"]
+feux_modeles["ecart_au_seuil"] = seuil_ifm - feux_modeles["ifm_departement"]
 
 if feux_modeles.empty or feux_modeles["sous_seuil"].sum() == 0:
     st.info("Aucun feu sous le seuil ne permet d’effectuer l’analyse statistique.")
@@ -1009,7 +1011,7 @@ else:
             feux_sous_seuil=("sous_seuil", "sum"),
             feux_total=("sous_seuil", "size"),
             surface_mediane_ha=("surface_parcourue_ha", "median"),
-            ifm_moyen=("ifm_jour", "mean"),
+            ifm_moyen=("ifm_departement", "mean"),
         )
     )
     repartition_communes["Part sous le seuil"] = (
@@ -1104,6 +1106,6 @@ else:
 
     st.info(
         "L'analyse reste descriptive : saisonnalité, communes, surfaces et distance au seuil. "
-        "Aucun modèle Statsmodels n'est utilisé, car les effectifs de feux de plus de 1 ha "
+        "Aucun modèle Statsmodels n'est utilisé, car les effectifs de feux de 1 ha ou plus "
         "sont trop faibles pour une analyse multivariée robuste."
     )
