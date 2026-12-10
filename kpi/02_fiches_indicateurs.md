@@ -353,6 +353,16 @@ Rapporté aux habitants (communes d'au moins 3 feux), les taux les plus hauts so
 | Q1-S1 | +9,0 ; +3,1 ; −1,9 ; +3,3 ; −15,5 points | **15,5 points** | Variation de plus de **16 points** | Les feux se déplacent : revoir la liste des communes |
 | Q1-G1 | −17, +1, −5, −3, +22 feux | **22 feux** | Hausse de plus de **22 feux** | Une baisse de Q1-I1 la même année ne compte pas comme un succès |
 
+**KPI secondaires Q1-S2 à Q1-S4**
+
+| Indicateur | Valeurs par année (2020 à 2025) | Référence 2020-2025 | Bruit | Seuil d'alerte | Décision |
+|---|---|---|---|---|---|
+| Q1-S2 · Causes | Causes connues dans les communes prioritaires : 23, 11, 6, 1, 3, 15 | 46 « particulier » sur 59 causes connues (78 %) | **Non estimable** : moins de 10 causes connues en 2022, 2023 et 2024 | Non fixé | Lire la répartition sur plusieurs années, avec le nombre de causes connues (garde-fou de volume) |
+| Q1-S3 · Population | Une seule population (recensement au 01/01/2023) | Pontault-Combault 1re (39 096 habitants, 1 feu) ; Le Vaudoué 96 feux pour 10 000 habitants | **Sans objet** : la population ne varie pas d'une année à l'autre dans nos données | Sans objet | Relire au prochain recensement |
+| Q1-S4 · Feux partis sans alerte | 40,0 % ; 89,5 % ; 41,7 % ; 58,3 % ; non lu (7 feux) ; 70,0 % | **59,8 %** (76 feux sur 127) | **49,5 points** (écarts : +49,5 ; −47,8 ; +16,6 ; +11,7 entre années lisibles) | Variation de plus de **50 points** | Une hausse au-delà : l'alerte arrive moins souvent les jours de feu, revoir le déclenchement des communes prioritaires (recommandation R1) |
+
+Q1-S4 n'est pas lu sous 10 feux dans l'année (2024 : 7 feux ; décision Q1-9). Son bruit est fort : sur une seule année, seule une variation de plus de 50 points se distingue du hasard. Il se lit surtout sur plusieurs années réunies.
+
 **L'écart visé dépasse-t-il le bruit ?** Non, sur une seule année : le bruit (23 feux) dépasse la référence (21,2). [b] est fixé avec le SDIS ; pour qu'il soit lisible, l'objectif se juge sur la moyenne de plusieurs années, ou sur Q1-S1, moins bruité.
 
 **Ce que ces chiffres disent de l'hypothèse Q1** : les 98 causes connues sont toutes humaines (au moins 80 % demandés), et 60,8 % des feux partent dans 5 communes sur 507 (au moins 50 % dans 25 communes demandés). L'hypothèse est confirmée sur 2020-2025.
