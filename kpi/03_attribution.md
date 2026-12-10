@@ -59,3 +59,65 @@ Si la recommandation retenue relève le seuil N, I1 baisse mécaniquement, puisq
 - Un seul témoin, avec peu de feux : il contrôle la météo, pas le reste.
 - Six saisons d'historique, dont une (2024) presque vide : la plage « habituelle » est étroite.
 - Un jour d'alerte sans feu peut être un feu évité grâce au dispositif ; ce cas ne se mesure pas et reste dans le risque résiduel de la fiche.
+
+---
+
+## Q1 · Où concentrer les moyens ?
+
+Auteur : Destiné BEHANZIN · Fiche : [`02_fiches_indicateurs.md`](02_fiches_indicateurs.md) (section Q1) · Mesuré le 09/12/2026 · Calcul : [`calculs/q1_indicateurs.sql`](calculs/q1_indicateurs.sql)
+
+### Ce qu'on attribue
+
+L'action : la prévention concentrée sur les communes prioritaires (Fontainebleau, Nemours, Le Vaudoué, Arbonne-la-Forêt et Larchant ; décision Q1-2), à partir de 2027. On lit son effet sur Q1-I1 (feux par an dans ces communes), avec Q1-S1 (leur part dans les feux du 77). Référence : 21,2 feux par an et 60,8 % sur 2020-2025.
+
+### Ce qui peut faire bouger Q1-I1 en dehors de l'action
+
+| Cause concurrente | Effet sur Q1-I1 | Comment on la contrôle |
+|---|---|---|
+| Météo de l'année | Q1-I1 suit la météo : il varie de 7 à 35 feux par an sur 2020-2025 | Groupe de comparaison (autres communes du 77) : corrélation de 0,95 avec Q1-I1. On lit donc Q1-S1, qui enlève l'effet commun |
+| Déplacement des feux vers d'autres communes | Q1-I1 baisse, le total du 77 ne baisse pas | Q1-G1 : alerte au-delà d'une hausse de 22 feux |
+| Seuls les petits feux baissent | Q1-I1 baisse, les feux de 1 ha ou plus restent | Sous-totaux de Q1-I1 (moins de 1 ha, 1 ha ou plus), lus en contexte |
+| Changement de saisie de la BDIFF | La saisie n'est imposée que pour les feux de plus de 1 ha : la part des feux de moins de 1 ha dans le 77 va de 83,3 % (2023) à 100 % (2024) | Règles de qualité Q08 et Q09 (années et export complets) avant tout calcul |
+| Autre action du SDIS ou des communes la même année | Moins de départs de feu, Q1-I1 change | Liste des actions de l'année demandée au SDIS avant de conclure |
+| Hasard | Q1-I1 varie de 23 feux d'une année à l'autre, Q1-S1 de 15,5 points | Seuils d'alerte fondés sur le bruit (fiche Q1) |
+
+### Le groupe de comparaison : les autres communes du 77
+
+Il est hors de l'action, sous la même météo, et couvert par la même source. Il a été testé sur 2020-2025 avant d'être retenu (décision Q1-6).
+
+| Année | Q1-I1 (communes prioritaires) | Q1-G1 (autres communes) | Q1-S1 | Feux du 77 |
+|---|---|---|---|---|
+| 2020 | 35 | 27 | 56,5 % | 62 |
+| 2021 | 19 | 10 | 65,5 % | 29 |
+| 2022 | 24 | 11 | 68,6 % | 35 |
+| 2023 | 12 | 6 | 66,7 % | 18 |
+| 2024 | 7 | 3 | 70,0 % | 10 |
+| 2025 | 30 | 25 | 54,5 % | 55 |
+| **2020-2025** | **127** | **82** | **60,8 %** | **209** |
+
+Groupes testés :
+
+| Groupe | Corrélation avec Q1-I1 | Feux 2020-2025 | Verdict |
+|---|---|---|---|
+| Autres communes du 77 | 0,95 | 82 | **Retenu** ; contient les communes voisines, donc voit aussi un déplacement |
+| Communes boisées à 30 % ou plus, hors communes prioritaires | 0,89 | 40 | Écarté : seuil arbitraire, et le taux de boisement vient d'une source bonus (D27) |
+| Essonne (91) | −0,09 | 35 | Écarté : ne suit pas Q1-I1 |
+| 78, 91 et 95 ensemble | −0,06 | — | Écarté : ne suit pas Q1-I1 |
+
+### Règle d'attribution (fixée avant l'action)
+
+L'effet de l'action se lit sur Q1-S1 : si la prévention marche, la part des communes prioritaires dans les feux du 77 baisse sous 60,8 %. Une baisse est attribuée à l'action seulement si les quatre conditions sont réunies :
+
+1. **Elle dépasse le bruit** : Q1-S1 baisse de plus de 16 points sur une année (sous 44,8 %), ou reste sous 60,8 % plusieurs années de suite.
+2. **Les feux ne se sont pas déplacés** : Q1-G1 ne monte pas de plus de 22 feux.
+3. **La mesure est fiable** : règles Q08 et Q09 vertes pour l'année.
+4. **Aucune autre action** n'a eu lieu la même année dans les communes prioritaires, d'après la liste du SDIS.
+
+Si une condition manque, la baisse est notée « non attribuée » et la décision attend une année de plus. Les sous-totaux de Q1-I1 disent ensuite sur quels feux porte la baisse ; ils ne changent pas l'attribution.
+
+### Limites
+
+- Six années d'historique : le bruit est estimé sur cinq écarts seulement.
+- Le groupe de comparaison contient les communes voisines : un déplacement des feux fait baisser Q1-S1 comme une vraie baisse. C'est Q1-G1 qui fait la différence.
+- Un feu évité ne s'observe pas : la baisse reste une hypothèse tant que Q1-S1 n'a pas été lu sur plusieurs années.
+- Sept feux de 1 ha ou plus en six ans dans les communes prioritaires : aucun effet sur ces feux ne peut être attribué sur une seule année.

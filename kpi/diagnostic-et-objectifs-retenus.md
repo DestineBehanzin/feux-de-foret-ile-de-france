@@ -27,16 +27,22 @@ Auteurs : Destiné BEHANZIN, Audrey MOBOU, Sandrine YAO
 
 ## 3. Verdict
 
-**Confirmée sur la saison 2025**, la seule où l'on a à la fois la BDIFF et des jours d'alerte dans le 77 (Météo des forêts) :
+**Confirmée sur 2020-2025**, mesurée sur l'IFM (saisons de juin à septembre ; jour d'alerte : `ifm_max` ≥ 21,3, journal D39 et D40) :
 
-- jours d'alerte sans feu : 16 jours jaunes ou orange sur 22 (73 %) ;
-- feux hors alerte : 20 feux sur 30 partis un jour vert (67 %).
+- jours d'alerte sans feu : 165 jours sur 235 (70,2 %) ;
+- feux hors alerte : 44 feux sur 140 partis un jour où `ifm_max` < 21,3 (31,4 %).
+
+Aucun des deux n'est presque absent : selon la règle écrite à la section 2, l'hypothèse est confirmée. Calcul : [`calculs/verdict_hypothese.sql`](calculs/verdict_hypothese.sql).
+
+Première estimation, qui a servi à poser l'hypothèse (saison 2025 seule, Météo des forêts) : 16 jours jaunes ou orange sans feu sur 22 (73 %) ; 20 feux sur 30 partis un jour vert (67 %).
 
 **Limites** :
 
-- une seule saison : le verdict est à revoir sur 2020-2025 avec l'IFM ;
-- en 2024, les 120 jours de la saison étaient verts : aucun jour d'alerte à comparer ;
-- 25 feux sur 55 sont partis un jour sans niveau publié (hors saison) : ils ne comptent pas dans le calcul.
+- le seuil de 21,3 est un seuil européen de référence (début de la classe « élevé » de l'EFFIS), pas le seuil du SDIS 77, qui n'est pas public (D40) ;
+- l'IFM du département est le maximum de ses mailles : le nombre de jours d'alerte est surestimé (D39) ;
+- la saison 2024 n'est pas lisible : 3 jours d'alerte seulement ;
+- sur les feux de 1 ha ou plus (D41), 2 feux sur 11 sont partis hors alerte : avec si peu de feux, les données ne permettent pas de trancher le côté « feux manqués » pour ces feux ;
+- les feux hors saison (69 sur 209) ne sont pas dans la mesure.
 
 ## 4. Objectifs retenus
 

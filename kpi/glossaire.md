@@ -50,3 +50,43 @@ Le glossaire général du projet (sources, pipeline, qualité) est dans la spéc
 | Règle de lecture | Tableau qui associe à chaque valeur de I1 et de G1 l'action à mener. | Fiche indicateurs, section Q3 |
 | Témoin | Département voisin, sous la même météo, non concerné par l'action : il sert à séparer l'effet de la météo de l'effet de l'action. | Essonne (91), voir `03_attribution.md` |
 | Attribution | Règle, fixée avant l'action, qui dit à quelles conditions un changement de l'indicateur est dû à l'action. | `03_attribution.md` |
+
+---
+
+## Termes de Q1 (Destiné BEHANZIN)
+
+### Les feux et les communes
+
+| Terme | Définition | Calcul dans le pipeline |
+|---|---|---|
+| Commune prioritaire | Commune du 77 qui a eu au moins 2 feux dans l'année, au moins 2 années sur 2020-2025 (décision Q1-2). Liste fixée une fois : Fontainebleau (77186), Nemours (77333), Le Vaudoué (77485), Arbonne-la-Forêt (77006) et Larchant (77244). | Requête 1 de `kpi/calculs/q1_indicateurs.sql` sur `marts.fait_feux` |
+| Feu de 1 ha ou plus | Feu dont la surface parcourue atteint au moins 1 hectare. Q1 les lit en sous-total de Q1-I1 ; Q2 et Q3 jugent le dispositif sur ces feux (journal D41). | `surface_parcourue_ha >= 1` |
+| Cause connue | Feu dont la nature est renseignée dans la BDIFF. Sur 2020-2025, toutes les causes connues du 77 sont d'origine humaine. | `nature is not null` |
+
+### Les indicateurs
+
+| Terme | Définition | Valeur de référence (77, 2020-2025) |
+|---|---|---|
+| Q1-I1 · Feux par an dans les communes prioritaires | KPI principal de Q1 : tous les feux, proxy des départs de feu d'origine humaine. Donné avec deux sous-totaux : moins de 1 ha, 1 ha ou plus. | 21,2 feux par an (127 sur six ans), dont 20,0 de moins de 1 ha et 1,2 de 1 ha ou plus ; alerte au-delà d'une hausse de 23 feux |
+| Q1-G1 · Feux par an dans les autres communes | Garde-fou : il monte si les feux se déplacent hors des communes prioritaires. | 13,7 feux par an (82 sur six ans) ; alerte au-delà d'une hausse de 22 feux |
+| Q1-S1 · Part des feux du 77 dans les communes prioritaires | KPI secondaire : enlève l'effet de la météo et dit si la liste est encore la bonne. | 60,8 % ; alerte au-delà d'une variation de 16 points |
+| Q1-S2 · Part de l'imprudence d'un particulier | KPI secondaire : feux des communes prioritaires de cause « Involontaire (particulier) », divisés par leurs feux de cause connue. Dit qui viser. | 78 % (46 sur 59 causes connues), contre 36 % dans les autres communes ; seuil non fixé (bruit non estimable) |
+| Q1-S3 · Rapport des feux par jour, vacances et hors vacances | KPI secondaire : feux des communes prioritaires par jour de vacances scolaires (zone C), divisés par leurs feux par jour hors vacances. Les jours des trois confinements de 2020-2021 sont comptés à part. Dit quand viser. | 2,07 (8,3 feux pour 100 jours de vacances, 4,0 hors vacances ; 10,7 pendant les confinements) ; alerte au-delà d'une hausse de 3,2 |
+| Part de l'été dans les communes prioritaires | Contexte : part des feux de Q1-I1 partis pendant la saison (voir « Saison »), journal D43. Noté, pas piloté. | 63,0 % (80 feux sur 127) |
+| Q1-S4 · Part des feux partis un jour sans alerte | KPI secondaire : feux des communes prioritaires dont l'IFM du jour, sur la maille de la commune, est sous 21,3, divisés par les feux de ces communes. Un feu parti sans alerte n'est pas un échec du dispositif : il dit que l'alerte n'était pas déclenchée ce jour-là. | 59,8 % (76 feux sur 127) |
+
+---
+
+## Termes du classement et du ROI (S4, Destiné BEHANZIN)
+
+| Terme | Définition | Dans le dossier |
+|---|---|---|
+| Baseline | Ce qui se passe si l'on ne change rien. Seul ce que la recommandation ajoute à la baseline entre dans le ROI. | Alerte dès 21,3 toute l'année (journal D40) |
+| ROI | (bénéfices − coûts) ÷ coûts, sur un horizon écrit, avec le statut de chaque chiffre. | Non chiffré pour R1 : coût et bénéfice non sourcés (`04_classement_et_roi.md`) |
+| Horizon | Nombre d'années sur lequel le ROI est calculé. | 3 ans, 2027 à 2029 |
+| Plafond du bénéfice | Bénéfice maximal possible, calculé sur nos données, si l'action produisait tout son effet. | 10 feux couverts en plus en 6 ans (1,7 par an), 1,68 ha |
+| Hypothèse critique | Paramètre qui fait basculer la décision pour la plus petite variation ; c'est souvent le chiffre le moins sourcé. | Valeur d'un feu évité, avec la part des feux évités |
+| Feu couvert | Feu parti un jour où l'alerte est déclenchée dans sa commune. Ce n'est pas un feu évité. | 61 feux sur 127 avec R1, 51 avec la baseline |
+| Feu évité | Feu qui ne part pas grâce à l'action. Il ne s'observe pas : il se lit sur Q1-I1 selon le plan d'attribution. | Non mesurable avant 2027 |
+| Jour de patrouille ajouté | Jour où R1 déclenche l'alerte alors que la baseline ne le fait pas, compté une fois par maille IFM. | 60,7 par an (76,3 par commune) |
+| Statut d'un chiffre | Établi (calculé sur nos données ou sourcé), estimé (calculé à partir d'un chiffre sourcé et d'une règle écrite) ou supposé (hypothèse). | Indiqué pour chaque chiffre du dossier |
