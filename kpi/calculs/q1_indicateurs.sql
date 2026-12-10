@@ -104,7 +104,28 @@ join par_commune c on c.annees >= s.annees_demandees
 group by s.annees_demandees
 order by 1;
 
--- 6. Q1-S2 : feux par cause, communes prioritaires et autres communes, puis par commune (15 premières)
+-- 6. Q1-S2 : part de l'imprudence d'un particulier dans les causes connues, communes prioritaires et autres
+--    communes, par année et sur 2020-2025 ; puis, en contexte, le détail des causes et les 15 premières communes
+with par_commune_annee as (
+    select code_insee, annee, count(*) as feux
+    from marts.fait_feux where code_departement = '77'
+    group by code_insee, annee
+),
+prioritaires as (
+    select code_insee from par_commune_annee
+    group by code_insee
+    having count(*) filter (where feux >= 2) >= 2
+)
+select case when code_insee in (select code_insee from prioritaires) then 'communes prioritaires' else 'autres communes' end as groupe,
+       annee,
+       count(nature)                                                as cause_connue,
+       count(*) filter (where nature = 'Involontaire (particulier)') as involontaire_particulier,
+       round(100.0 * count(*) filter (where nature = 'Involontaire (particulier)') / nullif(count(nature), 0), 1) as q1_s2_pct
+from marts.fait_feux
+where code_departement = '77'
+group by 1, rollup(annee)
+order by 1 desc, 2;
+
 with par_commune_annee as (
     select code_insee, annee, count(*) as feux
     from marts.fait_feux where code_departement = '77'
@@ -136,32 +157,58 @@ group by code_insee, nom_commune
 order by 2 desc, code_insee
 limit 15;
 
--- 7. Q1-S3 : communes touchées par au moins un feu, classées par population (Admin Express, recensement au 01/01/2023)
-select c.nom_commune, c.population, count(f.id_feu) as feux, count(f.nature) as cause_humaine_connue
-from marts.dim_commune c
-join marts.fait_feux f on f.code_insee = c.code_insee
-where c.code_departement = '77'
-group by c.code_insee, c.nom_commune, c.population
-order by c.population desc
-limit 15;
-
--- 8. Q1-S4 : jours par an avec un IFM d'au moins 21,3 (journal D40), par maille du 77, toute l'année et l'été
-with mailles_77 as (
-    select latitude_maille, longitude_maille,
-           count(*) as communes,
-           sum(nb_feux) as feux,
-           string_agg(nom_commune, ', ' order by nb_feux desc) filter (where nb_feux >= 3) as communes_3_feux_ou_plus
-    from marts.dim_commune
-    where code_departement = '77'
-    group by 1, 2
+-- 7. Q1-S3 : feux par jour pendant les vacances scolaires (zone C) divisés par les feux par jour hors vacances,
+--    communes prioritaires, par année et sur 2020-2025 (calendrier : raw.csv_records, source vacances_scolaires)
+with par_commune_annee as (
+    select code_insee, annee, count(*) as feux
+    from marts.fait_feux where code_departement = '77'
+    group by code_insee, annee
+),
+prioritaires as (
+    select code_insee from par_commune_annee
+    group by code_insee
+    having count(*) filter (where feux >= 2) >= 2
+),
+jours as (
+    select d::date as jour, extract(year from d)::int as annee, coalesce(v.zone_c, false) as vacances
+    from generate_series('2020-01-01'::date, '2025-12-31'::date, interval '1 day') as d
+    left join (select distinct (payload->>'date')::date as jour, payload->>'vacances_zone_c' = 'True' as zone_c
+               from raw.csv_records where source_name = 'vacances_scolaires') v on v.jour = d::date
+),
+feux_jour as (
+    select j.annee, j.vacances, count(f.id_feu) as feux, count(distinct j.jour) as jours
+    from jours j
+    left join marts.fait_feux f on f.date_alerte = j.jour and f.code_insee in (select code_insee from prioritaires)
+    group by rollup(j.annee), j.vacances
 )
-select m.latitude_maille, m.longitude_maille, m.communes, m.feux,
-       round(count(*) filter (where i.ifm >= 21.3) / 6.0, 1) as jours_par_an,
-       round(count(*) filter (where i.ifm >= 21.3 and extract(month from i.jour) between 6 and 9) / 6.0, 1)
-           as jours_par_an_ete,
-       count(*) as jours_mesures,
-       m.communes_3_feux_ou_plus
-from mailles_77 m
-join staging.stg_ifm i on i.latitude = m.latitude_maille and i.longitude = m.longitude_maille
-group by m.latitude_maille, m.longitude_maille, m.communes, m.feux, m.communes_3_feux_ou_plus
-order by jours_par_an desc;
+select annee,
+       sum(feux) filter (where vacances)      as feux_vacances,
+       sum(jours) filter (where vacances)     as jours_vacances,
+       sum(feux) filter (where not vacances)  as feux_hors_vacances,
+       sum(jours) filter (where not vacances) as jours_hors_vacances,
+       round((sum(feux) filter (where vacances) / sum(jours) filter (where vacances))
+           / (sum(feux) filter (where not vacances) / sum(jours) filter (where not vacances)), 2) as q1_s3
+from feux_jour
+group by annee
+order by annee;
+
+-- 8. Q1-S4 : part des feux des communes prioritaires partis un jour sans alerte (IFM de la maille sous 21,3,
+--    journal D40), par année et sur 2020-2025
+with par_commune_annee as (
+    select code_insee, annee, count(*) as feux
+    from marts.fait_feux where code_departement = '77'
+    group by code_insee, annee
+),
+prioritaires as (
+    select code_insee from par_commune_annee
+    group by code_insee
+    having count(*) filter (where feux >= 2) >= 2
+)
+select f.annee,
+       count(*)                                         as feux_prioritaires,
+       count(*) filter (where f.ifm_jour < 21.3)        as feux_sans_alerte,
+       round(100.0 * count(*) filter (where f.ifm_jour < 21.3) / count(*), 1) as q1_s4_pct
+from marts.fait_feux f
+join prioritaires p on p.code_insee = f.code_insee
+group by rollup(f.annee)
+order by f.annee;

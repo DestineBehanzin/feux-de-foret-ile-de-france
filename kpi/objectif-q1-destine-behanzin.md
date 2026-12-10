@@ -9,8 +9,8 @@ Question du groupe : Q1 (spécification, section 2).
 | Étape | Pour Q1 |
 |---|---|
 | Hypothèse stratégique | Le SDIS 77 cherche un seuil et des zones qui concentrent le dispositif renforcé sur les jours et les lieux à risque réel, sans dépasser son budget ([diagnostic](diagnostic-et-objectifs-retenus.md)) |
-| Question analytique | Quelle part des feux du 77 part dans les communes les plus touchées, et pour quelles causes ? |
-| Décision que la réponse nourrit | Dans quelles communes placer en priorité la prévention et la surveillance |
+| Question analytique | Quelle part des feux du 77 part dans les communes les plus touchées, pour quelles causes, et à quels moments ? |
+| Décision que la réponse nourrit | Dans quelles communes et à quels moments placer en priorité la prévention et la surveillance |
 | Enjeu | Le budget ne permet pas de renforcer le dispositif sur tout le département |
 | Objectif | Réduire les départs de feu d'origine humaine là où ils sont les plus nombreux, sans déplacer le problème |
 
@@ -41,7 +41,7 @@ Hypothèse : les départs de feu du 77 sont surtout d'origine humaine et se conc
 | Critère | Contenu |
 |---|---|
 | Spécifique | Les départs de feu d'origine humaine, dans les communes prioritaires du 77 (celles qui ont au moins 2 feux dans l'année, au moins 2 années sur 2020-2025) |
-| Mesurable | Nombre de feux par an dans ces communes (BDIFF : `Code INSEE`, `Nature`) |
+| Mesurable | Nombre de feux par an dans ces communes, tous les feux comptés (proxy, décision Q1-1) ; BDIFF : `Code INSEE` |
 | Atteignable | [b] est fixé avec le SDIS une fois [a] connu, pas avant |
 | Réaliste | La condition « sans hausse dans les autres communes » empêche de déplacer le problème |
 | Temporel | Fin de l'été 2027 |

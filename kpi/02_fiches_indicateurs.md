@@ -198,10 +198,12 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 | KPI secondaire | **Q1-S1 · Part des feux du 77 dans les communes prioritaires** | Enlève l'effet de la météo (une année humide fait baisser tout le 77) et dit si la liste est encore la bonne |
 | Contexte (noté, pas piloté) | Part des feux des communes prioritaires partis l'été, de juin à septembre | Dit à quelle période la prévention compte le plus dans ces communes (journal D43) ; il ne change pas la liste des communes |
 | Contexte (noté, pas piloté) | Feux de 1 ha ou plus, dans les communes prioritaires et dans le 77, lus sur 2020-2025 | 0 à 3 par an dans les communes prioritaires : trop peu pour un suivi annuel. Le jugement du dispositif sur ces feux relève de Q2 et Q3, pas de Q1 (D41) |
-| KPI secondaire | **Q1-S2 · Feux par cause, communes prioritaires et autres communes** | Dit quelle prévention mener : les causes connues sont toutes humaines, la cause la plus fréquente indique qui viser |
-| KPI secondaire | **Q1-S3 · Population des communes touchées par un feu** | Les causes étant humaines, dit où une action vers les habitants touche le plus de monde |
-| KPI secondaire | **Q1-S4 · Jours par an avec un IFM d'au moins 21,3, par maille** | Dit où le danger météo est le plus souvent élevé (seuil du journal D40), donc où placer la surveillance ces jours-là |
+| KPI secondaire | **Q1-S2 · Part de l'imprudence d'un particulier dans les causes connues des communes prioritaires** | Dit qui viser : 78 % des causes connues de ces communes, contre 36 % ailleurs. C'est le cadre « Qui » de la page Streamlit Q1 |
+| KPI secondaire | **Q1-S3 · Rapport des feux par jour, vacances scolaires et hors vacances, dans les communes prioritaires** | Dit quand viser : 2,3 fois plus de feux par jour pendant les vacances. C'est le cadre « Quand » de la page Streamlit Q1 et la base de la recommandation R1 (alerte dès 11,2 pendant les vacances) |
+| KPI secondaire | **Q1-S4 · Part des feux des communes prioritaires partis un jour sans alerte** | Dit si l'alerte actuelle (IFM d'au moins 21,3 sur la maille de la commune, journal D40) arrive les jours où les feux partent ; c'est la base de la recommandation de rang 1 (`04_classement_et_roi.md`) |
 | **Garde-fou** (volume) | Nombre de feux de cause connue, affiché à côté de Q1-S2 | Avec peu de causes connues, la répartition par cause ne se lit pas |
+| Écarté | Jours par an avec un IFM d'au moins 21,3, par maille (ancien Q1-S4) | Il dit où le danger météo est fréquent, pas si l'alerte arrive les jours de feu ; de 24,2 à 32,8 jours selon la maille, des valeurs trop proches pour classer les communes (décision Q1-8) |
+| Écarté | Population des communes touchées par un feu (ancien Q1-S3) | Reste une analyse sur la page Streamlit Q1 : les feux suivent la forêt, pas le nombre d'habitants (Pontault-Combault, la plus peuplée des communes touchées, 1 feu). La population ne change pas d'une année à l'autre dans nos données : rien à suivre (décision Q1-10) |
 | Écarté | Surface brûlée dans les communes prioritaires | L'objectif porte sur les départs de feu ; si elle doublait, la liste des communes ne changerait pas |
 
 **Filtres de lecture** : toute l'année par défaut, avec un filtre sur la saison (été de juin à septembre, hors été ; journal D43) et sur la taille du feu (moins de 1 ha, 1 ha ou plus ; journal D41). La liste des communes prioritaires et les seuils d'alerte restent fixés sur toute l'année et tous les feux.
@@ -265,19 +267,19 @@ Auteur : Destiné BEHANZIN · Objectif : [`objectif-q1-destine-behanzin.md`](obj
 | Périmètre, période, source | Identiques à Q1-I1 |
 | Ce qu'il détecte | Un déplacement des feux vers les communes voisines |
 
-### Q1-S2, Q1-S3, Q1-S4 · Causes, population, danger météo (KPI secondaires)
+### Q1-S2, Q1-S3, Q1-S4 · Qui, quand, feux partis sans alerte (KPI secondaires)
 
-| Élément | Q1-S2 · Feux par cause | Q1-S3 · Population des communes touchées | Q1-S4 · Jours d'IFM d'au moins 21,3 |
+| Élément | Q1-S2 · Part de l'imprudence d'un particulier | Q1-S3 · Feux par jour, vacances et hors vacances | Q1-S4 · Feux partis un jour sans alerte |
 |---|---|---|---|
-| Formule | Feux par valeur de `nature`, pour les communes prioritaires et pour les autres communes, sur 2020-2025 | Communes du 77 avec au moins un feu sur 2020-2025, classées par population ; feux et feux de cause connue à côté | Jours où l'IFM de la maille atteint 21,3, divisés par 6 années, pour chacune des 17 mailles du 77 |
-| Source et champs | `marts.fait_feux` : `code_insee`, `nature` | `marts.dim_commune` : `population` (Admin Express, recensement au 01/01/2023, 2022 pour quelques communes) ; `marts.fait_feux` | `staging.stg_ifm` (IFM Copernicus) : `jour`, `latitude`, `longitude`, `ifm` ; maille de la commune dans `marts.dim_commune` |
-| Lignes utilisables | 98 feux sur 209 ont une cause (46,9 %) | 507 communes sur 507 ont une population | 2 192 jours sur 2 192 pour chaque maille (2020-2025 complet) |
-| Décision éclairée | Cause la plus fréquente dans les communes prioritaires : orienter la prévention vers ce public | Communes les plus peuplées parmi celles touchées : y placer les actions d'information des habitants | Mailles avec le plus de jours d'IFM élevé : y renforcer la surveillance ces jours-là |
-| Limite | Plus de la moitié des feux n'ont pas de cause. La spécification (section 7) publie la cause au niveau du département seulement : le détail se limite aux deux groupes de communes | La population résidente ne compte pas les personnes venues d'autres communes | 17 mailles pour 507 communes : les communes d'une même maille ont la même valeur |
+| Formule | Feux des communes prioritaires de cause « Involontaire (particulier) », divisés par leurs feux de cause connue ; par an et sur 2020-2025. Même calcul pour les autres communes, en comparaison | (Feux des communes prioritaires partis un jour de vacances scolaires ÷ jours de vacances) ÷ (feux partis hors vacances ÷ jours hors vacances) ; par an et sur 2020-2025 | Feux des communes prioritaires dont l'IFM du jour, sur la maille de la commune, est sous 21,3, divisés par les feux de ces communes ; par an et sur 2020-2025 |
+| Source et champs | `marts.fait_feux` : `code_insee`, `nature` | `marts.fait_feux` : `code_insee`, `date_alerte` ; `raw.csv_records`, source `vacances_scolaires` (calendrier data.gouv.fr, zone C, celle du 77 ; source bonus) : `date`, `vacances_zone_c` | `marts.fait_feux` : `code_insee`, `annee`, `ifm_jour` (IFM Copernicus du jour de l'alerte, maille de la commune) |
+| Lignes utilisables | 59 feux sur 127 des communes prioritaires ont une cause (46,5 %) ; 98 sur 209 dans le 77 | 2 192 jours sur 2 192 (2020-2025) dans le calendrier ; 209 feux sur 209 ont une date d'alerte | 209 feux sur 209 ont un `ifm_jour` (test `not_null` du pipeline) |
+| Décision éclairée | Une part élevée : orienter la prévention des communes prioritaires vers les particuliers | Un rapport au-dessus de 1 : les vacances pèsent, avancer le déclenchement de l'alerte pendant les vacances dans ces communes (recommandation R1) | Une part élevée dit que l'alerte arrive trop tard pour ces communes : avancer leur déclenchement (recommandation R1) |
+| Limite | Plus de la moitié des feux n'ont pas de cause. La spécification (section 7) publie la cause au niveau du département seulement : le détail se limite aux deux groupes de communes | Les grandes vacances tombent l'été, la saison la plus sèche : une partie de l'écart vient de la météo. Hors juin à septembre, le rapport reste de 2,0 (20 feux sur 400 jours de vacances, 27 sur 1 060 hors vacances). La fréquentation de la forêt n'est pas mesurée : que les vacances amènent plus de monde reste une hypothèse | Un feu couvert par l'alerte n'est pas un feu évité. L'alerte est lue sur la maille de la commune, pas sur l'IFM du département utilisé par Q3 (D39) |
 
 Calcul : requêtes 6 à 8 de [`calculs/q1_indicateurs.sql`](calculs/q1_indicateurs.sql).
 
-**Q1-S2, causes (2020-2025)**
+**Q1-S2, détail des causes (2020-2025, contexte)**
 
 | Cause | Communes prioritaires | Autres communes | 77 |
 |---|---|---|---|
@@ -288,11 +290,11 @@ Calcul : requêtes 6 à 8 de [`calculs/q1_indicateurs.sql`](calculs/q1_indicateu
 | Non renseignée | 68 | 43 | 111 |
 | **Cause connue** | **59 sur 127** | **39 sur 82** | **98 sur 209** |
 
-**Établi** : dans les communes prioritaires, 46 des 59 causes connues sont « Involontaire (particulier) ». Dans les autres communes, les causes connues sont plus partagées : 14 « particulier » et 15 « travaux » sur 39.
+**Établi** : dans les communes prioritaires, 46 des 59 causes connues sont « Involontaire (particulier) », soit 78 %. Dans les autres communes, les causes connues sont plus partagées : 14 « particulier » (36 %) et 15 « travaux » sur 39.
 
-**Q1-S3, population** : les communes les plus peuplées parmi les 64 touchées n'ont eu qu'un ou deux feux, sans cause connue pour la plupart (Pontault-Combault, 39 096 habitants, 1 feu). Fontainebleau est 7e (15 583 habitants, 101 feux) et Nemours 10e (12 889 habitants, 11 feux). Les trois autres communes prioritaires sont petites : Arbonne-la-Forêt 37e (1 021 habitants, 4 feux), Le Vaudoué 42e (731 habitants, 7 feux), Larchant 43e (730 habitants, 4 feux).
+**Q1-S3, vacances scolaires** : dans les communes prioritaires, 69 feux partent sur 746 jours de vacances (9,2 pour 100 jours) et 58 sur 1 446 jours hors vacances (4,0 pour 100 jours) : 2,3 fois plus de feux par jour pendant les vacances.
 
-**Q1-S4, danger météo** : de 24,2 à 32,8 jours par an selon la maille. La maille de Nemours est 1re (32,8 jours), celle de Larchant et du Vaudoué 2e (32,3 jours), celle d'Arbonne-la-Forêt 4e (31,7 jours), celle de Fontainebleau 5e à égalité (30,8 jours). Sur l'été seul, de 21,7 à 29,0 jours : la plupart de ces jours sont en été.
+**Q1-S4, feux partis sans alerte** : 76 des 127 feux des communes prioritaires (59,8 %) partent un jour où l'IFM de leur maille est sous 21,3, soit 6 feux sur 10. Sur ces 76 feux, 16 partent pendant les vacances scolaires avec un IFM d'au moins 11,2 : ce sont ceux que la recommandation R1 couvrirait en plus (`calculs/s4_plafond_benefice.sql`).
 
 ### Détournement et garde-fous
 
@@ -349,6 +351,16 @@ Calcul : requêtes 6 à 8 de [`calculs/q1_indicateurs.sql`](calculs/q1_indicateu
 | Q1-I1 | −16, +5, −12, −5, +23 feux | **23 feux** | Hausse de plus de **23 feux** | Revoir la prévention dans les communes prioritaires avant l'été suivant |
 | Q1-S1 | +9,0 ; +3,1 ; −1,9 ; +3,3 ; −15,5 points | **15,5 points** | Variation de plus de **16 points** | Les feux se déplacent : revoir la liste des communes |
 | Q1-G1 | −17, +1, −5, −3, +22 feux | **22 feux** | Hausse de plus de **22 feux** | Une baisse de Q1-I1 la même année ne compte pas comme un succès |
+
+**KPI secondaires Q1-S2 à Q1-S4**
+
+| Indicateur | Valeurs par année (2020 à 2025) | Référence 2020-2025 | Bruit | Seuil d'alerte | Décision |
+|---|---|---|---|---|---|
+| Q1-S2 · Part de l'imprudence d'un particulier | 87,0 % (23 causes connues) ; 72,7 % (11) ; 83,3 % (6) ; 100 % (1) ; 100 % (3) ; 60,0 % (15) | **78 %** (46 sur 59 causes connues) | **Non estimable** : moins de 10 causes connues en 2022, 2023 et 2024 | Non fixé | Lire la répartition sur plusieurs années, avec le nombre de causes connues (garde-fou de volume) |
+| Q1-S3 · Feux par jour, vacances et hors vacances | 3,52 ; 3,21 ; 3,84 ; 0,70 ; non lu (7 feux) ; 1,31 | **2,31** (9,2 feux pour 100 jours de vacances, 4,0 hors vacances) | **3,14** (écarts : −0,31 ; +0,63 ; −3,14 ; +0,61 entre années lisibles) | Hausse de plus de **3,2** (au-dessus de 5,5) | Une hausse au-delà : les vacances pèsent encore plus, revoir l'alerte des vacances (recommandation R1) |
+| Q1-S4 · Feux partis sans alerte | 40,0 % ; 89,5 % ; 41,7 % ; 58,3 % ; non lu (7 feux) ; 70,0 % | **59,8 %** (76 feux sur 127) | **49,5 points** (écarts : +49,5 ; −47,8 ; +16,6 ; +11,7 entre années lisibles) | Variation de plus de **50 points** | Une hausse au-delà : l'alerte arrive moins souvent les jours de feu, revoir le déclenchement des communes prioritaires (recommandation R1) |
+
+Q1-S3 et Q1-S4 ne sont pas lus sous 10 feux dans l'année (2024 : 7 feux ; décision Q1-9). Leur bruit est fort : sur une seule année, seule une variation de plus de 3,2 pour Q1-S3 et de plus de 50 points pour Q1-S4 se distingue du hasard. Une baisse de Q1-S3 de plus de 3,2 le ferait passer sous zéro : sur une seule année, seule une hausse peut dépasser le bruit. Les deux se lisent surtout sur plusieurs années réunies.
 
 **L'écart visé dépasse-t-il le bruit ?** Non, sur une seule année : le bruit (23 feux) dépasse la référence (21,2). [b] est fixé avec le SDIS ; pour qu'il soit lisible, l'objectif se juge sur la moyenne de plusieurs années, ou sur Q1-S1, moins bruité.
 
