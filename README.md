@@ -1,4 +1,70 @@
-# Pipeline de données sur les incendies de forêt
+# Feux de forêt en Île-de-France
+
+Aide à la décision pour le **SDIS 77 (Seine-et-Marne)**, saison des feux 2027.
+
+Le SDIS prépare la saison 2027 avec un budget qui ne permet pas de renforcer le dispositif partout et tout l'été. Il nous demande :
+
+- **où** concentrer ses moyens humains et financiers contre les départs de feu ;
+- **à partir de quel niveau** de l'indice Météo des forêts déclencher le dispositif renforcé (patrouilles, guet).
+
+Pour y répondre, nous étudions les départs de feu et le comportement de l'indice de danger en Seine-et-Marne, de 2020 à 2025.
+
+---
+
+## L'équipe
+
+| Rôle | Responsable de | Membre |
+|---|---|---|
+| Chef de projet | Dépôt, tickets, checkpoints, journal des décisions | Destiné BEHANZIN |
+| Responsable sources | Inventaire, fiches d'identité, matrice questions × sources | Destiné BEHANZIN |
+| Responsable qualité et conformité | Règles de qualité, tests, données personnelles | Sandrine YAO |
+| Responsable pipeline et modèle | Chargement, consolidation, entrepôt | Audrey MOBOU |
+
+---
+
+## Les questions
+
+| N° | Question | Décision qu'elle éclaire |
+|---|---|---|
+| Q1 | Où faut-il concentrer nos moyens pour lutter au mieux contre les départs de feu ? | Communes et périodes où renforcer prévention, surveillance et intervention |
+| Q2 | À partir de quel niveau de la Météo des forêts devons-nous déclencher le dispositif renforcé ? | Seuil de déclenchement des patrouilles et du guet pour 2027 |
+| Q3 | Le seuil actuel convient-il (alertes sans feu, feux partis par indice bas) ? | Garder, modifier ou compléter la règle de déclenchement |
+
+La question Q4 (situer le 77 par rapport au reste du territoire) a été abandonnée par choix du groupe (journal des décisions, D45).
+
+---
+
+## Les sources
+
+Toutes les sources sont **publiques, gratuites et accessibles sans demande particulière**.
+
+Période étudiée : **2020 à 2025**. Les sources **socle** sont chargées, nettoyées et servent à l'analyse ; les sources **bonus** sont chargées dans la base, sans être nettoyées ni analysées (décisions D26, D27).
+
+| Source | Producteur | Ce qu'elle apporte | Statut |
+|---|---|---|---|
+| BDIFF | Ministère de l'Agriculture | Un feu par ligne : commune, date et heure d'alerte, surfaces, cause | Socle |
+| IFM (Fire Weather Index) | Copernicus (EWDS) | Indice de danger météo par jour et par maille de 0,25° | Socle |
+| Admin Express | IGN | Référentiel des communes et départements, population, rattachement de chaque commune à une maille IFM | Socle |
+| Météo des forêts | Météo-France | Niveau de danger officiel publié chaque jour en saison | Bonus |
+| Comptes des SDIS | OFGL | Dépenses des SDIS par exercice | Bonus |
+| BD Forêt V2 | IGN | Surface de forêt par commune du 77 | Bonus |
+| Jours fériés | Etalab | Calendrier des jours fériés | Bonus |
+| Vacances scolaires | data.gouv.fr | Calendrier des vacances (zone C) | Bonus |
+
+Fiches détaillées : [`docs/sources/`](docs/sources/) · inventaire : [`docs/sources/inventaire.md`](docs/sources/inventaire.md)
+
+---
+
+## Données et conformité
+
+- Aucune source ne contient de donnée personnelle.
+- Les colonnes inutiles de la BDIFF (décès, bâtiments détruits) ne sont pas reprises dans la couche nettoyée.
+- Les feux sont publiés en agrégé ; la cause n'est publiée qu'au niveau du département.
+- Les fichiers de données, le `.env` et les clés API ne sont jamais versionnés.
+
+---
+
+## Le pipeline de données
 
 Pipeline du projet « Feux de forêt en Île-de-France » (SDIS 77, saison 2027). Il charge des sources publiques dans PostgreSQL, contrôle leur qualité, les nettoie, les croise et les prépare pour l'analyse avec dbt, et enchaîne toutes ces étapes avec Dagster, dans Docker.
 
