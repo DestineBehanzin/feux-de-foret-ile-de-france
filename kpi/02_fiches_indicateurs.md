@@ -143,7 +143,7 @@ Chaque règle est jugée sur un seul chiffre, le score F1, qui combine les deux 
 
 Les années se rangent en années d'été (2020, 2022), bien suivies par l'IFM, et années de printemps (2021, 2025), où les feux partent alors que l'IFM est encore modéré : en avril 2021, 16 feux pour un IFM moyen de 10. La composante saisonnière STL avance : de 2020 à 2025, mai passe de −3,9 à +4,1 feux par rapport à la moyenne de l'année, et août de +10,4 à +1,0. Sur six ans, ce décalage est porté par quelques saisons : c'est une tendance observée, à confirmer.
 
-**Conclusion.** Le seuil 21,3 reste la règle (meilleur F1). Le printemps devient un point de vigilance plutôt qu'une règle fixe. Suivi proposé à partir de 2027 : nombre de feux de mars à mai partis un jour où l'IFM est entre 11,2 et 21,3 (7 en 2021, 15 en 2025, 0 ou 1 les autres années). Le niveau qui déclencherait un seuil abaissé pour la fin du printemps (proposition : 5 feux) est à valider avec l'équipe et le SDIS.
+**Conclusion.** Le seuil 21,3 reste la règle (meilleur F1). Le printemps devient un point de vigilance plutôt qu'une règle fixe. Suivi proposé à partir de 2027 : nombre de feux de mars à mai partis un jour où l'IFM est entre 11,2 et 21,3 (7 en 2021, 15 en 2025, 0 ou 1 les autres années). La vigilance s'ouvre après 3 feux (décision Q3-13) : 15 feux couverts en plus pour 34 jours d'alerte en six ans, aucun les années calmes (ROI : `05_roi_q3.md`).
 
 ### Détournement et garde-fous
 
