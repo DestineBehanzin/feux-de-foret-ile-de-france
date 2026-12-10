@@ -3,7 +3,7 @@
 -- Proxy : tous les feux comptent comme départs d'origine humaine (aucune cause « Naturelle » sur 2020-2025).
 -- Communes prioritaires : déduites du suivi des feux par année (décision Q1-2). Une commune est prioritaire si elle a
 -- au moins 2 feux dans l'année, au moins 2 années sur 2020-2025. Règle fixée une fois, sur tous les feux et toute l'année.
--- Couche lue : marts.fait_feux.
+-- Couches lues : marts.fait_feux ; staging.stg_vacances_scolaires pour la requête 7.
 -- Lancement : psql -d warehouse -f kpi/calculs/q1_indicateurs.sql
 
 -- 1. Suivi des feux par année et par commune, et communes prioritaires
@@ -158,7 +158,7 @@ order by 2 desc, code_insee
 limit 15;
 
 -- 7. Q1-S3 : feux par jour pendant les vacances scolaires (zone C) divisés par les feux par jour hors vacances,
---    communes prioritaires, par année et sur 2020-2025 (calendrier : raw.csv_records, source vacances_scolaires)
+--    communes prioritaires, par année et sur 2020-2025 (calendrier nettoyé : staging.stg_vacances_scolaires, printemps 2021 corrigé, journal D42)
 with par_commune_annee as (
     select code_insee, annee, count(*) as feux
     from marts.fait_feux where code_departement = '77'
@@ -170,10 +170,9 @@ prioritaires as (
     having count(*) filter (where feux >= 2) >= 2
 ),
 jours as (
-    select d::date as jour, extract(year from d)::int as annee, coalesce(v.zone_c, false) as vacances
+    select d::date as jour, extract(year from d)::int as annee, coalesce(v.vacances_zone_c, false) as vacances
     from generate_series('2020-01-01'::date, '2025-12-31'::date, interval '1 day') as d
-    left join (select distinct (payload->>'date')::date as jour, payload->>'vacances_zone_c' = 'True' as zone_c
-               from raw.csv_records where source_name = 'vacances_scolaires') v on v.jour = d::date
+    left join staging.stg_vacances_scolaires v on v.jour = d::date
 ),
 feux_jour as (
     select j.annee, j.vacances, count(f.id_feu) as feux, count(distinct j.jour) as jours
