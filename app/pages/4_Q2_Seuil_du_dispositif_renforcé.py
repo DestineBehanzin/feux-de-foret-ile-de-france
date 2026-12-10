@@ -414,7 +414,7 @@ st.caption(
     "la couverture des feux observés par un déclenchement à IFM ≥ 21,3."
 )
 
-synthese_cols = st.columns(4)
+synthese_cols = st.columns([1, 1, 1, 1, 1.45])
 synthese_cols[0].metric(
     "Feux > 1 ha couverts",
     f"{nombre_plus_1ha_couverts} / {nombre_plus_1ha}" if nombre_plus_1ha else "—",
@@ -445,6 +445,20 @@ synthese_cols[3].metric(
         "pas l'efficacité réelle d'extinction."
     ),
 )
+with synthese_cols[4]:
+    st.markdown(
+        f"""
+        <div style="border-left:5px solid #df6717; background:#fff7f0; padding:0.85rem 1rem;
+                    border-radius:8px; min-height:145px; line-height:1.45;">
+        <strong>Recommandation</strong><br>
+        Retenir le seuil IFM de <strong>{seuil_ifm:.1f}</strong> comme seuil de référence dans
+        les communes prioritaires, sous réserve d'une validation élargie. Il couvre
+        <strong>{afficher_taux(taux_feux_plus_1ha_couverts)}</strong> des feux de plus de 1 ha,
+        et 75,5% de la surface totale brûlée par les feux analysés.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 feux_non_couverts_synthese = feux_exploitables_synthese.loc[
     feux_exploitables_synthese["ifm_jour"] < seuil_ifm
@@ -617,9 +631,13 @@ st.altair_chart(
     ).configure_view(stroke=None),
     width="stretch",
 )
-st.caption(
-    "Une part élevée de feux couverts est favorable. À l'inverse, une part élevée "
-    "d'activations sans feu traduit un dispositif souvent déclenché sans feu observé."
+st.info(
+    f"Conclusion : le seuil IFM de {seuil_ifm:.1f} couvre "
+    f"{resultats['feux_couverts']} des {resultats['feux_exploitables']} feux analysables "
+    f"({afficher_taux(resultats['part_feux_couverts'])}). En parallèle, "
+    f"{afficher_taux(resultats['part_couvertures_sans_feu'])} des jours d'activation "
+    "ne correspondent à aucun feu observé. Le seuil assure donc une couverture partielle "
+    "des feux, au prix d'un nombre élevé d'activations sans feu."
 )
 
 # ------------------------------------------------------------------ résultats annuels
@@ -733,6 +751,25 @@ with col_activations:
         width="stretch",
     )
 
+annees_avec_feux = kpis_annuels.loc[kpis_annuels["Feux analysés"] > 0, "Année"].astype(str).tolist()
+annees_avec_feux_non_couverts = kpis_annuels.loc[
+    kpis_annuels["Feux sous le seuil"] > 0, "Année"
+].astype(str).tolist()
+annees_couverture_complete = kpis_annuels.loc[
+    (kpis_annuels["Feux analysés"] > 0)
+    & (kpis_annuels["Feux sous le seuil"] == 0),
+    "Année",
+].astype(str).tolist()
+st.info(
+    "Conclusion : des feux analysables sont observés en "
+    + (", ".join(annees_avec_feux) if annees_avec_feux else "aucune année sélectionnée")
+    + ". Des feux restent sous le seuil en "
+    + (", ".join(annees_avec_feux_non_couverts) if annees_avec_feux_non_couverts else "aucune année")
+    + ", tandis que la couverture est complète en "
+    + (", ".join(annees_couverture_complete) if annees_couverture_complete else "aucune année")
+    + ". La performance du seuil n'est donc pas homogène d'une année à l'autre."
+)
+
 # ------------------------------------------------------------------ position des feux par rapport au seuil
 st.subheader("Position des feux par rapport au seuil")
 feux_position = feux_filtres.loc[
@@ -808,9 +845,18 @@ st.altair_chart(
     ).configure_title(fontSize=16, anchor="start", offset=10).configure_view(stroke=None),
     width="stretch",
 )
-st.caption(
-    "Les points rouges à gauche de la ligne représentent les feux qui ne seraient pas "
-    "couverts par le seuil testé. Leur hauteur indique la surface parcourue."
+surface_max_couverte = feux_position.loc[
+    feux_position["Statut"] == "Feu couvert", "surface_parcourue_ha"
+].max()
+surface_max_non_couverte = feux_position.loc[
+    feux_position["Statut"] == "Feu sous le seuil", "surface_parcourue_ha"
+].max()
+st.info(
+    f"Conclusion : les feux non couverts se situent tous sous l'IFM {seuil_ifm:.1f}. "
+    f"Leur surface maximale est de {surface_max_non_couverte:.2f} ha, contre "
+    f"{surface_max_couverte:.2f} ha pour les feux couverts. Dans le périmètre analysé, "
+    "le seuil couvre donc les feux aux surfaces les plus élevées, mais laisse également "
+    "plusieurs feux d'au moins 1 hectare sous le seuil."
 )
 
 # ------------------------------------------------------------------ détail des feux sous le seuil
@@ -872,6 +918,15 @@ else:
             labelFontSize=13, titleFontSize=13
         ).configure_title(fontSize=16, anchor="start", offset=10).configure_view(stroke=None),
         width="stretch",
+    )
+    ecart_min = feux_sous_seuil["Écart au seuil"].min()
+    ecart_max = feux_sous_seuil["Écart au seuil"].max()
+    st.info(
+        f"Conclusion : les feux non couverts se situent entre {ecart_min:.1f} et "
+        f"{ecart_max:.1f} points d'IFM sous le seuil. Les événements les plus proches "
+        "restent à près de cinq points du seuil, tandis que le plus éloigné nécessiterait "
+        "un abaissement beaucoup plus important. Une légère réduction du seuil ne suffirait "
+        "donc pas à couvrir l'ensemble de ces feux."
     )
 
     tableau = feux_sous_seuil.sort_values(
@@ -974,11 +1029,27 @@ else:
         st.bar_chart(
             repartition_mois.set_index("mois")[["Part sous le seuil"]]
         )
+        mois_avec_feux_non_couverts = repartition_mois.loc[
+            repartition_mois["feux_sous_seuil"] > 0, "mois"
+        ].astype(str).tolist()
+        st.caption(
+            "Conclusion : les feux sous le seuil apparaissent en "
+            + (", ".join(mois_avec_feux_non_couverts) if mois_avec_feux_non_couverts else "aucun mois")
+            + ". Leur répartition sur plusieurs périodes ne met pas en évidence une "
+            "saisonnalité unique avec les effectifs disponibles."
+        )
     with col_communes:
         st.markdown("#### Communes les plus concernées")
         st.bar_chart(
             communes_principales.set_index("Commune")[["feux_sous_seuil"]],
             horizontal=True,
+        )
+        commune_max = communes_principales.iloc[0]
+        st.caption(
+            f"Conclusion : {commune_max['Commune']} concentre "
+            f"{int(commune_max['feux_sous_seuil'])} feu"
+            f"{'x' if int(commune_max['feux_sous_seuil']) > 1 else ''} sous le seuil. "
+            "La localisation constitue le point commun géographique principal des feux non couverts."
         )
 
     col_surface, col_ecart = st.columns(2)
@@ -1000,6 +1071,13 @@ else:
             .set_index("statut")
         )
         st.bar_chart(distribution_surface)
+        mediane_sous = distribution_surface.loc["Sous le seuil", "surface_mediane_ha"]
+        mediane_couverts = distribution_surface.loc["Couvert par le seuil", "surface_mediane_ha"]
+        st.caption(
+            f"Conclusion : la surface médiane des feux sous le seuil est de "
+            f"{mediane_sous:.2f} ha, contre {mediane_couverts:.2f} ha pour les feux couverts. "
+            "Les feux non couverts sont donc, dans les données observées, de plus faible surface."
+        )
     with col_ecart:
         st.markdown("#### Distance des feux non couverts au seuil")
         ecarts = feux_modeles.loc[feux_modeles["sous_seuil"] == 1, "ecart_au_seuil"]
@@ -1018,9 +1096,15 @@ else:
                 .to_frame()
             )
             st.bar_chart(histogramme_ecart)
+            st.caption(
+                f"Conclusion : les écarts au seuil s'étendent de {ecarts.min():.1f} à "
+                f"{ecarts.max():.1f} points d'IFM. Les feux non couverts ne sont donc pas "
+                "tous immédiatement proches du seuil de déclenchement."
+            )
 
     st.info(
         "L'analyse reste descriptive : saisonnalité, communes, surfaces et distance au seuil. "
         "Aucun modèle Statsmodels n'est utilisé, car les effectifs de feux de plus de 1 ha "
         "sont trop faibles pour une analyse multivariée robuste."
     )
+   
