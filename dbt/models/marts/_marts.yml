@@ -40,8 +40,8 @@ models:
       - name: sorties_limitees_10_km
         data_tests:
           - not_null
-          
-      - name: dim_commune
+
+  - name: dim_commune
     description: "Une commune d'Île-de-France : feux 2020-2025, par habitant, par superficie et par hectare boisé (77 seulement) (Q1)."
     columns:
       - name: code_insee

@@ -13,7 +13,7 @@ with feux as (
     group by code_insee
 ),
 
--- Communes prioritaires de Q1 (décision Q1-2) : au moins 2 feux dans l'année, au moins 2 années sur 2020-2025.
+-- Communes prioritaires de Q1 (décision Q1-2) : communes du 77 avec au moins 2 feux dans l'année, au moins 2 années sur 2020-2025.
 -- Règle fixée une fois, sur tous les feux et toute l'année.
 feux_par_annee as (
     select
@@ -22,6 +22,7 @@ feux_par_annee as (
         count(*)                        as nb_feux
     from {{ ref('stg_bdiff_incendies') }}
     where est_ile_de_france
+      and code_departement = '77'
     group by code_insee, extract(year from date_alerte)
 ),
 
