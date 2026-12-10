@@ -158,7 +158,9 @@ order by 2 desc, code_insee
 limit 15;
 
 -- 7. Q1-S3 : feux par jour pendant les vacances scolaires (zone C) divisés par les feux par jour hors vacances,
---    communes prioritaires, par année et sur 2020-2025 (calendrier nettoyé : staging.stg_vacances_scolaires, printemps 2021 corrigé, journal D42)
+--    communes prioritaires, par année et sur 2020-2025. Trois catégories de jours (décision Q1-11) : vacances,
+--    hors vacances, confinement (les trois confinements, vacances comprises, comptés à part).
+--    Calendrier nettoyé : staging.stg_vacances_scolaires (printemps 2021 corrigé, journal D42).
 with par_commune_annee as (
     select code_insee, annee, count(*) as feux
     from marts.fait_feux where code_departement = '77'
@@ -170,23 +172,28 @@ prioritaires as (
     having count(*) filter (where feux >= 2) >= 2
 ),
 jours as (
-    select d::date as jour, extract(year from d)::int as annee, coalesce(v.vacances_zone_c, false) as vacances
+    select d::date as jour, extract(year from d)::int as annee,
+           case when v.confinement or v.sorties_limitees_10_km then 'confinement'
+                when v.vacances_zone_c then 'vacances'
+                else 'hors vacances' end as periode
     from generate_series('2020-01-01'::date, '2025-12-31'::date, interval '1 day') as d
     left join staging.stg_vacances_scolaires v on v.jour = d::date
 ),
 feux_jour as (
-    select j.annee, j.vacances, count(f.id_feu) as feux, count(distinct j.jour) as jours
+    select j.annee, j.periode, count(f.id_feu) as feux, count(distinct j.jour) as jours
     from jours j
     left join marts.fait_feux f on f.date_alerte = j.jour and f.code_insee in (select code_insee from prioritaires)
-    group by rollup(j.annee), j.vacances
+    group by rollup(j.annee), j.periode
 )
 select annee,
-       sum(feux) filter (where vacances)      as feux_vacances,
-       sum(jours) filter (where vacances)     as jours_vacances,
-       sum(feux) filter (where not vacances)  as feux_hors_vacances,
-       sum(jours) filter (where not vacances) as jours_hors_vacances,
-       round((sum(feux) filter (where vacances) / sum(jours) filter (where vacances))
-           / (sum(feux) filter (where not vacances) / sum(jours) filter (where not vacances)), 2) as q1_s3
+       sum(feux) filter (where periode = 'vacances')       as feux_vacances,
+       sum(jours) filter (where periode = 'vacances')      as jours_vacances,
+       sum(feux) filter (where periode = 'hors vacances')  as feux_hors_vacances,
+       sum(jours) filter (where periode = 'hors vacances') as jours_hors_vacances,
+       sum(feux) filter (where periode = 'confinement')    as feux_confinement,
+       sum(jours) filter (where periode = 'confinement')   as jours_confinement,
+       round((sum(feux) filter (where periode = 'vacances') / sum(jours) filter (where periode = 'vacances'))
+           / (sum(feux) filter (where periode = 'hors vacances') / sum(jours) filter (where periode = 'hors vacances')), 2) as q1_s3
 from feux_jour
 group by annee
 order by annee;
