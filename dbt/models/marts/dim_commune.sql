@@ -1,5 +1,5 @@
--- Une commune d'Île-de-France : feux 2020-2025 en nombre et rapportés à la population et à la superficie.
--- Q1 (où concentrer les moyens).
+-- Une commune d'Île-de-France : feux 2020-2025 en nombre et rapportés à la population, à la superficie
+-- et à la surface boisée (77 seulement, BD Forêt V2, D42). Q1 (où concentrer les moyens).
 select
     code_insee,
     nom_commune,
@@ -11,8 +11,11 @@ select
     nb_feux,
     surface_parcourue_ha,
     surface_foret_ha,
+    surface_boisee_ha,
+    taux_boisement_pct,
     premier_feu,
     dernier_feu,
     round(10000 * nb_feux / nullif(population, 0), 2)           as feux_pour_10000_habitants,
-    round(1000 * nb_feux / nullif(surface_commune_ha, 0), 3)    as feux_pour_1000_ha
+    round(1000 * nb_feux / nullif(surface_commune_ha, 0), 3)    as feux_pour_1000_ha,
+    round(1000 * nb_feux / nullif(surface_boisee_ha, 0), 3)     as feux_pour_1000_ha_boises
 from {{ ref('int_commune') }}
