@@ -39,7 +39,7 @@ L'impact et l'effort sont lus côte à côte, sans diviser l'un par l'autre.
 
 | Objectif | Impact attendu | Effort et coût | Risque | Dépendances |
 |---|---|---|---|---|
-| **Q1** | **Fort sur le lieu** : les 5 communes font 60,8 % des feux du 77 (établi). R1 met une alerte sur 7 feux de plus en 6 ans (établi). Le nombre de feux évités n'est pas mesurable (supposé) | **Moyen** : 62,7 jours de patrouille de plus par an (établi) ; coût d'un jour inconnu (section 2) | Moyen : 449 des 458 jours ajoutés n'ont vu aucun feu (établi) | Coût d'un jour de patrouille, à demander au SDIS |
+| **Q1** | **Fort sur le lieu** : les 5 communes font 60,8 % des feux du 77 (établi). R1 met une alerte sur 7 feux de plus en 6 ans (établi). Le nombre de feux évités n'est pas mesurable (supposé) | **Moyen** : 62,7 jours de patrouille de plus par an (établi) ; coût d'un jour inconnu (section 2) | Moyen : 88 des 94 jours ajoutés n'ont vu aucun feu (établi) | Coût d'un jour de patrouille, à demander au SDIS |
 | **Q3** | **Moyen** : 7 jours d'alerte sur 10 sans feu (établi) ; réduire ces jours économiserait des moyens (supposé) | **Faible** : changer une règle de déclenchement | Élevé : relever le seuil peut laisser partir des feux sans alerte (garde-fou G1 de Q3) | Le seuil à tester vient de Q2 |
 | **Q2** | **À mesurer** : dépend de la couverture des feux par seuil, non mesurée dans le dossier | **Faible** pour changer la règle ; le coût dépend du nombre de jours d'activation [N] | Non estimable tant que la référence manque | Référence de Q2 ; [b %] et [N] à fixer avec le SDIS |
 
