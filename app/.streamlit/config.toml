@@ -2,9 +2,31 @@
 [theme]
 base = "light"
 primaryColor = "#e06425"              # orange « feu » : boutons, curseurs, sélections
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f6f4f2"  # fond des encadrés et du menu
-textColor = "#191919"
+backgroundColor = "#faf7f0"              # crème cendre
+secondaryBackgroundColor = "#f1ece0"  # fond des encadrés et des filtres
+textColor = "#1f1a17"
+borderColor = "#e4dccb"
+dataframeBorderColor = "#ece6df"
+dataframeHeaderBackgroundColor = "#f6f1ec"
+baseRadius = "0.75rem"
+buttonRadius = "full"
+headingFontWeights = [800, 750, 700, 700, 600, 600]
+metricValueFontWeight = 750
+linkColor = "#c14e18"
+linkUnderline = false
+showSidebarBorder = false
+
+# Menu de gauche vert forêt de nuit, pour faire ressortir les pages
+[theme.sidebar]
+backgroundColor = "#13241a"
+secondaryBackgroundColor = "#1d3326"
+textColor = "#e8efe6"
+borderColor = "#284232"
+primaryColor = "#f08a4b"
+
+# Le menu de gauche est construit dans style.py (noms simples, sans renommer les fichiers)
+[client]
+showSidebarNavigation = false
 
 [browser]
 gatherUsageStats = false
