@@ -2,10 +2,10 @@
 [theme]
 base = "light"
 primaryColor = "#e06425"              # orange « feu » : boutons, curseurs, sélections
-backgroundColor = "#fbfaf8"
-secondaryBackgroundColor = "#f3efea"  # fond des encadrés et des filtres
+backgroundColor = "#faf7f0"              # crème cendre
+secondaryBackgroundColor = "#f1ece0"  # fond des encadrés et des filtres
 textColor = "#1f1a17"
-borderColor = "#e6dfd7"
+borderColor = "#e4dccb"
 dataframeBorderColor = "#ece6df"
 dataframeHeaderBackgroundColor = "#f6f1ec"
 baseRadius = "0.75rem"
@@ -16,12 +16,12 @@ linkColor = "#c14e18"
 linkUnderline = false
 showSidebarBorder = false
 
-# Menu de gauche sombre, couleur « charbon », pour faire ressortir les pages
+# Menu de gauche vert forêt de nuit, pour faire ressortir les pages
 [theme.sidebar]
-backgroundColor = "#1f1a17"
-secondaryBackgroundColor = "#2c2521"
-textColor = "#f3ece6"
-borderColor = "#3a312c"
+backgroundColor = "#13241a"
+secondaryBackgroundColor = "#1d3326"
+textColor = "#e8efe6"
+borderColor = "#284232"
 primaryColor = "#f08a4b"
 
 [browser]

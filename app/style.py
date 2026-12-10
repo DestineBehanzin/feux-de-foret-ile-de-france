@@ -4,7 +4,9 @@ Utilisation dans une page :
     from style import COULEURS_DANGER, COULEUR_77, COULEUR_AUTRES, echelle_danger
     from style import appliquer_theme, bandeau, entonnoir, conclusion, navigation
 """
+import random
 from html import escape
+from urllib.parse import quote
 
 import altair as alt
 import streamlit as st
@@ -62,6 +64,26 @@ ENTONNOIR = [
 ]
 
 ORANGE, ORANGE_FONCE, CHARBON = "#e06425", "#c14e18", "#1f1a17"
+FORET, MOUSSE = "#13241a", "#4f7a52"   # univers forêt : vert de nuit et vert mousse
+
+
+def _silhouette_foret() -> str:
+    """Ligne de sapins dessinée en SVG (deux plans), utilisée en fond du bandeau. Tirage fixe : même dessin partout."""
+    alea = random.Random(77)
+    plans = []
+    for couleur, base, hauteur, pas in [("rgba(10,22,15,.45)", 120, (35, 70), 26), ("rgba(6,14,9,.8)", 120, (20, 48), 18)]:
+        points, x = [f"0,{base}"], 0
+        while x < 1240:
+            h, l = alea.randint(*hauteur), alea.randint(pas - 6, pas + 6)
+            points += [f"{x},{base - h * .35}", f"{x + l / 2},{base - h}", f"{x + l},{base - h * .35}"]
+            x += l * .8
+        points.append(f"1240,{base}")
+        plans.append(f'<polygon fill="{couleur}" points="{" ".join(points)}"/>')
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 120" preserveAspectRatio="none">{"".join(plans)}</svg>'
+    return "data:image/svg+xml," + quote(svg)
+
+
+FORET_SVG = _silhouette_foret()
 
 _CSS = f"""
 <style>
@@ -69,20 +91,23 @@ _CSS = f"""
 .block-container {{ max-width: 1320px; padding-top: 2.4rem; padding-bottom: 5rem; }}
 [data-testid="stHeader"] {{ background: transparent; }}
 h1, h2, h3 {{ letter-spacing: -0.02em; }}
+h2, h3, h4 {{ color: {FORET}; }}
 [data-testid="stMarkdownContainer"] p {{ line-height: 1.65; }}
 
 /* ---------- bandeau de page ---------- */
 .bandeau {{
   position: relative; overflow: hidden; border-radius: 24px; padding: 2.3rem 2.6rem 2.1rem;
   margin: 0 0 1.3rem; color: #fff;
+  padding-bottom: 4.2rem;
   background:
-    radial-gradient(circle at 88% 18%, rgba(240,138,75,.55), transparent 42%),
-    radial-gradient(circle at 70% 120%, rgba(224,100,37,.45), transparent 45%),
-    linear-gradient(120deg, {CHARBON} 0%, #35221a 58%, #7a3112 100%);
-  box-shadow: 0 22px 48px -28px rgba(31,26,23,.85);
+    url("{FORET_SVG}") bottom / 100% 70px no-repeat,
+    radial-gradient(circle at 86% 92%, rgba(255,140,60,.75), transparent 34%),
+    radial-gradient(circle at 60% 110%, rgba(224,100,37,.5), transparent 40%),
+    linear-gradient(120deg, {FORET} 0%, #1d3a28 50%, #5b2a12 85%, #8a3a12 100%);
+  box-shadow: 0 22px 48px -28px rgba(19,36,26,.9);
 }}
 .bandeau .surtitre {{ font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
-  color: #f6b98f; }}
+  color: #b9d3b4; }}
 .bandeau .titre {{ font-size: 2.55rem; font-weight: 800; line-height: 1.12; letter-spacing: -0.03em;
   margin: .45rem 0 .65rem; max-width: 1000px; }}
 .bandeau .texte {{ font-size: 1.07rem; line-height: 1.6; color: rgba(255,255,255,.84); max-width: 980px; }}
@@ -93,11 +118,12 @@ h1, h2, h3 {{ letter-spacing: -0.02em; }}
 /* ---------- fil de l'entonnoir ---------- */
 .entonnoir {{ display: flex; gap: .55rem; margin: 0 0 2rem; }}
 .entonnoir a {{ text-decoration: none !important; flex: 1; }}
-.entonnoir .etape {{ height: 100%; border-radius: 16px; padding: .75rem 1rem; background: #f3efea;
-  border: 1px solid #ebe3db; color: #6f625a; transition: transform .15s ease, box-shadow .15s ease; }}
-.entonnoir a:hover .etape {{ transform: translateY(-2px); box-shadow: 0 10px 22px -16px rgba(31,26,23,.6); }}
+.entonnoir .etape {{ height: 100%; border-radius: 16px; padding: .75rem 1rem; background: #eef1e6;
+  border: 1px solid #dfe5d4; color: #5b6b57; transition: transform .15s ease, box-shadow .15s ease; }}
+.entonnoir a:hover .etape {{ transform: translateY(-2px); border-color: {MOUSSE};
+  box-shadow: 0 10px 22px -16px rgba(19,36,26,.7); }}
 .entonnoir .num {{ font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }}
-.entonnoir .nom {{ font-size: .98rem; font-weight: 700; color: {CHARBON}; margin-top: .1rem; }}
+.entonnoir .nom {{ font-size: .98rem; font-weight: 700; color: {FORET}; margin-top: .1rem; }}
 .entonnoir .aide {{ font-size: .8rem; margin-top: .1rem; }}
 .entonnoir .etape.active {{ background: linear-gradient(135deg, {ORANGE}, {ORANGE_FONCE}); border-color: {ORANGE};
   color: #ffe6d6; box-shadow: 0 12px 26px -16px rgba(193,78,24,.9); }}
@@ -140,16 +166,16 @@ h1, h2, h3 {{ letter-spacing: -0.02em; }}
 .st-key-filtres {{ background: #fff; border: 1px solid #ece4dc; border-radius: 18px; padding: 1rem 1.2rem .5rem;
   box-shadow: 0 10px 26px -22px rgba(31,26,23,.5); margin-bottom: 1rem; }}
 .filtres-titre {{ font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 800;
-  color: #8a7d74; }}
+  color: {MOUSSE}; }}
 
 /* ---------- onglets en pastilles ---------- */
-.stTabs [role="tablist"] {{ gap: .3rem; background: #f3efea; padding: .35rem; border-radius: 999px;
+.stTabs [role="tablist"] {{ gap: .3rem; background: #e9e6d8; padding: .35rem; border-radius: 999px;
   width: fit-content; max-width: 100%; flex-wrap: wrap; margin-bottom: 1.1rem; border: none; box-shadow: none; }}
 .stTabs [data-testid="stTab"] {{ border-radius: 999px; padding: .5rem 1.15rem; height: auto; font-weight: 600;
   color: #6f625a; background: transparent; border: none; transition: background .15s ease; }}
 .stTabs [data-testid="stTab"]:hover {{ background: rgba(255,255,255,.6); }}
-.stTabs [data-testid="stTab"] p {{ font-size: .95rem; font-weight: 600; }}
-.stTabs [data-testid="stTab"][aria-selected="true"] {{ background: #fff; color: {ORANGE_FONCE};
+.stTabs [data-testid="stTab"] p {{ font-size: .95rem; font-weight: 600; color: inherit; }}
+.stTabs [data-testid="stTab"][aria-selected="true"] {{ background: {MOUSSE}; color: #fff;
   box-shadow: 0 6px 16px -10px rgba(31,26,23,.55); }}
 .stTabs .react-aria-SelectionIndicator {{ display: none; }}
 
@@ -176,7 +202,7 @@ h1, h2, h3 {{ letter-spacing: -0.02em; }}
 [data-testid="stSidebarNav"] a {{ border-radius: 10px; }}
 .marque {{ padding: .2rem .2rem 1rem; }}
 .marque .nom {{ font-weight: 800; font-size: 1.05rem; color: #fff; letter-spacing: -0.01em; }}
-.marque .sous {{ font-size: .8rem; color: #c9bcb2; }}
+.marque .sous {{ font-size: .8rem; color: #a9c2a5; }}
 
 /* ---------- tableaux et graphiques ---------- */
 [data-testid="stDataFrame"] {{ border-radius: 14px; overflow: hidden; }}
