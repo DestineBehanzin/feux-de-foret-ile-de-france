@@ -166,7 +166,7 @@ Par année, la part des feux couverts va de 71 % (2020) à 21 % (2021) et 0 % (2
 | Danger moyen (11,2 à 21,3) | 29 | 52 % | 17 % | 34 % | 0 % |
 | Couverts (≥ 21,3) | 63 | 13 % | 5 % | 63 % | 10 % |
 
-**Lecture.** Les feux que le seuil rate dans ces communes sont surtout de petits feux de printemps, comme sur tout le 77 ; les vacances ne les expliquent pas. Les jours d'alerte sans feu y sont plus nombreux (81,7 %) parce que l'alerte vaut pour tout le département et qu'on ne compte que les feux de 5 communes. Les 51 feux couverts en lecture « maille » sont la base de la recommandation R1 de Q1 (61 avec l'alerte dès 11,2 pendant les vacances) : Q1 et Q3 portent sur le même périmètre et les mêmes feux. Par commune, les effectifs (4 à 11 feux hors Fontainebleau) sont trop faibles pour conclure.
+**Lecture.** Les feux que le seuil rate dans ces communes sont surtout de petits feux de printemps, comme sur tout le 77 ; les vacances ne les expliquent pas. Les jours d'alerte sans feu y sont plus nombreux (81,7 %) parce que l'alerte vaut pour tout le département et qu'on ne compte que les feux de 5 communes. Les 63 feux couverts sont aussi la base de la recommandation R1 de Q1, qui lit l'alerte sur l'IFM du département (Q1-12) : 70 feux couverts avec l'alerte dès 11,2 pendant les vacances. Q1 et Q3 donnent le même chiffre pour les mêmes feux. Par commune, les effectifs (4 à 11 feux hors Fontainebleau) sont trop faibles pour conclure.
 
 ### Détournement et garde-fous
 
