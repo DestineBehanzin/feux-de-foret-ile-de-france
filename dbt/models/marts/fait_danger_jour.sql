@@ -1,5 +1,6 @@
 -- Un département d'Île-de-France × un jour (2020-2025) : indice de danger (maximum des mailles),
--- classe EFFIS et feux du jour. Q2 (seuil), Q3 (alertes sans feu, feux par indice bas), Q4.
+-- classe EFFIS, feux du jour et calendrier (vacances, jours fériés, confinement ; D42).
+-- Q2 (seuil), Q3 (alertes sans feu, feux par indice bas), Q4.
 select
     id_departement_jour,
     code_departement,
@@ -15,5 +16,9 @@ select
     nb_feux > 0                                     as jour_avec_feu,
     surface_parcourue_ha,
     surface_foret_ha,
+    vacances_zone_c,
+    jour_ferie,
+    confinement,
+    sorties_limitees_10_km,
     couvert_par_bdiff
 from {{ ref('int_danger_jour_departement') }}

@@ -15,7 +15,7 @@ models:
                 values: ['1 - très faible', '2 - faible', '3 - modéré', '4 - élevé', '5 - très élevé', '6 - extrême']
 
   - name: fait_danger_jour
-    description: "Un département d'Île-de-France × un jour : IFM maximum, classe EFFIS, feux du jour (Q2, Q3, Q4)."
+    description: "Un département d'Île-de-France × un jour : IFM maximum, classe EFFIS, feux du jour, vacances, jours fériés, confinement (Q2, Q3, Q4)."
     columns:
       - name: id_departement_jour
         data_tests:
@@ -27,14 +27,37 @@ models:
           - accepted_values:
               arguments:
                 values: ['1 - très faible', '2 - faible', '3 - modéré', '4 - élevé', '5 - très élevé', '6 - extrême']
+      - name: vacances_zone_c
+        description: "Jour de vacances scolaires de la zone C (calendrier corrigé, D42)."
+        data_tests:
+          - not_null
+      - name: jour_ferie
+        data_tests:
+          - not_null
+      - name: confinement
+        data_tests:
+          - not_null
+      - name: sorties_limitees_10_km
+        data_tests:
+          - not_null
 
   - name: dim_commune
-    description: "Une commune d'Île-de-France : feux 2020-2025, par habitant et par superficie (Q1)."
+    description: "Une commune d'Île-de-France : feux 2020-2025, par habitant, par superficie et par hectare boisé (77 seulement) (Q1)."
     columns:
       - name: code_insee
         data_tests:
           - unique
           - not_null
+      - name: surface_boisee_ha
+        description: "Forêt présente dans la commune (BD Forêt V2), en hectares ; vide hors du 77. Différente de surface_foret_ha (forêt brûlée, BDIFF)."
+      - name: feux_pour_1000_ha_boises
+        description: "Feux 2020-2025 pour 1 000 hectares de forêt présente dans la commune ; vide hors du 77 ou sans forêt."
+      - name: commune_prioritaire
+        description: "Commune prioritaire de Q1 (décision Q1-2) : au moins 2 feux dans l'année, au moins 2 années sur 2020-2025."
+        data_tests:
+          - not_null
+      - name: rang_feux_par_foret
+        description: "Rang par feux pour 1 000 ha boisés, calculé seulement sur les communes prioritaires (seuil du classement) ; vide ailleurs."
 
   - name: dim_departement
     description: "Un département de France : feux 2020-2025, par habitant et par superficie (Q4)."
