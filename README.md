@@ -91,7 +91,7 @@ Le job `pipeline_complet` enchaîne les trois assets ; chacun ne démarre que si
 ├── app/                             application Streamlit
 │   ├── Accueil.py                   page d'accueil
 │   ├── db.py                        connexion partagée à l'entrepôt
-│   └── pages/                       une page par question (Q1 à Q4) et qualité
+│   └── pages/                       une page par question (Q1 à Q3) et qualité
 ├── config/
 │   └── sources.yml                  catalogue des 12 sources
 ├── dagster_home/
@@ -507,9 +507,9 @@ Les feux sont rattachés à une **commune**, l'IFM à une **maille** de 0,25° (
 | Table (schéma `marts`) | Grain | Contenu | Question |
 |---|---|---|---|
 | `fait_feux` | un feu | IFM du jour, **classe de danger**, jour de la semaine | Q1, Q2 |
-| `fait_danger_jour` | un département × un jour | IFM maximum, **classe de danger**, `jour_avec_feu`, année, mois | Q2, Q3, Q4 |
+| `fait_danger_jour` | un département × un jour | IFM maximum, **classe de danger**, `jour_avec_feu`, année, mois | Q2, Q3 |
 | `dim_commune` | une commune d'Île-de-France | Feux pour 10 000 habitants, feux pour 1 000 ha | Q1 |
-| `dim_departement` | un département de France | Feux pour 100 000 habitants, feux pour 1 000 km² | Q4 |
+| `dim_departement` | un département de France | Feux pour 100 000 habitants, feux pour 1 000 km² | — |
 
 Les classes de danger suivent la classification de l'EFFIS, utilisée par Copernicus (macro `dbt/macros/classe_danger_effis.sql`) : très faible < 5,2 ; faible 5,2-11,2 ; modéré 11,2-21,3 ; élevé 21,3-38 ; très élevé 38-50 ; extrême ≥ 50.
 
@@ -543,9 +543,9 @@ Attendu : `pipeline_streamlit` à l'état `Up`, puis l'application sur **http://
 
 | Fichier | Rôle |
 |---|---|
-| `app/Accueil.py` | Les 4 questions, chiffres clés (feux en Île-de-France et dans le 77, surface parcourue), état des sources et de la qualité |
+| `app/Accueil.py` | Les 3 questions, chiffres clés (feux en Île-de-France et dans le 77, surface parcourue), état des sources et de la qualité |
 | `app/db.py` | Connexion partagée à l'entrepôt : `requete(sql, **paramètres)`, résultats gardés en cache 5 minutes, paramètres passés séparément du SQL |
-| `app/pages/` | Une page par question (Q1 à Q4) et une page qualité ; chaque membre écrit la sienne (D29) |
+| `app/pages/` | Une page par question (Q1 à Q3) et une page qualité ; chaque membre écrit la sienne (D29) |
 
 Le dossier `app/` est monté en lecture seule dans le conteneur : une page modifiée apparaît en rafraîchissant le navigateur, sans relancer le service.
 
@@ -623,7 +623,7 @@ docker compose down -v
 
 ## 17. Prochaines étapes
 
-- pages Streamlit : Q1 (Destiné BEHANZIN), Q2 (Audrey MOBOU), Q3 et qualité (Sandrine YAO), Q4 à attribuer ; thème et palette de couleurs communs ;
+- pages Streamlit : Q1 (Destiné BEHANZIN), Q2 (Audrey MOBOU), Q3 et qualité (Sandrine YAO) ; Q4 abandonnée (D45) ; thème et palette de couleurs communs ;
 - nettoyer les sources bonus dans `staging` (Météo des forêts, OFGL, jours fériés, vacances, forêt) ; décision à consigner (D27) ;
 - consigner au journal le choix de méthode « IFM d'un département = maximum de ses mailles » ;
 - renommer la variable `DBT_PROFILE` du `.env` (profil Docker Compose), qui entre en conflit avec dbt ;
