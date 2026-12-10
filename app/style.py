@@ -169,7 +169,7 @@ h2, h3, h4 {{ color: {FORET}; }}
   color: {MOUSSE}; }}
 
 /* ---------- onglets en pastilles ---------- */
-.stTabs [role="tablist"] {{ gap: .3rem; background: #e9e6d8; padding: .35rem; border-radius: 999px;
+.stTabs [role="tablist"] {{ gap: .3rem; background: #e9e6d8; padding: .35rem; border-radius: 22px;
   width: fit-content; max-width: 100%; flex-wrap: wrap; margin-bottom: 1.1rem; border: none; box-shadow: none; }}
 .stTabs [data-testid="stTab"] {{ border-radius: 999px; padding: .5rem 1.15rem; height: auto; font-weight: 600;
   color: #6f625a; background: transparent; border: none; transition: background .15s ease; }}
