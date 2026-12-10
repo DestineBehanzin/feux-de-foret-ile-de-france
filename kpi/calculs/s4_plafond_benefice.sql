@@ -2,7 +2,7 @@
 -- Recommandation : dans les communes prioritaires de Q1, alerte dès un IFM de 11,2 pendant les vacances scolaires
 -- (zone C), en plus de l'alerte dès 21,3 toute l'année. Baseline : alerte dès 21,3 toute l'année (journal D40).
 -- Seine-et-Marne, 2020-2025 (journal D36). IFM du jour sur la maille de la commune.
--- Couches lues : marts.fait_feux, marts.dim_commune, staging.stg_ifm, raw.csv_records (vacances_scolaires).
+-- Couches lues : marts.fait_feux, marts.dim_commune, staging.stg_ifm, staging.stg_vacances_scolaires (printemps 2021 corrigé, journal D42).
 -- Lancement : psql -d warehouse -f kpi/calculs/s4_plafond_benefice.sql
 
 -- Communes prioritaires (décision Q1-2) et jours de chaque commune
@@ -17,8 +17,8 @@ prioritaires as (
     having count(*) filter (where feux >= 2) >= 2
 ),
 vacances as (
-    select distinct (payload->>'date')::date as jour, payload->>'vacances_zone_c' = 'True' as zone_c
-    from raw.csv_records where source_name = 'vacances_scolaires'
+    select jour, vacances_zone_c as zone_c
+    from staging.stg_vacances_scolaires
 ),
 jours as (
     select d.code_insee, d.latitude_maille, d.longitude_maille, i.jour, i.ifm,
