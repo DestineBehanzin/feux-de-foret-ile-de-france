@@ -47,20 +47,20 @@ def couleur_departement(code_departement: str) -> str:
 # puis la synthèse qui réunit les recommandations. Chaque page : (fichier, libellé, adresse).
 PAGES = {
     "accueil": ("Accueil.py", "Accueil", ""),
-    "q1": ("pages/1_Q1_Ou_concentrer_les_moyens.py", "Q1 · Où concentrer les moyens",
+    "q1": ("pages/1_Q1_Ou_concentrer_les_moyens.py", "Les lieux et les moments",
            "Q1_Ou_concentrer_les_moyens"),
-    "q3": ("pages/3_Q3_Le_seuil_convient-il.py", "Q3 · Le seuil convient-il ?", "Q3_Le_seuil_convient-il"),
-    "q2": ("pages/4_Q2_Seuil_du_dispositif_renforcé.py", "Q2 · Seuil du dispositif renforcé",
+    "q3": ("pages/3_Q3_Le_seuil_convient-il.py", "L'alerte actuelle", "Q3_Le_seuil_convient-il"),
+    "q2": ("pages/4_Q2_Seuil_du_dispositif_renforcé.py", "Le dispositif renforcé",
            "Q2_Seuil_du_dispositif_renforc%C3%A9"),
-    "synthese": ("pages/5_Synthèse_des_recommandations.py", "Synthèse des recommandations",
+    "synthese": ("pages/5_Synthèse_des_recommandations.py", "Nos recommandations",
                  "Synth%C3%A8se_des_recommandations"),
     "qualite": ("pages/6_Qualité_des_données.py", "Qualité des données", "Qualit%C3%A9_des_donn%C3%A9es"),
 }
 ENTONNOIR = [
-    ("q1", "Q1", "Où agir ?", "Les communes où les feux partent"),
-    ("q3", "Q3", "Le seuil convient-il ?", "Alertes sans feu, feux sans alerte"),
-    ("q2", "Q2", "Quel seuil pour le dispositif ?", "Les feux de 1 ha ou plus"),
-    ("synthese", "Synthèse", "Que recommander ?", "Les recommandations réunies"),
+    ("q1", "Étape 1", "Les lieux et les moments", "Où et quand partent les feux"),
+    ("q3", "Étape 2", "L'alerte actuelle", "Alertes sans feu, feux sans alerte"),
+    ("q2", "Étape 3", "Le dispositif renforcé", "Les feux de 1 hectare ou plus"),
+    ("synthese", "Étape 4", "Nos recommandations", "Où, quand et comment agir"),
 ]
 
 ORANGE, ORANGE_FONCE, CHARBON = "#e06425", "#c14e18", "#1f1a17"
@@ -241,11 +241,11 @@ def bandeau(surtitre: str, titre: str, texte: str = "", pastilles: list[str] | N
 def entonnoir(actif: str) -> None:
     """Fil de lecture Q1 -> Q3 -> Q2 -> synthèse ; chaque étape ouvre sa page."""
     blocs = []
-    for i, (cle, court, nom, aide) in enumerate(ENTONNOIR, start=1):
+    for cle, court, nom, aide in ENTONNOIR:
         classe = "etape active" if cle == actif else "etape"
         blocs.append(
             f'<a href="/{PAGES[cle][2]}" target="_self"><div class="{classe}">'
-            f'<div class="num">Étape {i} · {court}</div><div class="nom">{escape(nom)}</div>'
+            f'<div class="num">{court}</div><div class="nom">{escape(nom)}</div>'
             f'<div class="aide">{escape(aide)}</div></div></a>'
         )
     st.markdown('<div class="entonnoir">' + "".join(blocs) + "</div>", unsafe_allow_html=True)
