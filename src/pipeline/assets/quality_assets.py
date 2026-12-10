@@ -9,7 +9,11 @@ from pipeline.assets.csv_assets import ingest_csv_sources
 
 DOSSIER_REGLES = Path(__file__).resolve().parents[1] / "quality"
 # Ordre d'exécution : d'abord le schéma (#86), puis les règles de qualité.
-FICHIERS_REGLES = [DOSSIER_REGLES / "regles_schema.sql", DOSSIER_REGLES / "regles_qualite.sql"]
+FICHIERS_REGLES = [
+    DOSSIER_REGLES / "regles_schema.sql",
+    DOSSIER_REGLES / "regles_qualite.sql",
+    DOSSIER_REGLES / "regles_bonus.sql",
+]
 COLONNES = ["regle", "source", "dimension", "severite", "mesure", "seuil", "resultat", "decision"]
 
 

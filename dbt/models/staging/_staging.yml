@@ -82,3 +82,68 @@ models:
       - name: longitude_maille
         data_tests:
           - not_null
+  # --- Sources bonus, nettoyées depuis la décision D42 (complète D27) ---
+  - name: stg_jours_feries
+    description: "Jours fériés de métropole, une ligne par jour (source bonus, D42)."
+    columns:
+      - name: jour
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_vacances_scolaires
+    description: "Vacances scolaires zone C et périodes de restriction sanitaire, une ligne par jour (D42). Printemps 2021 corrigé (10-25 avril)."
+    columns:
+      - name: jour
+        data_tests:
+          - unique
+          - not_null
+      - name: vacances_zone_c
+        data_tests:
+          - not_null
+
+  - name: stg_meteo_des_forets
+    description: "Météo des forêts 2024-2026, niveau de danger annoncé pour un jour et un département (D42)."
+    columns:
+      - name: id_departement_jour
+        description: "Jour concerné_code département : un seul niveau par jour et par département."
+        data_tests:
+          - unique
+          - not_null
+      - name: code_departement
+        data_tests:
+          - not_null
+      - name: niveau
+        description: "Niveau J+1 : 1 faible, 2 modéré, 3 élevé, 4 très élevé."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+
+  - name: stg_comptes_sdis
+    description: "Comptes des SDIS (OFGL) 2012-2025, une ligne par exercice, budget et agrégat (D42)."
+    columns:
+      - name: id_compte
+        data_tests:
+          - unique
+          - not_null
+      - name: montant_euros
+        data_tests:
+          - not_null
+
+  - name: stg_surface_foret_communes_77
+    description: "Surface boisée (BD Forêt V2) des 507 communes du 77, en hectares (D42)."
+    columns:
+      - name: code_insee
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_communes')
+                field: code_insee
+      - name: surface_boisee_ha
+        description: "Forêt présente dans la commune (≠ surface_foret_ha de la BDIFF, forêt brûlée)."
+        data_tests:
+          - not_null
