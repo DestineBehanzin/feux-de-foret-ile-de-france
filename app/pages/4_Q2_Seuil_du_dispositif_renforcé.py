@@ -455,6 +455,7 @@ with synthese_cols[4]:
         les communes prioritaires, sous réserve d'une validation élargie. Il couvre
         <strong>{afficher_taux(taux_feux_plus_1ha_couverts)}</strong> des feux de plus de 1 ha,
         et <strong>{afficher_taux(part_surface_couverte)}</strong> de la surface totale brûlée par les feux analysés.
+        </div>
         """,
         unsafe_allow_html=True,
     )
@@ -1106,4 +1107,3 @@ else:
         "Aucun modèle Statsmodels n'est utilisé, car les effectifs de feux de plus de 1 ha "
         "sont trop faibles pour une analyse multivariée robuste."
     )
-   
