@@ -73,7 +73,7 @@ Le glossaire général du projet (sources, pipeline, qualité) est dans la spéc
 | Q1-S2 · Part de l'imprudence d'un particulier | KPI secondaire : feux des communes prioritaires de cause « Involontaire (particulier) », divisés par leurs feux de cause connue. Dit qui viser. | 78 % (46 sur 59 causes connues), contre 36 % dans les autres communes ; seuil non fixé (bruit non estimable) |
 | Q1-S3 · Rapport des feux par jour, vacances et hors vacances | KPI secondaire : feux des communes prioritaires par jour de vacances scolaires (zone C), divisés par leurs feux par jour hors vacances. Les jours des trois confinements de 2020-2021 sont comptés à part. Dit quand viser. | 2,07 (8,3 feux pour 100 jours de vacances, 4,0 hors vacances ; 10,7 pendant les confinements) ; alerte au-delà d'une hausse de 3,2 |
 | Part de l'été dans les communes prioritaires | Contexte : part des feux de Q1-I1 partis pendant la saison (voir « Saison »), journal D43. Noté, pas piloté. | 63,0 % (80 feux sur 127) |
-| Q1-S4 · Part des feux partis un jour sans alerte | KPI secondaire : feux des communes prioritaires dont l'IFM du jour, sur la maille de la commune, est sous 21,3, divisés par les feux de ces communes. Un feu parti sans alerte n'est pas un échec du dispositif : il dit que l'alerte n'était pas déclenchée ce jour-là. | 59,8 % (76 feux sur 127) |
+| Q1-S4 · Part des feux partis un jour sans alerte | KPI secondaire : feux des communes prioritaires partis un jour où l'IFM du département est sous 21,3, divisés par les feux de ces communes. Un feu parti sans alerte n'est pas un échec du dispositif : il dit que l'alerte n'était pas déclenchée ce jour-là. | 50,4 % (64 feux sur 127) |
 
 ---
 

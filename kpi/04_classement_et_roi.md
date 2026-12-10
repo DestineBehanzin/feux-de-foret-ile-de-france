@@ -26,7 +26,7 @@ Les recommandations de Q1 sortent de l'analyse de la page Streamlit Q1 et de la 
 
 | Recommandation | Q1 | Q2 | Q3 | Ce qui la fonde | Statut |
 |---|---|---|---|---|---|
-| **R1** · Dans les communes prioritaires, déclencher l'alerte dès un IFM de 11,2 pendant les vacances scolaires, en plus de l'alerte dès 21,3 | oui | oui (seuil, feux couverts) | oui (jours d'alerte) | 6 feux sur 10 de ces communes partent un jour sans alerte ; R1 couvre 61 feux sur 127 au lieu de 51 | Établi (2020-2025) |
+| **R1** · Dans les communes prioritaires, déclencher l'alerte dès un IFM de 11,2 pendant les vacances scolaires, en plus de l'alerte dès 21,3 | oui | oui (seuil, feux couverts) | oui (jours d'alerte) | 1 feu sur 2 de ces communes part un jour sans alerte du département (Q1-S4) ; à la maille, R1 couvre 61 feux sur 127 au lieu de 51 | Établi (2020-2025) |
 | **R2** · Patrouiller l'après-midi, de 13 h à 17 h, dans ces communes | oui | | | 46 feux sur 100 de ces communes partent entre 13 h et 17 h, contre 33 ailleurs | Établi |
 | **R3** · Tourner la prévention vers les particuliers | oui | | | 46 des 59 causes connues dans ces communes sont l'imprudence d'un particulier | Établi, sur la moitié des feux (cause connue) |
 | **R4** · Ailleurs, garder le seuil de 21,3, que Q3 vérifie et que Q2 détaille | | oui | oui | Seuil de référence du groupe (journal D40) | Établi pour le seuil ; son effet reste à mesurer |

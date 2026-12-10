@@ -3,7 +3,7 @@
 -- Proxy : tous les feux comptent comme départs d'origine humaine (aucune cause « Naturelle » sur 2020-2025).
 -- Communes prioritaires : déduites du suivi des feux par année (décision Q1-2). Une commune est prioritaire si elle a
 -- au moins 2 feux dans l'année, au moins 2 années sur 2020-2025. Règle fixée une fois, sur tous les feux et toute l'année.
--- Couches lues : marts.fait_feux ; staging.stg_vacances_scolaires pour la requête 7.
+-- Couches lues : marts.fait_feux ; staging.stg_vacances_scolaires pour la requête 7 ; marts.fait_danger_jour pour la requête 8.
 -- Lancement : psql -d warehouse -f kpi/calculs/q1_indicateurs.sql
 
 -- 1. Suivi des feux par année et par commune, et communes prioritaires
@@ -198,8 +198,9 @@ from feux_jour
 group by annee
 order by annee;
 
--- 8. Q1-S4 : part des feux des communes prioritaires partis un jour sans alerte (IFM de la maille sous 21,3,
---    journal D40), par année et sur 2020-2025
+-- 8. Q1-S4 : part des feux des communes prioritaires partis un jour sans alerte (IFM du département sous 21,3,
+--    journal D39 et D40 ; décision Q1-12), par année et sur 2020-2025. En contexte : la même part sur l'IFM de la
+--    maille de la commune (ancienne mesure, décision Q1-8)
 with par_commune_annee as (
     select code_insee, annee, count(*) as feux
     from marts.fait_feux where code_departement = '77'
@@ -212,9 +213,11 @@ prioritaires as (
 )
 select f.annee,
        count(*)                                         as feux_prioritaires,
-       count(*) filter (where f.ifm_jour < 21.3)        as feux_sans_alerte,
-       round(100.0 * count(*) filter (where f.ifm_jour < 21.3) / count(*), 1) as q1_s4_pct
+       count(*) filter (where d.ifm_max < 21.3)         as feux_sans_alerte,
+       round(100.0 * count(*) filter (where d.ifm_max < 21.3) / count(*), 1) as q1_s4_pct,
+       round(100.0 * count(*) filter (where f.ifm_jour < 21.3) / count(*), 1) as pct_sans_alerte_maille
 from marts.fait_feux f
 join prioritaires p on p.code_insee = f.code_insee
+join marts.fait_danger_jour d on d.code_departement = '77' and d.jour = f.date_alerte
 group by rollup(f.annee)
 order by f.annee;
