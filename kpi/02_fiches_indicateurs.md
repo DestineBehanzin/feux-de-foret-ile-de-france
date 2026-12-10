@@ -145,6 +145,29 @@ Les années se rangent en années d'été (2020, 2022), bien suivies par l'IFM, 
 
 **Conclusion.** Le seuil 21,3 reste la règle (meilleur F1). Le printemps devient un point de vigilance plutôt qu'une règle fixe. Suivi proposé à partir de 2027 : nombre de feux de mars à mai partis un jour où l'IFM est entre 11,2 et 21,3 (7 en 2021, 15 en 2025, 0 ou 1 les autres années). La vigilance s'ouvre après 3 feux (décision Q3-13) : 15 feux couverts en plus pour 34 jours d'alerte en six ans, aucun les années calmes (ROI : `05_roi_q3.md`).
 
+### Zoom sur les communes prioritaires de Q1
+
+Dans les 5 communes où Q1 concentre les moyens, le seuil 21,3 se comporte comme sur tout le département : il couvre un feu sur deux et 6 grands feux sur 7. Q3 reste lu au niveau du département, où le seuil se déclenche (D39, D44) ; ce zoom applique la même analyse aux 5 communes prioritaires de Q1 (décision Q1-2 : Fontainebleau, Nemours, Le Vaudoué, Arbonne-la-Forêt, Larchant), sur tous leurs feux 2020-2025, quelle que soit leur surface, toute l'année. Calcul : `calculs/q3_communes_prioritaires.sql` ; page Q3 de l'application, choix « 5 communes prioritaires de Q1 ».
+
+| Indicateur | 5 communes prioritaires | Tout le 77 |
+|---|---|---|
+| Feux | 127 | 209 |
+| Feux couverts, alerte du département (≥ 21,3) | 63 (49,6 %) | 107 (51,2 %) |
+| Feux couverts, alerte de la maille de la commune (lecture de Q1-S4) | 51 (40,2 %) | 89 (42,6 %) |
+| Feux de 1 ha ou plus couverts | 6 sur 7 | 11 sur 15 |
+| Jours d'alerte sans feu dans le périmètre, toute l'année | 223 sur 273 (81,7 %) | — |
+| Jours d'alerte sans feu dans le périmètre, été | 190 sur 235 (80,9 %) | 165 sur 235 (70,2 %, I1) |
+
+Par année, la part des feux couverts va de 71 % (2020) à 21 % (2021) et 0 % (2024, 7 feux) : elle baisse les années de printemps à feux, comme sur le département.
+
+| Feux des 5 communes | Nombre | Printemps | Confinement ou sorties limitées | Vacances | 1 ha ou plus |
+|---|---|---|---|---|---|
+| Danger faible (< 11,2) | 35 | 46 % | 17 % | 49 % | 3 % |
+| Danger moyen (11,2 à 21,3) | 29 | 52 % | 17 % | 34 % | 0 % |
+| Couverts (≥ 21,3) | 63 | 13 % | 5 % | 63 % | 10 % |
+
+**Lecture.** Les feux que le seuil rate dans ces communes sont surtout de petits feux de printemps, comme sur tout le 77 ; les vacances ne les expliquent pas. Les jours d'alerte sans feu y sont plus nombreux (81,7 %) parce que l'alerte vaut pour tout le département et qu'on ne compte que les feux de 5 communes. Les 51 feux couverts en lecture « maille » sont la base de la recommandation R1 de Q1 (61 avec l'alerte dès 11,2 pendant les vacances) : Q1 et Q3 portent sur le même périmètre et les mêmes feux. Par commune, les effectifs (4 à 11 feux hors Fontainebleau) sont trop faibles pour conclure.
+
 ### Détournement et garde-fous
 
 | Détournement | Par qui, comment | Effet | Garde-fou |
