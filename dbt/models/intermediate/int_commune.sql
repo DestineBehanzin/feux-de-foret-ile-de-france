@@ -1,4 +1,5 @@
--- Une commune d'Île-de-France : feux de la période, population, superficie, surface boisée et maille IFM.
+-- Une commune d'Île-de-France : feux de la période, population, superficie, surface boisée, maille IFM
+-- et commune prioritaire de Q1.
 with feux as (
     select
         code_insee,
@@ -10,6 +11,26 @@ with feux as (
     from {{ ref('stg_bdiff_incendies') }}
     where est_ile_de_france
     group by code_insee
+),
+
+-- Communes prioritaires de Q1 (décision Q1-2) : au moins 2 feux dans l'année, au moins 2 années sur 2020-2025.
+-- Règle fixée une fois, sur tous les feux et toute l'année.
+feux_par_annee as (
+    select
+        code_insee,
+        extract(year from date_alerte)  as annee,
+        count(*)                        as nb_feux
+    from {{ ref('stg_bdiff_incendies') }}
+    where est_ile_de_france
+    group by code_insee, extract(year from date_alerte)
+),
+
+prioritaires as (
+    select code_insee
+    from feux_par_annee
+    where nb_feux >= 2
+    group by code_insee
+    having count(*) >= 2
 )
 
 select
@@ -25,6 +46,7 @@ select
     coalesce(feux.surface_foret_ha, 0)          as surface_foret_ha,
     foret.surface_boisee_ha,
     foret.taux_boisement_pct,
+    prioritaires.code_insee is not null         as commune_prioritaire,
     feux.premier_feu,
     feux.dernier_feu
 from {{ ref('stg_communes') }} as communes
@@ -35,3 +57,5 @@ left join feux
 -- Surface boisée (BD Forêt V2, source bonus nettoyée, D42) : communes du 77 seulement, vide ailleurs.
 left join {{ ref('stg_surface_foret_communes_77') }} as foret
     on foret.code_insee = communes.code_insee
+left join prioritaires
+    on prioritaires.code_insee = communes.code_insee
