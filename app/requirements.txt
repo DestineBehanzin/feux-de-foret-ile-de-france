@@ -1,0 +1,8 @@
+# Dépendances de la seule application Streamlit, pour Streamlit Community Cloud
+# (le requirements.txt de la racine installe aussi Dagster et dbt, inutiles ici).
+streamlit==1.68.0
+pandas>=2.2,<4
+numpy>=2,<3
+altair>=5,<7
+SQLAlchemy>=2,<3
+psycopg[binary]>=3.2,<4
