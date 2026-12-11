@@ -2,6 +2,8 @@
 
 Aide à la décision pour le **SDIS 77 (Seine-et-Marne)**, saison des feux 2027.
 
+**Application en ligne : [ouvrir le tableau de bord Streamlit](https://feux-de-foret-ile-de-france-tevubrmkauwzcvhzyyvhqd.streamlit.app/)**
+
 Le SDIS prépare la saison 2027 avec un budget qui ne permet pas de renforcer le dispositif partout et tout l'été. Il nous demande :
 
 - **où** concentrer ses moyens humains et financiers contre les départs de feu ;
@@ -619,11 +621,13 @@ docker logs pipeline_streamlit --tail 10
 
 Attendu : `pipeline_streamlit` à l'état `Up`, puis l'application sur **http://localhost:8501**.
 
+Une version en ligne est déployée sur Streamlit Community Cloud : **https://feux-de-foret-ile-de-france-tevubrmkauwzcvhzyyvhqd.streamlit.app/**
+
 | Fichier | Rôle |
 |---|---|
 | `app/Accueil.py` | Les 3 questions, chiffres clés (feux en Île-de-France et dans le 77, surface parcourue), état des sources et de la qualité |
 | `app/db.py` | Connexion partagée à l'entrepôt : `requete(sql, **paramètres)`, résultats gardés en cache 5 minutes, paramètres passés séparément du SQL |
-| `app/pages/` | Une page par question (Q1 à Q3) et une page qualité ; chaque membre écrit la sienne (D29) |
+| `app/pages/` | Une page par question (Q1 à Q3), une page de synthèse des recommandations et une page qualité ; chaque membre écrit la sienne (D29) |
 
 Le dossier `app/` est monté en lecture seule dans le conteneur : une page modifiée apparaît en rafraîchissant le navigateur, sans relancer le service.
 
