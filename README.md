@@ -38,7 +38,7 @@ La question Q4 (situer le 77 par rapport au reste du territoire) a été abandon
 
 Toutes les sources sont **publiques, gratuites et accessibles sans demande particulière**.
 
-Période étudiée : **2020 à 2025**. Les sources **socle** sont chargées, nettoyées et servent à l'analyse ; les sources **bonus** sont chargées dans la base, sans être nettoyées ni analysées (décisions D26, D27).
+Période étudiée : **2020 à 2025**. Les sources **socle** sont chargées, nettoyées et servent à l'analyse ; les sources **bonus** sont chargées, nettoyées dans `staging` et contrôlées par 13 règles « warn » ; les vacances, les jours fériés et la surface boisée servent de variables d'analyse (décision D42, qui complète D27).
 
 | Source | Producteur | Ce qu'elle apporte | Statut |
 |---|---|---|---|
@@ -77,7 +77,7 @@ Le pipeline permet de :
 - **refuser un fichier entier** si trop de lignes sont invalides ;
 - ne **jamais recharger** un fichier ou une ligne déjà présents ;
 - journaliser chaque chargement et archiver une copie du fichier traité ;
-- exécuter une **barrière de qualité** de 26 règles, qui arrête le pipeline si une règle bloquante échoue ;
+- exécuter une **barrière de qualité** de 39 contrôles (26 règles sur les sources socle, 13 sur les sources bonus), qui arrête le pipeline si une règle bloquante échoue ;
 - **nettoyer** les sources socle dans dbt (couche `staging`) et tester le résultat ;
 - **croiser** les feux et l'indice de danger (couche `intermediate`) et préparer les tables d'analyse (couche `marts`) lues par la restitution ;
 - lancer **toute la chaîne en une seule commande** ;
@@ -116,7 +116,7 @@ Dagster : ingest_csv_sources
       ├── lignes invalides → audit.rejected_records
       └── journal du lot   → audit.load_log  (+ copie dans data/archive/)
       ↓
-Dagster : rapport_qualite  (26 règles S01-S05, Q01-Q21 → audit.quality_results)
+Dagster : rapport_qualite  (39 contrôles S01-S05, Q01-Q21, B01-B13 → audit.quality_results)
       ↓  arrêt si une règle « block » échoue
 Dagster : modeles_dbt  (dbt build)
       ↓
@@ -409,7 +409,7 @@ docker compose exec dagster-webserver dagster job execute -m pipeline.definition
 Le job enchaîne :
 
 1. `ingest_csv_sources` : chargement des fichiers de `data/incoming` dans `raw.csv_records` ;
-2. `rapport_qualite` : 26 règles de qualité ; une règle « block » en échec arrête le pipeline ;
+2. `rapport_qualite` : 39 contrôles de qualité (S01-S05, Q01-Q21, B01-B13) ; une règle « block » en échec arrête le pipeline ;
 3. `modeles_dbt` : modèles `staging`, `intermediate` et `marts`, et leurs tests (`dbt build`).
 
 Attendu : `RUN_SUCCESS`. On peut aussi le lancer depuis l'interface : **Jobs** → `pipeline_complet` → **Launchpad** → **Launch run**, ou matérialiser un seul asset depuis **Catalog**.
@@ -482,7 +482,7 @@ Attendu : **les mêmes nombres** qu'à la section 9. Deux protections :
 
 ## 11. Barrière de qualité
 
-L'asset `rapport_qualite` exécute `src/pipeline/quality/regles_schema.sql` (S01 à S05), puis `regles_qualite.sql` (Q01 à Q21). Chaque résultat est enregistré dans `audit.quality_results`, et le rapport est affiché dans Dagster (**Catalog** → `rapport_qualite` → métadonnée **rapport**).
+L'asset `rapport_qualite` exécute `src/pipeline/quality/regles_schema.sql` (S01 à S05), puis `regles_qualite.sql` (Q01 à Q21), puis `regles_bonus.sql` (B01 à B13), soit 39 contrôles. Chaque résultat est enregistré dans `audit.quality_results`, et le rapport est affiché dans Dagster (**Catalog** → `rapport_qualite` → métadonnée **rapport**).
 
 | Règles | Vérifient | Sévérité |
 |---|---|---|
@@ -491,10 +491,17 @@ L'asset `rapport_qualite` exécute `src/pipeline/quality/regles_schema.sql` (S01
 | Q01 à Q10 | BDIFF : champs remplis, pas de doublon, année cohérente, surfaces, causes, période | block / warn |
 | Q11 à Q16 | Admin Express : unicité, format des codes, 507 communes du 77, 8 départements d'IDF | block / warn |
 | Q17 à Q21 | IFM : unicité, aucun jour manquant, 77 mailles chaque jour, indice positif, période | block / warn |
+| B01 à B04 | Météo des forêts : colonnes utilisées, un bulletin par jour et par département, niveau de 1 à 4, le 77 chaque jour | warn |
+| B05 à B08 | Vacances scolaires : une ligne par jour, tous les jours de 2020 à 2025, zone C renseignée, calendrier du printemps 2021 | warn |
+| B09 | Jours fériés : 11 jours fériés en métropole chaque année de 2020 à 2025 | warn |
+| B10 et B11 | Comptes des SDIS : unicité, budget principal du SDIS 77 pour chaque exercice 2020-2025 | warn |
+| B12 et B13 | Surface boisée : les 507 communes du 77, forêt jamais plus grande que la commune | warn |
 
 - **block** en échec : le run échoue et dbt n'est pas lancé ;
 - **warn** en échec : alerte dans le journal, le pipeline continue ;
 - **NON EXÉCUTABLE** : la source n'est pas chargée.
+
+Les règles bonus sont toutes « warn » : une source bonus n'arrête jamais le chargement des sources socle. Un défaut connu est corrigé dans le modèle `staging`, et la règle continue de le signaler à chaque chargement.
 
 Résultat de la dernière exécution :
 
@@ -502,7 +509,7 @@ Résultat de la dernière exécution :
 "select regle, severite, mesure, resultat from audit.quality_results where run_id = (select run_id from audit.quality_results order by executed_at desc limit 1) order by regle;" | docker compose exec -T postgres psql -U pipeline -d warehouse
 ```
 
-Attendu : **26 lignes, toutes `OK`**. Détail des règles, seuils et justifications : [`docs/qualite/regles-qualite.md`](docs/qualite/regles-qualite.md).
+Attendu : **39 lignes, toutes `OK` sauf B08** en `ÉCHEC` (warn) : c'est l'erreur de la source sur les vacances du printemps 2021, corrigée dans `stg_vacances_scolaires` (BO n° 14 du 8 avril 2021, décision D42). Détail des règles socle, seuils et justifications : [`docs/qualite/regles-qualite.md`](docs/qualite/regles-qualite.md) ; règles bonus : `src/pipeline/quality/regles_bonus.sql`.
 
 ### Contre-épreuve : une erreur arrête le pipeline
 
@@ -523,7 +530,7 @@ docker compose exec dagster-webserver dagster job execute -m pipeline.definition
 
 Attendu : `RUN_FAILURE`, `Failure: Barrière de qualité : S01 (BDIFF, mesure 3, seuil = 0)`, et `modeles_dbt` non lancé.
 
-Restaurer, puis relancer la section 8 (attendu : `RUN_SUCCESS`, 26 OK) :
+Restaurer, puis relancer la section 8 (attendu : `RUN_SUCCESS`, avec les mêmes résultats qu'avant la contre-épreuve) :
 
 ```powershell
 @'
@@ -555,6 +562,11 @@ Attendu : `PASS=61 WARN=0 ERROR=0` (12 modèles + 49 tests).
 | `stg_communes` | Une commune par ligne | 1 266 communes, dont 507 dans le 77 |
 | `stg_departements` | Un département par ligne, avec `est_ile_de_france` | 101 départements, dont 8 en IDF |
 | `stg_communes_mailles_ifm` | Une commune et la maille IFM qui contient son centre | 1 266 communes, 34 mailles |
+| `stg_meteo_des_forets` | Un bulletin par jour et par département (bonus) | 35 616 lignes (2024-2026) |
+| `stg_vacances_scolaires` | Un jour par ligne, vacances zone C, printemps 2021 corrigé, confinements et sorties limitées à 10 km (bonus) | 14 245 jours |
+| `stg_jours_feries` | Un jour férié par ligne (bonus) | 285 jours |
+| `stg_comptes_sdis` | Une ligne par exercice, budget et agrégat des comptes des SDIS (bonus) | 84 420 lignes |
+| `stg_surface_foret_communes_77` | Surface de la commune, surface boisée et taux de boisement (bonus) | 507 communes |
 
 Tests personnalisés (`dbt/tests/`) : année cohérente avec la date d'alerte, surface forêt ≤ surface parcourue (avertissement), 507 communes du 77, aucun jour manquant dans l'IFM, 77 mailles chaque jour, aucune jointure qui perd ou duplique un feu.
 
@@ -690,7 +702,6 @@ docker compose down -v
 ## 17. Prochaines étapes
 
 - pages Streamlit : Q1 (Destiné BEHANZIN), Q2 (Audrey MOBOU), Q3 et qualité (Sandrine YAO) ; Q4 abandonnée (D45) ; thème et palette de couleurs communs ;
-- nettoyer les sources bonus dans `staging` (Météo des forêts, OFGL, jours fériés, vacances, forêt) ; décision à consigner (D27) ;
 - consigner au journal le choix de méthode « IFM d'un département = maximum de ses mailles » ;
 - renommer la variable `DBT_PROFILE` du `.env` (profil Docker Compose), qui entre en conflit avec dbt ;
 - utiliser réellement `batch_size` pour les insertions, ou le retirer ;
